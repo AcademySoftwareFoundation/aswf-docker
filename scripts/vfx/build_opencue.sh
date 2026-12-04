@@ -92,7 +92,9 @@ fi
 # to already be installed rather than fetching it itself.
 pip3 install hatchling "grpcio>=1.62.0" "grpcio-tools>=1.62.0"
 
-for pkg in pycue proto rqd cuesubmit cueadmin cuecmd cuenimby; do
+# proto first: pycue depends on opencue_proto, which pip would otherwise
+# download from PyPI (whatever its latest version is) before ./proto replaces it.
+for pkg in proto pycue rqd cuesubmit cueadmin cuecmd cuenimby; do
     if [ -d "$pkg" ]; then
         pip3 install --no-build-isolation ./$pkg
     fi

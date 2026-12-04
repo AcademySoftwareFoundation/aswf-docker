@@ -10,6 +10,7 @@ Updated 2023.8 2024.12 2025.11 2026.9 2027.4 images
   - Build and release improvements from 2026-11-27
     - full Conan SBOM in /usr/local/aswf/sbom.cdx.json
   - ci-openexr: [add Zstd](https://github.com/AcademySoftwareFoundation/openexr/pull/2907) so OpenEXR 3.5 and newer can be built in 2023-2026 images
+  - ci-openexr: add OpenJPH so OpenEXR 3.4 and newer can be built in 2023-2025 images without falling back to their vendored copy
   - ci-opencue: Rust 1.97.1 installed with rustup and pinned in versions.yaml (`ASWF_RUST_VERSION`) instead of the distro's
     rust / cargo RPMs, whose Rocky 9.9 build loads the ASWF libLLVM from /usr/local/lib and fails
   - ci-rez: set `ASWF_REZ_VERSION` so /usr/local/aswf/build_rez.sh works

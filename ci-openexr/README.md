@@ -22,6 +22,7 @@ Warning: this image does *not* contain OpenEXR itself as it is used to *build* O
 
 Contains:
 * zstd-1.5.6
+* openjph-0.32.0
 * openexr-3.1.13
 * numpy-1.23.5
 * vfxplatform-2023
@@ -30,6 +31,7 @@ Contains:
 
 Contains:
 * zstd-1.5.6
+* openjph-0.32.0
 * openexr-3.2.12
 * numpy-1.24.3
 * vfxplatform-2024
@@ -38,6 +40,7 @@ Contains:
 
 Contains:
 * zstd-1.5.6
+* openjph-0.32.0
 * openexr-3.3.17
 * numpy-1.26.4
 * vfxplatform-2025
@@ -46,6 +49,7 @@ Contains:
 
 Contains:
 * zstd-1.5.7
+* openjph-0.32.0
 * openexr-3.4.19
 * numpy-2.3.2
 * vfxplatform-2026
@@ -54,6 +58,7 @@ Contains:
 
 Contains:
 * zstd-1.5.7
+* openjph-0.32.0
 * openexr-3.5.5
 * numpy-2.4.6
 * vfxplatform-2027
