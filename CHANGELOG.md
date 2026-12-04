@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+# 2026-12-04
+
+Updated 2023.8 2024.12 2025.11 2026.9 2027.4 images
+
+- All Releases
+  - Build and release improvements from 2026-11-27
+    - full Conan SBOM in /usr/local/aswf/sbom.cdx.json
+  - ci-openexr: [add Zstd](https://github.com/AcademySoftwareFoundation/openexr/pull/2907) so OpenEXR 3.5 and newer can be built in 2023-2026 images
+  - ci-opencue: Rust 1.97.1 installed with rustup and pinned in versions.yaml (`ASWF_RUST_VERSION`) instead of the distro's
+    rust / cargo RPMs, whose Rocky 9.9 build loads the ASWF libLLVM from /usr/local/lib and fails
+  - ci-rez: set `ASWF_REZ_VERSION` so /usr/local/aswf/build_rez.sh works
+
+- 2025.11
+  - OpenEXR 3.3.14 to [3.3.17](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/505)
+
+- 2026.9
+  - OpenEXR 3.4.16 to [3.4.19](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/505)
+  - OpenImageIO 3.1.18.1 to [3.1.20.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/500)
+  - OSL 1.15.7.0 to [1.15.9.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/502)
+
+- 2027.4
+  - OpenEXR 3.5.2 to [3.5.5](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/505)
+  - OpenImageIO 3.2.1.1 to [3.2.3.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/500)
+  - OSL 1.15.7.0 to [1.15.9.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/502)
+  - rawtoaces 2.2.2 to [2.3.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/507)
+  - Rez 3.4.0 to [3.5.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/506)
+  - OpenVDB 13.1.0 to [14.0.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/509)
+    - VFX 2027 images are now feature complete with all specified versions, drop the "draft" tag
+    - 14.0.0 drops Boost, Blosc and log4cplus as dependencies and adds Zstd
+
 # 2026-11-27
 
 - Build and release infrastructure updates

@@ -21,6 +21,7 @@ Warning: this image does *not* contain OpenEXR itself as it is used to *build* O
 ## [aswf/ci-openexr:2023.8](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2023.8)
 
 Contains:
+* zstd-1.5.6
 * openexr-3.1.13
 * numpy-1.23.5
 * vfxplatform-2023
@@ -28,6 +29,7 @@ Contains:
 ## [aswf/ci-openexr:2024.12](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2024.12)
 
 Contains:
+* zstd-1.5.6
 * openexr-3.2.12
 * numpy-1.24.3
 * vfxplatform-2024
@@ -35,21 +37,24 @@ Contains:
 ## [aswf/ci-openexr:2025.11](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2025.11)
 
 Contains:
-* openexr-3.3.14
+* zstd-1.5.6
+* openexr-3.3.17
 * numpy-1.26.4
 * vfxplatform-2025
 
 ## [aswf/ci-openexr:2026.9](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2026.9)
 
 Contains:
-* openexr-3.4.16
+* zstd-1.5.7
+* openexr-3.4.19
 * numpy-2.3.2
 * vfxplatform-2026
 
 ## [aswf/ci-openexr:2027.4](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2027.4)
 
 Contains:
-* openexr-3.5.2
+* zstd-1.5.7
+* openexr-3.5.5
 * numpy-2.4.6
 * vfxplatform-2027
 

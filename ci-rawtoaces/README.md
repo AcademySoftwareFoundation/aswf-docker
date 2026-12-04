@@ -49,7 +49,7 @@ Contains:
 ## [aswf/ci-rawtoaces:2027.4](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2027.4)
 
 Contains:
-* rawtoaces-2.2.2
+* rawtoaces-2.3.0
 * numpy-2.4.6
 * vfxplatform-2027
 

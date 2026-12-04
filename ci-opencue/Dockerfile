@@ -19,6 +19,7 @@ ARG ASWF_CPYTHON_VERSION
 ARG ASWF_OPENCUE_VERSION
 ARG ASWF_NUMPY_VERSION
 ARG ASWF_VFXPLATFORM_VERSION
+ARG ASWF_RUST_VERSION
 
 
 
@@ -42,6 +43,7 @@ ARG ASWF_CPYTHON_VERSION
 ARG ASWF_OPENCUE_VERSION
 ARG ASWF_NUMPY_VERSION
 ARG ASWF_VFXPLATFORM_VERSION
+ARG ASWF_RUST_VERSION
 
 
 LABEL org.opencontainers.image.name="$ASWF_ORG/ci-opencue"
@@ -62,6 +64,7 @@ LABEL io.aswf.docker.versions.cpython="$ASWF_CPYTHON_VERSION"
 LABEL io.aswf.docker.versions.opencue="$ASWF_OPENCUE_VERSION"
 LABEL io.aswf.docker.versions.numpy="$ASWF_NUMPY_VERSION"
 LABEL io.aswf.docker.versions.vfxplatform="$ASWF_VFXPLATFORM_VERSION"
+LABEL io.aswf.docker.versions.rust="$ASWF_RUST_VERSION"
 
 
 ENV ASWF_ORG=${ASWF_ORG}
@@ -79,6 +82,7 @@ ENV ASWF_CPYTHON_VERSION=$ASWF_CPYTHON_VERSION
 ENV ASWF_OPENCUE_VERSION=$ASWF_OPENCUE_VERSION
 ENV ASWF_NUMPY_VERSION=$ASWF_NUMPY_VERSION
 ENV ASWF_VFXPLATFORM_VERSION=$ASWF_VFXPLATFORM_VERSION
+ENV ASWF_RUST_VERSION=$ASWF_RUST_VERSION
 
 
 COPY ci-opencue/README.md ci-opencue/image.yaml ${ASWF_INSTALL_PREFIX}/aswf/
@@ -87,14 +91,19 @@ COPY scripts/vfx/build_opencue.sh ${ASWF_INSTALL_PREFIX}/aswf/
 RUN sudo yum -y install \
     java-17-openjdk.x86_64 \
     java-17-openjdk-devel.x86_64 \
-    cargo \
-    rust \
     protobuf \
     protobuf-devel
 RUN export JAVA_HOME=/usr/lib/jvm/java-17-openjdk && \
     sudo alternatives --set java java-17-openjdk.x86_64 && \
     sudo alternatives --set javac java-17-openjdk.x86_64 && \
     sudo alternatives --set jre_openjdk java-17-openjdk.x86_64
+
+# Rust from rustup rather than the distro's RPMs: see install_rust.sh
+ENV RUSTUP_HOME=/opt/rust/rustup
+COPY scripts/common/install_rust.sh /tmp/
+RUN CARGO_HOME=/opt/rust/cargo /tmp/install_rust.sh && \
+    rm -f /tmp/install_rust.sh
+ENV PATH=/opt/rust/cargo/bin:${PATH}
 
 
 ARG ASWF_PYTHON_MAJOR_MINOR_VERSION

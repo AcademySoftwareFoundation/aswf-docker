@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: MIT
 
 sources:
+  "3.5.5":
+    url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.5.5/openexr-3.5.5.tar.gz"
+    sha256: "66699e84a31fb787461f0fdbeff7507479ae4096119d3a12670f9baedb8288eb"
   "3.5.2":
     url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.5.2/openexr-3.5.2.tar.gz"
     sha256: "e5750af57bbed556b462cbf0c39550d9063b2028c0184ec65fe42fdae458cdea"
@@ -12,6 +15,9 @@ sources:
   "3.5.0":
     url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.5.0/openexr-3.5.0.tar.gz"
     sha256: "2ee8d3551170614a659a49bcf81ce59dd72c68b2b8eb73c08036225140ba283a"
+  "3.4.19":
+    url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.4.19/openexr-3.4.19.tar.gz"
+    sha256: "6e9fd3de716a72382622867d9a46c7202cf62d8374efd02300a0c022cafebc56"
   "3.4.16":
     url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.4.16/openexr-3.4.16.tar.gz"
     sha256: "fbe1213a23df988ff4baaa16e6d4576ad6e615fe6eaa6ff607f5a7f1fa13ada1"
@@ -54,6 +60,9 @@ sources:
   "3.4-alpha":
     url: "https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v3.4-alpha.tar.gz"
     sha256: "5a78b497576a323979b03a343ad63a253d955462365c67597ab6fcac87e79193"
+  "3.3.17":
+    url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.3.17/openexr-3.3.17.tar.gz"
+    sha256: "b541056e5e7b792d49eeded546f9d96658cd1ba38cb24fe59fe776df12c1a26c"
   "3.3.14":
     url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.3.14/openexr-3.3.14.tar.gz"
     sha256: "84b097a5106d2928f50b38363d691c981738ba0437cec51bbda3b21a7175d252"

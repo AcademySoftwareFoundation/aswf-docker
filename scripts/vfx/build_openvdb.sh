@@ -11,30 +11,6 @@ fi
 tar -zxf "$DOWNLOADS_DIR/openvdb-${ASWF_OPENVDB_VERSION}.tar.gz"
 cd "openvdb-${ASWF_OPENVDB_VERSION}"
 
-if [[ $ASWF_OPENVDB_VERSION == 5* ]]; then
-
-cat <<EOF | patch -p1
-diff -ur openvdb-5.2.0/openvdb/python/CMakeLists.txt openvdb-5.2.0_patched/openvdb/python/CMakeLists.txt
---- openvdb-5.2.0/openvdb/python/CMakeLists.txt 2018-08-14 01:33:07.000000000 +1000
-+++ openvdb-5.2.0_patched/openvdb/python/CMakeLists.txt 2019-11-13 16:19:41.961383996 +1100
-@@ -3,7 +3,7 @@
- 
- FIND_PACKAGE ( PythonInterp REQUIRED )
- FIND_PACKAGE ( PythonLibs REQUIRED )
--FIND_PACKAGE ( Boost \${MINIMUM_BOOST_VERSION} REQUIRED COMPONENTS python\${PYTHON_VERSION_MAJOR}.\${PYTHON_VERSION_MINOR} )
-+FIND_PACKAGE ( Boost \${MINIMUM_BOOST_VERSION} REQUIRED COMPONENTS python )
- 
- 
- IF ( NOT OPENVDB_BUILD_CORE )
-EOF
-
-fi
-
-if [[ $ASWF_IMATH_VERSION == 3* && $ASWF_OPENVDB_VERSION == 8* ]]; then
-    # this patch was temporary to make OpenVDB-8 work with Imath-3
-    patch -p1 < /tmp/openvdb-imath.patch
-fi
-
 if [[ $ASWF_OPENVDB_VERSION == 13.0.0 ]]; then
 
 cat <<EOF | patch -p0

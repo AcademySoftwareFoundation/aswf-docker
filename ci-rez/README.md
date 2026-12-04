@@ -25,6 +25,7 @@ Contains:
 * cpython-3.10.22
 * numpy-1.23.5
 * vfxplatform-2023
+* rez-3.4.0
 
 ## [aswf/ci-rez:2024.12](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2024.12)
 
@@ -32,6 +33,7 @@ Contains:
 * cpython-3.11.17
 * numpy-1.24.3
 * vfxplatform-2024
+* rez-3.4.0
 
 ## [aswf/ci-rez:2025.11](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2025.11)
 
@@ -39,6 +41,7 @@ Contains:
 * cpython-3.11.17
 * numpy-1.26.4
 * vfxplatform-2025
+* rez-3.4.0
 
 ## [aswf/ci-rez:2026.9](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2026.9)
 
@@ -46,6 +49,7 @@ Contains:
 * cpython-3.13.17
 * numpy-2.3.2
 * vfxplatform-2026
+* rez-3.4.0
 
 ## [aswf/ci-rez:2027.4](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2027.4)
 
@@ -53,4 +57,5 @@ Contains:
 * cpython-3.13.17
 * numpy-2.4.6
 * vfxplatform-2027
+* rez-3.5.0
 

@@ -4,7 +4,7 @@
 
 set -ex
 
-if [[ ! -f "$DOWNLOADS_DIR/-${ASWF_OPENIMAGEIO_VERSION}.tar.gz" ]]; then
+if [[ ! -f "$DOWNLOADS_DIR/oiio-${ASWF_OPENIMAGEIO_VERSION}.tar.gz" ]]; then
      curl --location "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/v${ASWF_OPENIMAGEIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/oiio-${ASWF_OPENIMAGEIO_VERSION}.tar.gz"
 fi
 
@@ -20,14 +20,13 @@ BUILD_FMT_FORCE=ON
 
 fi
 
-if [[ $ASWF_OPENIMAGEIO_VERSION == 3.1.18.1 ]]; then
+if [[ $ASWF_OPENIMAGEIO_VERSION == 3.1.20.0 ]]; then
 
 cat << 'EOF' | patch -p1
 diff --git a/src/cmake/dependency_utils.cmake b/src/cmake/dependency_utils.cmake
-index d99dd79ac..bfda2778a 100644
 --- a/src/cmake/dependency_utils.cmake
 +++ b/src/cmake/dependency_utils.cmake
-@@ -402,6 +402,11 @@
+@@ -414,6 +414,11 @@
              # was already found, or we're forcing a local build
          elseif (_pkg_CONFIG OR _pkg_PREFER_CONFIG OR ${PROJECT_NAME}_ALWAYS_PREFER_CONFIG)
              find_package (${pkgname} ${_${pkgname}_version_range} CONFIG ${_pkg_UNPARSED_ARGUMENTS})
@@ -40,9 +39,8 @@ index d99dd79ac..bfda2778a 100644
                                            ${_pkg_VERSION_MIN} ${_pkg_VERSION_MAX}
                                            _pkg_version_in_range)
 diff --git a/src/jpeg2000.imageio/CMakeLists.txt b/src/jpeg2000.imageio/CMakeLists.txt
-index d99dd79ac..bfda2778a 100644
 --- a/src/jpeg2000.imageio/CMakeLists.txt
---- b/src/jpeg2000.imageio/CMakeLists.txt
++++ b/src/jpeg2000.imageio/CMakeLists.txt
 @@ -10,6 +10,7 @@
          set (OPENJPEG_TARGET openjp2_static)
      elseif (TARGET openjp2)
@@ -55,13 +53,12 @@ EOF
 
 fi
 
-if [[ $ASWF_OPENIMAGEIO_VERSION == 3.2.1.1 ]]; then
+if [[ $ASWF_OPENIMAGEIO_VERSION == 3.2.3.0 ]]; then
 
 cat << 'EOF' | patch -p1
 diff --git a/src/jpeg2000.imageio/CMakeLists.txt b/src/jpeg2000.imageio/CMakeLists.txt
-index d99dd79ac..bfda2778a 100644
 --- a/src/jpeg2000.imageio/CMakeLists.txt
---- b/src/jpeg2000.imageio/CMakeLists.txt
++++ b/src/jpeg2000.imageio/CMakeLists.txt
 @@ -10,6 +10,7 @@
          set (OPENJPEG_TARGET openjp2_static)
      elseif (TARGET openjp2)

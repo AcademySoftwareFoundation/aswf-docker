@@ -73,6 +73,8 @@ versions:
       ASWF_OPENSSL_VERSION: "1.1.1k"
       ASWF_GNUTLS_VERSION: "3.6.16"
       ASWF_YQ_VERSION: "4.45.2"
+      # Rust toolchain installed with rustup in ci-opencue
+      ASWF_RUST_VERSION: "1.97.1"
       ASWF_BASEOS_DISTRO: "rockylinux8"
       ASWF_BASEOS_IMAGE: "nvidia/cuda"
       # Clang version used by images not built for every clang version
@@ -243,6 +245,8 @@ versions:
       ASWF_OPENSSL_VERSION: "1.1.1k"
       ASWF_GNUTLS_VERSION: "3.6.16"
       ASWF_YQ_VERSION: "4.45.2"
+      # Rust toolchain installed with rustup in ci-opencue
+      ASWF_RUST_VERSION: "1.97.1"
       ASWF_BASEOS_DISTRO: "rockylinux8"
       ASWF_BASEOS_IMAGE: "nvidia/cuda"
       # Clang version used by images not built for every clang version
@@ -413,6 +417,8 @@ versions:
       ASWF_NINJA_VERSION: "1.13.2"
       ASWF_SONAR_VERSION: "8.1.0.6389"
       ASWF_YQ_VERSION: "4.45.2"
+      # Rust toolchain installed with rustup in ci-opencue
+      ASWF_RUST_VERSION: "1.97.1"
       ASWF_BASEOS_DISTRO: "rockylinux8"
       ASWF_BASEOS_IMAGE: "nvidia/cuda"
       # Clang version used by images not built for every clang version
@@ -546,7 +552,7 @@ versions:
       ASWF_OPENCOLORIO_VERSION: "2.4.2"
       ASWF_OPENCUE_VERSION: "1.13.8"
       ASWF_OPENIMAGEIO_VERSION: "3.1.6.2"
-      ASWF_OPENEXR_VERSION: "3.3.14"
+      ASWF_OPENEXR_VERSION: "3.3.17"
       ASWF_OPENFX_VERSION: "1.5s"
       ASWF_OPENRV_VERSION: "2.1.0"
       ASWF_OPENVDB_VERSION: "12.1.1"
@@ -583,6 +589,8 @@ versions:
       ASWF_NINJA_VERSION: "1.13.2"
       ASWF_SONAR_VERSION: "8.1.0.6389"
       ASWF_YQ_VERSION: "4.45.4"
+      # Rust toolchain installed with rustup in ci-opencue
+      ASWF_RUST_VERSION: "1.97.1"
       ASWF_BASEOS_DISTRO: "rockylinux8"
       ASWF_BASEOS_IMAGE: "nvidia/cuda"
       # Clang version used by images not built for every clang version
@@ -715,13 +723,13 @@ versions:
       ASWF_OPENCOLORIO_CONFIGS_VERSION: "1.0_r2"
       ASWF_OPENCOLORIO_VERSION: "2.5.2"
       ASWF_OPENCUE_VERSION: "1.19.1"
-      ASWF_OPENIMAGEIO_VERSION: "3.1.18.1"
-      ASWF_OPENEXR_VERSION: "3.4.16"
+      ASWF_OPENIMAGEIO_VERSION: "3.1.20.0"
+      ASWF_OPENEXR_VERSION: "3.4.19"
       ASWF_OPENFX_VERSION: "1.5.1"
       ASWF_OPENRV_VERSION: "2.1.0"
       ASWF_OPENVDB_VERSION: "13.0.0"
       ASWF_OPENVDB_CLANG_MAJOR_VERSION: "20"
-      ASWF_OSL_VERSION: "1.15.7.0"
+      ASWF_OSL_VERSION: "1.15.9.0"
       ASWF_OSL_CLANG_MAJOR_VERSION: "20"
       ASWF_OPENTIMELINEIO_VERSION: "0.18.1"
       ASWF_RAWTOACES_VERSION: "2.2.2"
@@ -754,6 +762,8 @@ versions:
       ASWF_NINJA_VERSION: "1.13.2"
       ASWF_SONAR_VERSION: "8.1.0.6389"
       ASWF_YQ_VERSION: "4.53.3"
+      # Rust toolchain installed with rustup in ci-opencue
+      ASWF_RUST_VERSION: "1.97.1"
       ASWF_BASEOS_DISTRO: "rockylinux9"
       ASWF_BASEOS_IMAGE: "nvidia/cuda"
       # Clang version used by images not built for every clang version
@@ -886,17 +896,17 @@ versions:
       ASWF_OPENCOLORIO_CONFIGS_VERSION: "1.0_r2"
       ASWF_OPENCOLORIO_VERSION: "2.6.0"
       ASWF_OPENCUE_VERSION: "1.37.0"
-      ASWF_OPENIMAGEIO_VERSION: "3.2.1.1"
-      ASWF_OPENEXR_VERSION: "3.5.2"
+      ASWF_OPENIMAGEIO_VERSION: "3.2.3.0"
+      ASWF_OPENEXR_VERSION: "3.5.5"
       ASWF_OPENFX_VERSION: "1.5.1"
       ASWF_OPENRV_VERSION: "3.2.0"
-      ASWF_OPENVDB_VERSION: "13.1.0"
+      ASWF_OPENVDB_VERSION: "14.0.0"
       ASWF_OPENVDB_CLANG_MAJOR_VERSION: "22"
-      ASWF_OSL_VERSION: "1.15.7.0"
+      ASWF_OSL_VERSION: "1.15.9.0"
       ASWF_OSL_CLANG_MAJOR_VERSION: "22"
       ASWF_OPENTIMELINEIO_VERSION: "0.18.1"
-      ASWF_RAWTOACES_VERSION: "2.2.2"
-      ASWF_REZ_VERSION: "3.4.0"
+      ASWF_RAWTOACES_VERSION: "2.3.0"
+      ASWF_REZ_VERSION: "3.5.0"
 
 # Conan packages built once for every clang version in a year's
 # clang_versions (as version "<year>-clang<major>"), rather than once per

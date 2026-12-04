@@ -75,7 +75,7 @@ Contains:
 ## [aswf/ci-osl:2026-clang19.9](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2026-clang19.9)
 
 Contains:
-* osl-1.15.7.0
+* osl-1.15.9.0
 * cuda-12.9.2
 * optix-8.0.0
 * numpy-2.3.2
@@ -84,7 +84,7 @@ Contains:
 ## [aswf/ci-osl:2026-clang20.9](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2026-clang20.9)
 
 Contains:
-* osl-1.15.7.0
+* osl-1.15.9.0
 * cuda-12.9.2
 * optix-8.0.0
 * numpy-2.3.2
@@ -93,7 +93,7 @@ Contains:
 ## [aswf/ci-osl:2027-clang21.4](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang21.4)
 
 Contains:
-* osl-1.15.7.0
+* osl-1.15.9.0
 * cuda-13.1.2
 * optix-9.1.0
 * numpy-2.4.6
@@ -102,7 +102,7 @@ Contains:
 ## [aswf/ci-osl:2027-clang22.4](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang22.4)
 
 Contains:
-* osl-1.15.7.0
+* osl-1.15.9.0
 * cuda-13.1.2
 * optix-9.1.0
 * numpy-2.4.6
