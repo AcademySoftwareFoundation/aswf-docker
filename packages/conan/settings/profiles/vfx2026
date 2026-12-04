@@ -102,11 +102,11 @@ opencl-headers/*: opencl-headers/system@{{ org }}/vfx2026_9
 opencl-icd-loader/*: opencl-icd-loader/system@{{ org }}/vfx2026_9
 opencolorio/*: opencolorio/2.5.2@{{ org }}/vfx2026_9
 opencue/*: opencue/1.19.1@{{ org }}/vfx2026_9
-openexr/*: openexr/3.4.16@{{ org }}/vfx2026_9
+openexr/*: openexr/3.4.19@{{ org }}/vfx2026_9
 openfx/*: openfx/1.5.1@{{ org }}/vfx2026_9
 opengl/*: opengl/system@{{ org }}/vfx2026_9
 openimagedenoise/*: openimagedenoise/2.5.0@{{ org }}/vfx2026_9
-openimageio/*: openimageio/3.1.18.1@{{ org }}/vfx2026_9
+openimageio/*: openimageio/3.1.20.0@{{ org }}/vfx2026_9
 openjpeg/*: openjpeg/2.4.0@{{ org }}/vfx2026_9
 openjph/*: openjph/0.32.0@{{ org }}/vfx2026_9
 opensubdiv/*: opensubdiv/3.7.0@{{ org }}/vfx2026_9
@@ -114,7 +114,7 @@ opentimelineio/*: opentimelineio/0.18.1@{{ org }}/vfx2026_9
 openusd/*: openusd/26.03@{{ org }}/vfx2026_9
 openvdb/*: openvdb/13.0.0@{{ org }}/vfx2026_9
 opus/*: opus/system@{{ org }}/vfx2026_9
-osl/*: osl/1.15.7.0@{{ org }}/vfx2026_9
+osl/*: osl/1.15.9.0@{{ org }}/vfx2026_9
 partio/*: partio/1.19.0@{{ org }}/vfx2026_9
 pcre2/*: pcre2/system@{{ org }}/vfx2026_9
 ptex/*: ptex/2.4.3@{{ org }}/vfx2026_9

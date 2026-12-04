@@ -25,6 +25,7 @@ Contains:
 * opencue-1.13.8
 * numpy-1.23.5
 * vfxplatform-2023
+* rust-1.97.1
 
 ## [aswf/ci-opencue:2024.12](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2024.12)
 
@@ -33,6 +34,7 @@ Contains:
 * opencue-1.13.8
 * numpy-1.24.3
 * vfxplatform-2024
+* rust-1.97.1
 
 ## [aswf/ci-opencue:2025.11](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2025.11)
 
@@ -41,6 +43,7 @@ Contains:
 * opencue-1.13.8
 * numpy-1.26.4
 * vfxplatform-2025
+* rust-1.97.1
 
 ## [aswf/ci-opencue:2026.9](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2026.9)
 
@@ -49,6 +52,7 @@ Contains:
 * opencue-1.19.1
 * numpy-2.3.2
 * vfxplatform-2026
+* rust-1.97.1
 
 ## [aswf/ci-opencue:2027.4](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2027.4)
 
@@ -57,4 +61,5 @@ Contains:
 * opencue-1.37.0
 * numpy-2.4.6
 * vfxplatform-2027
+* rust-1.97.1
 

@@ -56,29 +56,6 @@ EOF
 
 fi
 
-if [[ $ASWF_OSL_VERSION == 1.15.6.0 ]]; then
-# Parallel CUDA build race condition fix
-
-cat << 'EOF' | patch -p1
-diff --git a/src/testrender/CMakeLists.txt b/src/testrender/CMakeLists.txt
-index d99dd79ac..bfda2778a 100644
---- a/src/testrender/CMakeLists.txt
-+++ b/src/testrender/CMakeLists.txt
-@@ -85,6 +85,10 @@
-         pugixml::pugixml
-         Threads::Threads)
-
-+if (OSL_USE_OPTIX)
-+    add_dependencies(testrender testrender_ptx)
-+endif ()
-+
- osl_optix_target (testrender)
-
- install ( TARGETS testrender RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
-EOF
-
-fi
-
 if [[ ${ASWF_CUDA_VERSION%%.*} -ge 13 ]]; then
     CUDA_TARGET_ARCH=sm_75
 else

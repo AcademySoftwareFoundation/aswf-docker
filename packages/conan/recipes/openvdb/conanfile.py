@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/383c5be6372dffa0639cad9566bb224db168b540/recipes/openvdb/all/conanfile.py
 
 import os
 import re
@@ -53,6 +51,7 @@ class OpenVDBConan(ConanFile):
         "with_exr": ["deprecated", True, False],
         "with_log4cplus": [True, False],
         "with_zlib": [True, False],
+        "with_zstd": [True, False], # ASWF: Zstd compression support, new in 14.0.0
     }
     default_options = {
         "shared": False,
@@ -79,6 +78,7 @@ class OpenVDBConan(ConanFile):
         "with_exr": "deprecated",
         "with_log4cplus": True,  # Disabled by default because it is not compatible with C++17 ASWF: version 2 is compatible
         "with_zlib": True,
+        "with_zstd": True, # ASWF: upstream's USE_ZSTD default (14.0.0)
     }
     options_description = {
         "build_ax": "Build the OpenVDB AX library.",
@@ -105,6 +105,7 @@ class OpenVDBConan(ConanFile):
         "with_blosc": "Use Blosc for improved disk compression. Recommended.",
         "with_log4cplus": "Use log4cplus for improved OpenVDB Logging.",
         "with_zlib": "Use ZLib for disk serialization compression. ZLib can only be disabled if Blosc is also disabled.",
+        "with_zstd": "Use Zstd for disk serialization compression (14.0.0 or newer).", # ASWF
     }
 
     # ASWF: export our own CMake-package-config patches (see conandata.yml)
@@ -117,6 +118,15 @@ class OpenVDBConan(ConanFile):
 
     @property
     def _compilers_min_version(self):
+        # ASWF: 14.0.0 raised its minimum compilers (doc/dependencies.txt)
+        if Version(self.version) >= "14.0.0":
+            return {
+                "msvc": "193.6",
+                "gcc": "11.2.1",
+                "clang": "5.0",
+                "apple-clang": "12.0",
+                "intel-cc": "19",
+            }
         # https://github.com/AcademySoftwareFoundation/openvdb/blob/v10.0.1/doc/dependencies.txt#L56-L84
         return {
             "msvc": "192.8",
@@ -141,6 +151,18 @@ class OpenVDBConan(ConanFile):
         if Version(self.version) < "12.1.0":
             self.options.build_ax = False
 
+        # ASWF: remove options which no longer have any effect, so they don't
+        # change the package_id. 13.2 removed OPENVDB_USE_DELAYED_LOADING (and
+        # the delayed-loading API); 14.0.0 vendors its own Blosc (USE_BLOSC is
+        # ignored) and dropped log4cplus (USE_LOG4CPLUS is ignored).
+        if Version(self.version) >= "13.2.0":
+            del self.options.use_delayed_loading
+        if Version(self.version) >= "14.0.0":
+            del self.options.with_blosc
+            del self.options.with_log4cplus
+        else:
+            del self.options.with_zstd  # ASWF: Zstd support is new in 14.0.0
+
     def configure(self):
         if self.options.shared:
             self.options.rm_safe("fPIC")
@@ -154,17 +176,23 @@ class OpenVDBConan(ConanFile):
 
     def requirements(self):
         # https://github.com/AcademySoftwareFoundation/openvdb/blob/v10.0.1/doc/dependencies.txt#L36-L84
-        self.requires("boost/1.84.0", transitive_headers=True)
+        if Version(self.version) < "13.2.0":  # ASWF: 13.2 removed the Boost dependency
+            self.requires("boost/1.84.0", transitive_headers=True)
         self.requires("onetbb/[>=2021.10.0 <2024]", transitive_headers=True, transitive_libs=True)
         if self.options.use_imath_half:
-            self.requires("imath/[>=3.1.9 <4]", transitive_headers=True, transitive_libs=True)
+            # ASWF: 14.0.0 requires Imath 3.2
+            imath_range = "[>=3.2 <4]" if Version(self.version) >= "14.0.0" else "[>=3.1.9 <4]"
+            self.requires(f"imath/{imath_range}", transitive_headers=True, transitive_libs=True)
         if self.options.with_zlib:
             self.requires("zlib/[>=1.2.11 <2]")
-        if self.options.with_blosc:
+        if self.options.get_safe("with_blosc"):  # ASWF: option removed for 14.0.0, which vendors Blosc
             self.requires("c-blosc/1.21.5")
-        if self.options.with_log4cplus:
+        if self.options.get_safe("with_log4cplus"):  # ASWF: option removed for 14.0.0, which dropped log4cplus
             # log4cplus 2.x is not supported
             self.requires("log4cplus/1.2.2", transitive_headers=True, transitive_libs=True) # ASWF: without transitive_libs clients don't link
+        if self.options.get_safe("with_zstd"):
+            # ASWF: 14.0.0 can compress with Zstd (a private dependency, minimum 1.5.2)
+            self.requires("zstd/[>=1.5.2 <2]")
         if self.options.build_binaries:
             self.requires("glfw/3.4") # ASWF: build binaries to exercise additional dependencies
         if self.options.build_tests:
@@ -205,7 +233,8 @@ class OpenVDBConan(ConanFile):
         return getattr(self, "settings_build", self.settings)
 
     def build_requirements(self):
-        self.tool_requires("cmake/[>=3.20]")
+        # self.tool_requires("cmake/[>=3.20]")  # ASWF: 14.0.0 requires CMake 3.24
+        self.tool_requires("cmake/[>=3.24]" if Version(self.version) >= "14.0.0" else "cmake/[>=3.20]")
         if self.options.build_ax:
             # ASWF: need clang / llvm to build AX
             self.tool_requires(self.conf.get("user.aswf:openvdb_clang_ref", check_type=str))
@@ -223,7 +252,8 @@ class OpenVDBConan(ConanFile):
         env.generate()
 
         tc = CMakeToolchain(self)
-        tc.variables["Boost_USE_STATIC_LIBS"] = not self.dependencies["boost"].options.shared
+        if Version(self.version) < "13.2.0":  # ASWF: no Boost dependency from 13.2
+            tc.variables["Boost_USE_STATIC_LIBS"] = not self.dependencies["boost"].options.shared
         tc.variables["OPENVDB_BUILD_AX"] = self.options.build_ax
         tc.variables["OPENVDB_BUILD_BINARIES"] = self.options.build_binaries # ASWF
         tc.variables["OPENVDB_BUILD_UNITTESTS"] = self.options.build_tests # ASWF
@@ -249,13 +279,13 @@ class OpenVDBConan(ConanFile):
         # AX wrapping in the Python module) -- it does not gate add_subdirectory(openvdb_ax),
         # so this cannot build anything AX doesn't already build via build_ax.
         tc.variables["USE_AX"] = self.options.build_ax
-        tc.variables["USE_BLOSC"] = self.options.with_blosc
+        tc.variables["USE_BLOSC"] = self.options.get_safe("with_blosc", False)  # ASWF: ignored by 14.0.0, which vendors Blosc
         tc.variables["USE_COLORED_OUTPUT"] = self.options.get_safe("use_colored_output", False)
         tc.variables["USE_EXPLICIT_INSTANTIATION"] = self.options.get_safe("use_explicit_instantiation", False)
         tc.variables["USE_EXR"] = False
         tc.variables["USE_HOUDINI"] = False
         tc.variables["USE_IMATH_HALF"] = self.options.get_safe("use_imath_half", False)
-        tc.variables["USE_LOG4CPLUS"] = self.options.with_log4cplus
+        tc.variables["USE_LOG4CPLUS"] = self.options.get_safe("with_log4cplus", False)  # ASWF: ignored by 14.0.0
         tc.variables["USE_MAYA"] = False
         tc.variables["USE_NANOVDB"] = self.options.build_nanovdb # ASWF: mirrors OPENVDB_BUILD_NANOVDB, see USE_AX above
         tc.variables["USE_PKGCONFIG"] = False
@@ -263,6 +293,8 @@ class OpenVDBConan(ConanFile):
         tc.variables["USE_STATIC_DEPENDENCIES"] = False
         tc.variables["USE_TBB"] = True # Only affects the nanovdb component
         tc.variables["USE_ZLIB"] = self.options.with_zlib
+        if Version(self.version) >= "14.0.0":
+            tc.variables["USE_ZSTD"] = self.options.with_zstd  # ASWF: new in 14.0.0
         if self.options.build_python_module and Version(self.version) >= "12.1.0":
             # ASWF: point CMake's find_package(nanobind CONFIG) straight at the nanobind
             # Conan package's own vendored nanobind-config.cmake (no generated CMakeDeps
@@ -276,6 +308,10 @@ class OpenVDBConan(ConanFile):
         tc.set_property("openexr", "cmake_file_name", "IlmBase")
         tc.set_property("openexr::ilmbase_half", "cmake_target_name", "IlmBase::Half")
         tc.set_property("log4cplus", "cmake_target_name", "Log4cplus::log4cplus")
+        # ASWF: _patch_sources() removes 14.0.0's FindZstd.cmake, whose
+        # find_package(Zstd) the build calls, expecting a Zstd::zstd target
+        tc.set_property("zstd", "cmake_file_name", "Zstd")
+        tc.set_property("zstd", "cmake_target_name", "Zstd::zstd")
         tc.generate()
 
     def _patch_sources(self):
@@ -288,6 +324,16 @@ class OpenVDBConan(ConanFile):
         cmakelists.write_text(re.sub(r"\$\{MINIMUM_\S+_VERSION}", "", cmakelists.read_text()))
         replace_in_file(self, os.path.join(self.source_folder, "openvdb", "openvdb", "CMakeLists.txt"),
                         "OPENVDB_FUTURE_DEPRECATION", "FALSE")
+        if Version(self.version) >= "14.0.0":
+            # ASWF: 14.0.0's NanoVDB installs cmake/FindTBB.cmake next to its
+            # NanoVDBConfig.cmake, regardless of OPENVDB_INSTALL_CMAKE_MODULES,
+            # but it was removed above. Without it, the installed NanoVDBConfig's
+            # find_package(TBB) uses onetbb's own TBBConfig.cmake, as the
+            # installed OpenVDBConfig does. Reported upstream:
+            # https://github.com/AcademySoftwareFoundation/openvdb/issues/2448
+            replace_in_file(self, os.path.join(self.source_folder, "nanovdb", "nanovdb", "CMakeLists.txt"),
+                            "list(APPEND NANOVDB_CMAKE_FILES ${CMAKE_CURRENT_LIST_DIR}/../../cmake/FindTBB.cmake)",
+                            "")
 
     def build(self):
         self._patch_sources()
@@ -303,9 +349,12 @@ class OpenVDBConan(ConanFile):
         cmake = CMake(self)
         cmake.install()
 
-        # ASWF: libopenvdb_ax.a gets built even in shared lib mode
+        # ASWF: libopenvdb_ax.a gets built even in shared lib mode. Only remove
+        # OpenVDB's own static libraries: 14.0.0's NanoVDB installs a static
+        # libnanovdb_blosc.a, which its interface target links even in shared
+        # builds.
         if self.options.shared:
-            rm(self, "*.a", os.path.join(self.package_folder, "lib"))
+            rm(self, "libopenvdb*.a", os.path.join(self.package_folder, "lib"))
 
     @property
     def _public_defines(self):
@@ -317,7 +366,7 @@ class OpenVDBConan(ConanFile):
         if self.settings.os == "Windows":
             defines.append("_WIN32")
             defines.append("NOMINMAX")
-        if self.options.with_log4cplus:
+        if self.options.get_safe("with_log4cplus"):  # ASWF: option removed for 14.0.0
             defines.append("OPENVDB_USE_LOG4CPLUS")
         return defines
 
@@ -335,21 +384,27 @@ class OpenVDBConan(ConanFile):
             main_component.system_libs = ["pthread"]
 
         main_component.requires = [
-            "boost::iostreams",
+            # "boost::iostreams",  # ASWF: added below, only before 13.2
             # "boost::system", # ASWF: has been header only since 1.69.0, stub is gone in 1.89.0
             "onetbb::libtbb",
         ]
-        if Version(self.dependencies["boost"].ref.version) < "1.89.0":
-            main_component.requires.append("boost::system")
-
-        if self.settings.os == "Windows":
-            main_component.requires.append("boost::disable_autolinking")
+        # ASWF: 13.2 removed the Boost dependency. Test the version, as in
+        # requirements(): self.dependencies also has the build requirements'
+        # dependencies, which can include Boost.
+        if Version(self.version) < "13.2.0":
+            main_component.requires.append("boost::iostreams")
+            if Version(self.dependencies["boost"].ref.version) < "1.89.0":
+                main_component.requires.append("boost::system")
+            if self.settings.os == "Windows":
+                main_component.requires.append("boost::disable_autolinking")
         if self.options.with_zlib:
             main_component.requires.append("zlib::zlib")
-        if self.options.with_blosc:
+        if self.options.get_safe("with_blosc"):  # ASWF: option removed for 14.0.0
             main_component.requires.append("c-blosc::c-blosc")
-        if self.options.with_log4cplus:
+        if self.options.get_safe("with_log4cplus"):  # ASWF: option removed for 14.0.0
             main_component.requires.append("log4cplus::log4cplus")
+        if self.options.get_safe("with_zstd"):  # ASWF: new in 14.0.0
+            main_component.requires.append("zstd::zstdlib")
         if self.options.use_imath_half:
             main_component.requires.append("imath::imath")
         if self.options.build_binaries: # ASWF
@@ -377,8 +432,13 @@ class OpenVDBConan(ConanFile):
             nanovdb_component.set_property("cmake_target_name", "OpenVDB::nanovdb")
             # nanovdb is an INTERFACE (header-only) CMake target, so there are no libs to list.
             nanovdb_component.requires = ["onetbb::libtbb"]
-            if self.options.with_blosc:
+            if self.options.get_safe("with_blosc"):
                 nanovdb_component.requires.append("c-blosc::c-blosc")
+            if Version(self.version) >= "14.0.0":
+                # ASWF: 14.0.0's NanoVDB links its own static copy of Blosc
+                # (NANOVDB_USE_BLOSC, on by default) into its interface target
+                nanovdb_component.libs = ["nanovdb_blosc"]
+                nanovdb_component.defines = ["NANOVDB_USE_BLOSC"]
             if self.options.with_zlib:
                 nanovdb_component.requires.append("zlib::zlib")
 

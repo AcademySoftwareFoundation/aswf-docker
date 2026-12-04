@@ -85,7 +85,7 @@ Contains:
 ## [aswf/ci-openvdb:2027-clang21.4](https://hub.docker.com/r/aswf/ci-openvdb/tags?page=1&name=2027-clang21.4)
 
 Contains:
-* openvdb-13.1.0
+* openvdb-14.0.0
 * gtest-1.18.0
 * numpy-2.4.6
 * vfxplatform-2027
@@ -93,7 +93,7 @@ Contains:
 ## [aswf/ci-openvdb:2027-clang22.4](https://hub.docker.com/r/aswf/ci-openvdb/tags?page=1&name=2027-clang22.4)
 
 Contains:
-* openvdb-13.1.0
+* openvdb-14.0.0
 * gtest-1.18.0
 * numpy-2.4.6
 * vfxplatform-2027

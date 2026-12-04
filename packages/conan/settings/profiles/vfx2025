@@ -100,7 +100,7 @@ opencl-headers/*: opencl-headers/system@{{ org }}/vfx2025_11
 opencl-icd-loader/*: opencl-icd-loader/system@{{ org }}/vfx2025_11
 opencolorio/*: opencolorio/2.4.2@{{ org }}/vfx2025_11
 opencue/*: opencue/1.13.8@{{ org }}/vfx2025_11
-openexr/*: openexr/3.3.14@{{ org }}/vfx2025_11
+openexr/*: openexr/3.3.17@{{ org }}/vfx2025_11
 openfx/*: openfx/1.5s@{{ org }}/vfx2025_11
 opengl/*: opengl/system@{{ org }}/vfx2025_11
 openimagedenoise/*: openimagedenoise/2.3.3@{{ org }}/vfx2025_11

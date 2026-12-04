@@ -9,6 +9,7 @@ packages:
 implicit_packages:
   - numpy
   - vfxplatform
+  - rust # installed with rustup by docker_commands, not Conan
 docker_args:
   - ASWF_OSL_CLANG_MAJOR_VERSION
 docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_OSL_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
@@ -17,11 +18,16 @@ docker_commands: |
   RUN sudo yum -y install \
       java-17-openjdk.x86_64 \
       java-17-openjdk-devel.x86_64 \
-      cargo \
-      rust \
       protobuf \
       protobuf-devel
   RUN export JAVA_HOME=/usr/lib/jvm/java-17-openjdk && \
       sudo alternatives --set java java-17-openjdk.x86_64 && \
       sudo alternatives --set javac java-17-openjdk.x86_64 && \
       sudo alternatives --set jre_openjdk java-17-openjdk.x86_64
+
+  # Rust from rustup rather than the distro's RPMs: see install_rust.sh
+  ENV RUSTUP_HOME=/opt/rust/rustup
+  COPY scripts/common/install_rust.sh /tmp/
+  RUN CARGO_HOME=/opt/rust/cargo /tmp/install_rust.sh && \
+      rm -f /tmp/install_rust.sh
+  ENV PATH=/opt/rust/cargo/bin:${PATH}

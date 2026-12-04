@@ -28,6 +28,12 @@ runs:
     shell: bash
     run: uv python install 3.10
 
+  # No --no-build (SonarCloud's githubactions:S8541): conan, patch-ng and
+  # pluginbase are only published on PyPI as source distributions, which uv
+  # has to build, so `uv sync --no-build` fails. --frozen installs exactly the
+  # sources locked by hash in uv.lock, and no secrets are available to this
+  # action's steps (they are scoped to the steps using them). Revisit if those
+  # packages start publishing wheels.
   - name: Install aswfdocker and dependencies
     if: ${{ inputs.dev != 'true' }}
     shell: bash

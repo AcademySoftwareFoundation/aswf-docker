@@ -41,6 +41,26 @@ EOF
 
 fi
 
+if [[ $ASWF_RAWTOACES_VERSION == 2.3.0 ]]; then
+
+# OIIO 3.2.3's OIIO_CHECK_EQUAL can't find rta::operator== for Metadata by ADL
+cat << 'EOF' | patch -p1
+diff --git a/tests/testCache.cpp b/tests/testCache.cpp
+--- a/tests/testCache.cpp
++++ b/tests/testCache.cpp
+@@ -283,7 +283,7 @@
+     ASSERT_CONTAINS( stream.str(), "<Metadata>" );
+
+     rta::core::Metadata metadata2 = metadata1;
+-    OIIO_CHECK_EQUAL( metadata1, metadata2 );
++    OIIO_CHECK_ASSERT( metadata1 == metadata2 );
+
+     metadata2                   = metadata1;
+     metadata2.baseline_exposure = 5.0;
+EOF
+
+fi
+
 mkdir build
 cd build
 cmake \

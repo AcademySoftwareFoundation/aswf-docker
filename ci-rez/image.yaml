@@ -9,5 +9,6 @@ packages:
 implicit_packages:
   - numpy
   - vfxplatform
+  - rez # not installed, only sets ASWF_REZ_VERSION for build_rez.sh
 docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
 docker_package_version: $ASWF_VFXPLATFORM_VERSION

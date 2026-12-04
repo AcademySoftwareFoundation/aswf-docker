@@ -47,7 +47,7 @@ EOF
 
 fi
 
-if [[ $ASWF_OPENEXR_VERSION == 3.3.14 ]]; then
+if [[ $ASWF_OPENEXR_VERSION == 3.3.17 ]]; then
 
 cat << 'EOF' | patch -p1
 diff --git a/src/wrappers/python/CMakeLists.txt b/src/wrappers/python/CMakeLists.txt
@@ -84,11 +84,10 @@ EOF
 
 fi
 
-if [[ $ASWF_OPENEXR_VERSION == 3.5.2 ]]; then
+if [[ $ASWF_OPENEXR_VERSION == 3.5.5 ]]; then
 
 cat << 'EOF' | patch -p1
 diff --git a/src/wrappers/python/CMakeLists.txt b/src/wrappers/python/CMakeLists.txt
-index d99dd79ac..bfda2778a 100644
 --- a/src/wrappers/python/CMakeLists.txt
 +++ b/src/wrappers/python/CMakeLists.txt
 @@ -9,10 +9,10 @@
@@ -103,9 +102,8 @@ index d99dd79ac..bfda2778a 100644
 +python3_add_library (PyOpenEXR MODULE WITH_SOABI PyOpenEXR.cpp PyOpenEXR_old.cpp)
  target_link_libraries (PyOpenEXR PRIVATE "${Python3_LIBRARIES}" OpenEXR::OpenEXR pybind11::headers)
 
- # The python module should be called "OpenEXR.x", not "PyOpenEXR.x".
+ # pybind11 3.x generates enough template instantiations in PyOpenEXR.cpp to
 diff --git a/src/test/bin/CMakeLists.txt b/src/test/bin/CMakeLists.txt
-index d99dd79ac..bfda2778a 100644
 --- a/src/test/bin/CMakeLists.txt
 +++ b/src/test/bin/CMakeLists.txt
 @@ -3,7 +3,7 @@

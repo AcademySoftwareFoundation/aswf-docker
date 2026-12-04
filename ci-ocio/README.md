@@ -49,7 +49,7 @@ Contains:
 
 Contains:
 * glew-2.2.0
-* openimageio-3.1.18.1
+* openimageio-3.1.20.0
 * opencolorio-2.5.2
 * numpy-2.3.2
 * vfxplatform-2026
@@ -58,7 +58,7 @@ Contains:
 
 Contains:
 * glew-2.3.1
-* openimageio-3.2.1.1
+* openimageio-3.2.3.0
 * opencolorio-2.6.0
 * numpy-2.4.6
 * vfxplatform-2027
