@@ -204,6 +204,14 @@ class PySide6Conan(ConanFile):
         env.append("LD_LIBRARY_PATH", libjpegTurboInfo.cpp_info.libdirs[0],separator=':')
         harfbuzzInfo = self.dependencies["harfbuzz"]
         env.append("LD_LIBRARY_PATH", harfbuzzInfo.cpp_info.libdirs[0],separator=':')
+        # cpython's pyexpat finds our expat through an RPATH into the Conan cache folder
+        # cpython was built in, which doesn't exist when cpython was downloaded from the
+        # remote: pyexpat then loads the system libexpat, which on Rocky 9 lacks symbols
+        # from our newer expat, breaking pip ("No module named
+        # 'pip._internal.operations.install.wheel'").
+        # FIXME: temporary, until the cpython recipe finds expat without that RPATH
+        expatInfo = self.dependencies["expat"]
+        env.append("LD_LIBRARY_PATH", expatInfo.cpp_info.aggregated_components().libdirs[0],separator=':')
         env.define("CMAKE_PREFIX_PATH", f"{qtInfo.package_folder}:{llvmInfo.package_folder}")
         env.define("CPATH", f"/opt/rh/gcc-toolset-{os.environ['ASWF_DTS_VERSION']}/root/usr/lib/gcc/x86_64-redhat-linux/{os.environ['ASWF_DTS_VERSION']}/include")
         env_vars = env.vars(self)
