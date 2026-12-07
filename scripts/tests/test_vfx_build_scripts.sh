@@ -5,13 +5,17 @@
 # Prototype for issue #431: runs each package image's
 # /usr/local/aswf/build_<name>.sh for every VFX Platform year, once with the
 # version baked into the image (ASWF_<PKG>_VERSION) and once with the latest
-# version, then prints a pass/fail table. Images must already exist locally
-# (nothing is pulled).
+# version, then prints a pass/fail table. Images must exist locally, unless
+# PULL=1 pulls them first. TAG_OVERRIDE below picks other tags than <year>
+# where needed.
 #
 # Usage: scripts/tests/test_vfx_build_scripts.sh [image ...]
 #   e.g. scripts/tests/test_vfx_build_scripts.sh oiio osl
+#   released images: ASWF_ORG=aswf PULL=1 scripts/tests/test_vfx_build_scripts.sh
 # Environment:
 #   ASWF_ORG  image org (default aswftesting)
+#   PULL      1 to docker pull each <org>/ci-<image>:<year> before testing it
+#             (default 0: only use local images)
 #   YEARS     years to test (default "2023 2024 2025 2026 2027")
 #   LOG_DIR   where build logs and results go (default ./build-script-logs):
 #             a log per build, results.tsv, results.txt (aligned) and
@@ -22,6 +26,11 @@ set -uo pipefail
 ASWF_ORG=${ASWF_ORG:-aswftesting}
 read -r -a YEARS <<< "${YEARS:-2023 2024 2025 2026 2027}"
 LOG_DIR=${LOG_DIR:-build-script-logs}
+PULL=${PULL:-0}
+if [[ $PULL != 0 && $PULL != 1 ]]; then
+    echo "PULL must be 0 or 1, not: $PULL" >&2
+    exit 2
+fi
 
 # image name -> "build script name:version variable". Leaves out the images
 # without a single package build script (common, baseos-gl-conan, base,
@@ -29,6 +38,7 @@ LOG_DIR=${LOG_DIR:-build-script-logs}
 declare -A SCRIPTS=(
     [imath]="imath:ASWF_IMATH_VERSION"
     [materialx]="materialx:ASWF_MATERIALX_VERSION"
+    [moonray]="moonray:ASWF_MOONRAY_VERSION"
     [ocio]="ocio:ASWF_OPENCOLORIO_VERSION"
     [oiio]="oiio:ASWF_OPENIMAGEIO_VERSION"
     [opencue]="opencue:ASWF_OPENCUE_VERSION"
@@ -48,6 +58,7 @@ IMAGE_ORDER=(imath openexr openfx ocio oiio opencue rez rawtoaces usd otio mater
 declare -A LATEST=(
     [imath]="3.2.3"
     [materialx]="1.39.5"
+    [moonray]="3.6.0.1"
     [ocio]="2.6.0"
     [oiio]="3.2.3.0"
     [opencue]="1.37.0"
@@ -60,6 +71,19 @@ declare -A LATEST=(
     [rez]="3.5.0"
     [usd]="26.08"
 )
+
+# Tag to test instead of <year>, per image and year. A per-clang image's
+# <year> tag is its last listed clang, which isn't always the clang a package
+# was built with: in 2025, ci-osl:2025 is clang 19, but OSL, OIIO and
+# OpenVDB AX there link LLVM 18 (ASWF_OSL_CLANG_MAJOR_VERSION is 18).
+declare -A TAG_OVERRIDE=(
+    [osl,2025]="2025-clang18"
+)
+
+image_tag() {
+    # image_tag <image> <year>
+    echo "$ASWF_ORG/ci-$1:${TAG_OVERRIDE[$1,$2]:-$2}"
+}
 
 if [[ $# -gt 0 ]]; then
     IMAGE_ORDER=("$@")
@@ -85,10 +109,11 @@ run_build() {
     # run_build <image> <year> <kind> <version>
     local image=$1 year=$2 kind=$3 version=$4
     local script=${SCRIPTS[$image]%%:*} var=${SCRIPTS[$image]#*:}
-    local tag="$ASWF_ORG/ci-$image:$year"
+    local tag
+    tag=$(image_tag "$image" "$year")
     local log="$LOG_DIR/$image-$year-$kind-$version.log"
     local start=$SECONDS result
-    echo "=== $(date '+%F %T') ci-$image:$year $kind $var=$version (log: $log)"
+    echo "=== $(date '+%F %T') ${tag#"$ASWF_ORG/"} $kind $var=$version (log: $log)"
     if docker run --rm --init --pull never \
         -e DOWNLOADS_DIR=/tmp \
         -e "$var=$version" \
@@ -109,14 +134,27 @@ declare -A BAKED
 for year in "${YEARS[@]}"; do
     for image in "${IMAGE_ORDER[@]}"; do
         [[ $interrupted -eq 1 ]] && break 2
-        tag="$ASWF_ORG/ci-$image:$year"
+        tag=$(image_tag "$image" "$year")
         var=${SCRIPTS[$image]#*:}
+        if [[ $PULL == 1 ]]; then
+            echo "=== $(date '+%F %T') pulling $tag"
+            if ! docker pull --quiet "$tag" > /dev/null; then
+                [[ $interrupted -eq 1 ]] && break 2
+                echo "=== $tag pull failed, skipping"
+                RESULT[$image,$year,baked]="pull failed"
+                RESULT[$image,$year,latest]="pull failed"
+                continue
+            fi
+        fi
         if ! docker image inspect "$tag" > /dev/null 2>&1; then
             echo "=== $tag not found locally, skipping"
             RESULT[$image,$year,baked]="no image"
             RESULT[$image,$year,latest]="no image"
             continue
         fi
+        # Record which image was tested: the year tag moves with each release.
+        digest=$(docker image inspect -f '{{join .RepoDigests " "}}' "$tag")
+        echo "    ${digest:-no registry digest (local build)}"
         # Read from the image config: running printenv in the container would
         # also capture the CUDA entrypoint's banner.
         baked=$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$tag" \
