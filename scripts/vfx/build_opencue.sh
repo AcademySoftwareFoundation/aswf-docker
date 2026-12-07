@@ -89,8 +89,9 @@ fi
 
 # 3. Build Python packages (pycue, cuesubmit, etc.) via pip/hatch
 # --no-build-isolation below means pip expects each package's build backend
-# to already be installed rather than fetching it itself.
-pip3 install hatchling "grpcio>=1.62.0" "grpcio-tools>=1.62.0"
+# to already be installed rather than fetching it itself: hatchling for most,
+# setuptools for rqd (Python 3.12+ no longer comes with setuptools).
+pip3 install hatchling setuptools "grpcio>=1.62.0" "grpcio-tools>=1.62.0"
 
 # proto first: pycue depends on opencue_proto, which pip would otherwise
 # download from PyPI (whatever its latest version is) before ./proto replaces it.
