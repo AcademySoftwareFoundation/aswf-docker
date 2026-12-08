@@ -18,7 +18,7 @@ Warning: this image does *not* contain OpenShadingLanguage itself as it is used 
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-osl/Dockerfile)
 
-## [aswf/ci-osl:2023-clang14.8](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2023-clang14.8)
+## [aswf/ci-osl:2023-clang14.9](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2023-clang14.9)
 
 Contains:
 * osl-1.12.14.0
@@ -27,7 +27,7 @@ Contains:
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-osl:2023-clang15.8](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2023-clang15.8)
+## [aswf/ci-osl:2023-clang15.9](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2023-clang15.9)
 
 Contains:
 * osl-1.12.14.0
@@ -36,7 +36,7 @@ Contains:
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-osl:2024-clang16.12](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2024-clang16.12)
+## [aswf/ci-osl:2024-clang16.13](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2024-clang16.13)
 
 Contains:
 * osl-1.13.11.0
@@ -45,7 +45,7 @@ Contains:
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-osl:2024-clang17.12](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2024-clang17.12)
+## [aswf/ci-osl:2024-clang17.13](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2024-clang17.13)
 
 Contains:
 * osl-1.13.11.0
@@ -54,7 +54,7 @@ Contains:
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-osl:2025-clang18.11](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2025-clang18.11)
+## [aswf/ci-osl:2025-clang18.12](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2025-clang18.12)
 
 Contains:
 * osl-1.14.12.0
@@ -63,7 +63,7 @@ Contains:
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-osl:2025-clang19.11](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2025-clang19.11)
+## [aswf/ci-osl:2025-clang19.12](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2025-clang19.12)
 
 Contains:
 * osl-1.14.12.0
@@ -72,7 +72,7 @@ Contains:
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-osl:2026-clang19.9](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2026-clang19.9)
+## [aswf/ci-osl:2026-clang19.10](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2026-clang19.10)
 
 Contains:
 * osl-1.15.9.0
@@ -81,7 +81,7 @@ Contains:
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-osl:2026-clang20.9](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2026-clang20.9)
+## [aswf/ci-osl:2026-clang20.10](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2026-clang20.10)
 
 Contains:
 * osl-1.15.9.0
@@ -90,7 +90,7 @@ Contains:
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-osl:2027-clang21.4](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang21.4)
+## [aswf/ci-osl:2027-clang21.5](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang21.5)
 
 Contains:
 * osl-1.15.9.0
@@ -99,7 +99,7 @@ Contains:
 * numpy-2.4.6
 * vfxplatform-2027
 
-## [aswf/ci-osl:2027-clang22.4](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang22.4)
+## [aswf/ci-osl:2027-clang22.5](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang22.5)
 
 Contains:
 * osl-1.15.9.0

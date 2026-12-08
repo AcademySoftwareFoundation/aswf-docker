@@ -18,35 +18,35 @@ Warning: this image does *not* contain OpenTimelineIO itself as it is used to *b
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-otio/Dockerfile)
 
-## [aswf/ci-otio:2023.8](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2023.8)
+## [aswf/ci-otio:2023.9](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2023.9)
 
 Contains:
 * opentimelineio-0.15
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-otio:2024.12](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2024.12)
+## [aswf/ci-otio:2024.13](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2024.13)
 
 Contains:
 * opentimelineio-0.17.0
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-otio:2025.11](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2025.11)
+## [aswf/ci-otio:2025.12](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2025.12)
 
 Contains:
 * opentimelineio-0.17.0
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-otio:2026.9](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2026.9)
+## [aswf/ci-otio:2026.10](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2026.10)
 
 Contains:
 * opentimelineio-0.18.1
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-otio:2027.4](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2027.4)
+## [aswf/ci-otio:2027.5](https://hub.docker.com/r/aswf/ci-otio/tags?page=1&name=2027.5)
 
 Contains:
 * opentimelineio-0.18.1

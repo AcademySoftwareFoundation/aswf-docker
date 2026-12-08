@@ -18,7 +18,7 @@ Warning: this image does *not* contain OpenRV itself as it is used to *build* Op
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-openrv/Dockerfile)
 
-## [aswf/ci-openrv:2024.12](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2024.12)
+## [aswf/ci-openrv:2024.13](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2024.13)
 
 Contains:
 * cpython-3.11.17
@@ -27,7 +27,7 @@ Contains:
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-openrv:2025.11](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2025.11)
+## [aswf/ci-openrv:2025.12](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2025.12)
 
 Contains:
 * cpython-3.11.17
@@ -36,7 +36,7 @@ Contains:
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-openrv:2026.9](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2026.9)
+## [aswf/ci-openrv:2026.10](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2026.10)
 
 Contains:
 * cpython-3.13.17
@@ -45,7 +45,7 @@ Contains:
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-openrv:2027.4](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2027.4)
+## [aswf/ci-openrv:2027.5](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2027.5)
 
 Contains:
 * cpython-3.13.17

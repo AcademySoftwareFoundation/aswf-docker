@@ -18,7 +18,7 @@ Warning: this image does *not* contain OpenImageIO itself as it is used to *buil
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-oiio/Dockerfile)
 
-## [aswf/ci-oiio:2023.8](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2023.8)
+## [aswf/ci-oiio:2023.9](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2023.9)
 
 Contains:
 * qt-5.15.18
@@ -29,7 +29,7 @@ Contains:
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-oiio:2024.12](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2024.12)
+## [aswf/ci-oiio:2024.13](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2024.13)
 
 Contains:
 * qt-6.5.6
@@ -40,7 +40,7 @@ Contains:
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-oiio:2025.11](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2025.11)
+## [aswf/ci-oiio:2025.12](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2025.12)
 
 Contains:
 * qt-6.5.6
@@ -51,7 +51,7 @@ Contains:
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-oiio:2026.9](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2026.9)
+## [aswf/ci-oiio:2026.10](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2026.10)
 
 Contains:
 * qt-6.8.3
@@ -62,7 +62,7 @@ Contains:
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-oiio:2027.4](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2027.4)
+## [aswf/ci-oiio:2027.5](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2027.5)
 
 Contains:
 * qt-6.8.3

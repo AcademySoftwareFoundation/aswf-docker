@@ -19,7 +19,7 @@ Warning: this image does *not* contain Rez itself as it is used to *build* Rez!
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-rez/Dockerfile)
 
-## [aswf/ci-rez:2023.8](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2023.8)
+## [aswf/ci-rez:2023.9](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2023.9)
 
 Contains:
 * cpython-3.10.22
@@ -27,7 +27,7 @@ Contains:
 * vfxplatform-2023
 * rez-3.4.0
 
-## [aswf/ci-rez:2024.12](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2024.12)
+## [aswf/ci-rez:2024.13](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2024.13)
 
 Contains:
 * cpython-3.11.17
@@ -35,7 +35,7 @@ Contains:
 * vfxplatform-2024
 * rez-3.4.0
 
-## [aswf/ci-rez:2025.11](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2025.11)
+## [aswf/ci-rez:2025.12](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2025.12)
 
 Contains:
 * cpython-3.11.17
@@ -43,7 +43,7 @@ Contains:
 * vfxplatform-2025
 * rez-3.4.0
 
-## [aswf/ci-rez:2026.9](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2026.9)
+## [aswf/ci-rez:2026.10](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2026.10)
 
 Contains:
 * cpython-3.13.17
@@ -51,7 +51,7 @@ Contains:
 * vfxplatform-2026
 * rez-3.4.0
 
-## [aswf/ci-rez:2027.4](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2027.4)
+## [aswf/ci-rez:2027.5](https://hub.docker.com/r/aswf/ci-rez/tags?page=1&name=2027.5)
 
 Contains:
 * cpython-3.13.17

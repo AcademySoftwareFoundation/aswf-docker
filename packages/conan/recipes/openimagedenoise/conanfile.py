@@ -12,6 +12,11 @@ required_conan_version = ">=2.1"
 
 class OpenImageDenoiseConan(ConanFile):
     name = "openimagedenoise"
+    description = "Intel Open Image Denoise: high-performance denoising library for ray tracing."
+    license = "Apache-2.0"
+    url = "https://github.com/AcademySoftwareFoundation/aswf-docker"
+    homepage = "https://www.openimagedenoise.org"
+    topics = ("denoising", "raytracing", "rendering")
     package_type = "shared-library"
     settings = "os", "arch", "compiler", "build_type"
     options = {
@@ -24,7 +29,7 @@ class OpenImageDenoiseConan(ConanFile):
     default_options = {
         "shared":    True,
         "fPIC":      True,
-        "with_cuda": True,   # ASWF: CI containers have CUDA system install
+        "with_cuda": True,
         "with_sycl": False,
         "with_hip":  False,
     }
@@ -81,7 +86,7 @@ class OpenImageDenoiseConan(ConanFile):
              dst=os.path.join(self.package_folder, "licenses", self.name))
         cmake = CMake(self)
         cmake.install()
-        # ASWF: keep cmake config files; moonray and other consumers use them
+        # keep cmake config files; moonray and other consumers use them
         # rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
 
     def package_info(self):

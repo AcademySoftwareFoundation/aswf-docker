@@ -18,7 +18,7 @@ Warning: this image does *not* contain OpenEXR itself as it is used to *build* O
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-openexr/Dockerfile)
 
-## [aswf/ci-openexr:2023.8](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2023.8)
+## [aswf/ci-openexr:2023.9](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2023.9)
 
 Contains:
 * zstd-1.5.6
@@ -27,7 +27,7 @@ Contains:
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-openexr:2024.12](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2024.12)
+## [aswf/ci-openexr:2024.13](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2024.13)
 
 Contains:
 * zstd-1.5.6
@@ -36,7 +36,7 @@ Contains:
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-openexr:2025.11](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2025.11)
+## [aswf/ci-openexr:2025.12](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2025.12)
 
 Contains:
 * zstd-1.5.6
@@ -45,7 +45,7 @@ Contains:
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-openexr:2026.9](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2026.9)
+## [aswf/ci-openexr:2026.10](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2026.10)
 
 Contains:
 * zstd-1.5.7
@@ -54,7 +54,7 @@ Contains:
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-openexr:2027.4](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2027.4)
+## [aswf/ci-openexr:2027.5](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2027.5)
 
 Contains:
 * zstd-1.5.7

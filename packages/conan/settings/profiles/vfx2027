@@ -19,150 +19,150 @@ qt/*:compiler.cppstd=gnu20
 [tool_requires]
 [replace_requires]
 # common group packages
-openssl/*: openssl/3.5.9@{{ org }}/vfx2027_4
-gnutls/*: gnutls/3.8.10@{{ org }}/vfx2027_4
-ninja/*: ninja/1.13.2@{{ org }}/vfx2027_4
+openssl/*: openssl/3.5.9@{{ org }}/vfx2027_5
+gnutls/*: gnutls/3.8.10@{{ org }}/vfx2027_5
+ninja/*: ninja/1.13.2@{{ org }}/vfx2027_5
 # Other packages
-aces_container/*: aces_container/1.0.2@{{ org }}/vfx2027_4
-alembic/*: alembic/1.8.11@{{ org }}/vfx2027_4
-boost/*: boost/1.91.0@{{ org }}/vfx2027_4
-brotli/*: brotli/system@{{ org }}/vfx2027_4
-bzip2/*: bzip2/1.0.8@{{ org }}/vfx2027_4
-c-blosc/*: c-blosc/1.21.6@{{ org }}/vfx2027_4
-ceres-solver/*: ceres-solver/2.2.0@{{ org }}/vfx2027_4
-cimg/*: cimg/3.7.6@{{ org }}/vfx2027_4
-cppunit/*: cppunit/1.15.1@{{ org }}/vfx2027_4
-cpython/*: cpython/3.13.17@{{ org }}/vfx2027_4
-dbus/*: dbus/system@{{ org }}/vfx2027_4
-double-conversion/*: double-conversion/system@{{ org }}/vfx2027_4
-eigen/*: eigen/3.4.1@{{ org }}/vfx2027_4
-embree/*: embree/4.3.3@{{ org }}/vfx2027_4
-expat/*: expat/2.8.4@{{ org }}/vfx2027_4
-fmt/*: fmt/12.2.0@{{ org }}/vfx2027_4
-fontconfig/*: fontconfig/system@{{ org }}/vfx2027_4
-freetype/*: freetype/2.14.3@{{ org }}/vfx2027_4
-gdbm/*: gdbm/system@{{ org }}/vfx2027_4
-giflib/*: giflib/5.2.1@{{ org }}/vfx2027_4
-glew/*: glew/2.3.1@{{ org }}/vfx2027_4
-glfw/*: glfw/3.4@{{ org }}/vfx2027_4
-glu/*: glu/system@{{ org }}/vfx2027_4
-glib/*: glib/2.68.4@{{ org }}/vfx2027_4
-gtest/*: gtest/1.18.0@{{ org }}/vfx2027_4
-harfbuzz/*: harfbuzz/14.2.1@{{ org }}/vfx2027_4
-hdf5/*: hdf5/1.14.6@{{ org }}/vfx2027_4
-highway/*: highway/1.4.0@{{ org }}/vfx2027_4
-icu/*: icu/system@{{ org }}/vfx2027_4
-imath/*: imath/3.2.3@{{ org }}/vfx2027_4
-ispc/*: ispc/1.31.0@{{ org }}/vfx2027_4
-jasper/*: jasper/4.2.9@{{ org }}/vfx2027_4
-jsoncpp/*: jsoncpp/1.9.5@{{ org }}/vfx2027_4
-lcms/*: lcms/2.19.1@{{ org }}/vfx2027_4
-lensfun/*: lensfun/0.3.4@{{ org }}/vfx2027_4
-libalsa/*: libalsa/system@{{ org }}/vfx2027_4
-libcgroup/*: libcgroup/0.42.2@{{ org }}/vfx2027_4
-libaom-av1/*: libaom-av1/system@{{ org }}/vfx2027_4
-libbacktrace/*: libbacktrace/cci.20240730@{{ org }}/vfx2027_4
-libdeflate/*: libdeflate/1.25@{{ org }}/vfx2027_4
-libdrm/*: libdrm/2.4.128@{{ org }}/vfx2027_4
-libffi/*: libffi/system@{{ org }}/vfx2027_4
-libiconv/*: libiconv/1.19@{{ org }}/vfx2027_4
-libjpeg-turbo/*: libjpeg-turbo/3.2.0@{{ org }}/vfx2027_4
-libjxl/*: libjxl/0.12.0@{{ org }}/vfx2027_4
-libmp3lame/*: libmp3lame/system@{{ org }}/vfx2027_4
-libmicrohttpd/*: libmicrohttpd/0.9.72@{{ org }}/vfx2027_4
-libpng/*: libpng/1.6.37@{{ org }}/vfx2027_4
-libraw/*: libraw/0.22.2@{{ org }}/vfx2027_4
-libsndfile/*: libsndfile/system@{{ org }}/vfx2027_4
-libsquish/*: libsquish/system@{{ org }}/vfx2027_4
-libsvtav1/*: libsvtav1/system@{{ org }}/vfx2027_4
-libtiff/*: libtiff/4.4.0@{{ org }}/vfx2027_4
-libultrahdr/*: libultrahdr/1.4.0@{{ org }}/vfx2027_4
-libvpx/*: libvpx/system@{{ org }}/vfx2027_4
-libwebp/*: libwebp/1.6.0@{{ org }}/vfx2027_4
-libxcrypt/*: libxcrypt/4.5.2@{{ org }}/vfx2027_4
-libxshmfence/*: libxshmfence/system@{{ org }}/vfx2027_4
-log4cplus/*: log4cplus/2.1.2@{{ org }}/vfx2027_4
-lua/*: lua/5.4.4@{{ org }}/vfx2027_4
-lz4/*: lz4/1.10.0@{{ org }}/vfx2027_4
-materialx/*: materialx/1.39.5@{{ org }}/vfx2027_4
-md4c/*: md4c/0.5.3@{{ org }}/vfx2027_4
-mesa/*: mesa/25.0.7@{{ org }}/vfx2027_4
-minizip-ng/*: minizip-ng/4.2.1@{{ org }}/vfx2027_4
-moonray/*: moonray/3.6.0.1@{{ org }}/vfx2027_4
-mpdecimal/*: mpdecimal/system@{{ org }}/vfx2027_4
-mpg123/*: mpg123/system@{{ org }}/vfx2027_4
-nanobind/*: nanobind/2.12.0@{{ org }}/vfx2027_4
-nlohmann_json/*: nlohmann_json/3.12.0@{{ org }}/vfx2027_4
-nspr/*: nspr/system@{{ org }}/vfx2027_4
-nss/*: nss/3.124.0@{{ org }}/vfx2027_4
-ogg/*: ogg/system@{{ org }}/vfx2027_4
-onetbb/*: onetbb/2023.1.0@{{ org }}/vfx2027_4
-openal-soft/*: openal-soft/system@{{ org }}/vfx2027_4
-opencl-headers/*: opencl-headers/system@{{ org }}/vfx2027_4
-opencl-icd-loader/*: opencl-icd-loader/system@{{ org }}/vfx2027_4
-opencolorio/*: opencolorio/2.6.0@{{ org }}/vfx2027_4
-opencue/*: opencue/1.37.0@{{ org }}/vfx2027_4
-openexr/*: openexr/3.5.5@{{ org }}/vfx2027_4
-openfx/*: openfx/1.5.1@{{ org }}/vfx2027_4
-opengl/*: opengl/system@{{ org }}/vfx2027_4
-openimagedenoise/*: openimagedenoise/2.5.0@{{ org }}/vfx2027_4
-openimageio/*: openimageio/3.2.3.0@{{ org }}/vfx2027_4
-openjpeg/*: openjpeg/2.4.0@{{ org }}/vfx2027_4
-openjph/*: openjph/0.32.0@{{ org }}/vfx2027_4
-opensubdiv/*: opensubdiv/3.8.0@{{ org }}/vfx2027_4
-opentimelineio/*: opentimelineio/0.18.1@{{ org }}/vfx2027_4
-openusd/*: openusd/26.08@{{ org }}/vfx2027_4
-openvdb/*: openvdb/14.0.0@{{ org }}/vfx2027_4
-opus/*: opus/system@{{ org }}/vfx2027_4
-osl/*: osl/1.15.9.0@{{ org }}/vfx2027_4
-partio/*: partio/1.20.0@{{ org }}/vfx2027_4
-pcre2/*: pcre2/system@{{ org }}/vfx2027_4
-ptex/*: ptex/2.5.2@{{ org }}/vfx2027_4
-pugixml/*: pugixml/1.16@{{ org }}/vfx2027_4
-pulseaudio/*: pulseaudio/system@{{ org }}/vfx2027_4
-pybind11/*: pybind11/3.0.4@{{ org }}/vfx2027_4
-pyside/*: pyside/6.8.3@{{ org }}/vfx2027_4
-pystring/*: pystring/1.1.5@{{ org }}/vfx2027_4
-qt/*: qt/6.8.3@{{ org }}/vfx2027_4
-random123/*: random123/1.14.0@{{ org }}/vfx2027_4
-rapidjson/*: rapidjson/cci.20250205@{{ org }}/vfx2027_4
-rawtoaces/*: rawtoaces/2.3.0@{{ org }}/vfx2027_4
-rez/*: rez/3.5.0@{{ org }}/vfx2027_4
-snappy/*: snappy/1.2.2@{{ org }}/vfx2027_4
-spdlog/*: spdlog/1.17.0@{{ org }}/vfx2027_4
-sqlite3/*: sqlite3/system@{{ org }}/vfx2027_4
-tcl/*: tcl/system@{{ org }}/vfx2027_4
-tk/*: tk/system@{{ org }}/vfx2027_4
-tsl-robin-map/*: tsl-robin-map/1.4.1@{{ org }}/vfx2027_4
-util-linux-libuuid/*: util-linux-libuuid/system@{{ org }}/vfx2027_4
-vorbis/*: vorbis/system@{{ org }}/vfx2027_4
-vulkan-headers/*: vulkan-headers/system@{{ org }}/vfx2027_4
-vulkan-loader/*: vulkan-loader/system@{{ org }}/vfx2027_4
-xkbcommon/*: xkbcommon/1.0.3@{{ org }}/vfx2027_4
-xorg/*: xorg/system@{{ org }}/vfx2027_4
-xorg-proto/*: xorg-proto/system@{{ org }}/vfx2027_4
-xz_utils/*: xz_utils/system@{{ org }}/vfx2027_4
-yaml-cpp/*: yaml-cpp/0.9.0@{{ org }}/vfx2027_4
-zlib/*: zlib/1.3.2@{{ org }}/vfx2027_4
-zstd/*: zstd/1.5.7@{{ org }}/vfx2027_4
+aces_container/*: aces_container/1.0.2@{{ org }}/vfx2027_5
+alembic/*: alembic/1.8.11@{{ org }}/vfx2027_5
+boost/*: boost/1.91.0@{{ org }}/vfx2027_5
+brotli/*: brotli/system@{{ org }}/vfx2027_5
+bzip2/*: bzip2/1.0.8@{{ org }}/vfx2027_5
+c-blosc/*: c-blosc/1.21.6@{{ org }}/vfx2027_5
+ceres-solver/*: ceres-solver/2.2.0@{{ org }}/vfx2027_5
+cimg/*: cimg/3.7.6@{{ org }}/vfx2027_5
+cppunit/*: cppunit/1.15.1@{{ org }}/vfx2027_5
+cpython/*: cpython/3.13.17@{{ org }}/vfx2027_5
+dbus/*: dbus/system@{{ org }}/vfx2027_5
+double-conversion/*: double-conversion/system@{{ org }}/vfx2027_5
+eigen/*: eigen/3.4.1@{{ org }}/vfx2027_5
+embree/*: embree/4.3.3@{{ org }}/vfx2027_5
+expat/*: expat/2.8.4@{{ org }}/vfx2027_5
+fmt/*: fmt/12.2.0@{{ org }}/vfx2027_5
+fontconfig/*: fontconfig/system@{{ org }}/vfx2027_5
+freetype/*: freetype/2.14.3@{{ org }}/vfx2027_5
+gdbm/*: gdbm/system@{{ org }}/vfx2027_5
+giflib/*: giflib/5.2.1@{{ org }}/vfx2027_5
+glew/*: glew/2.3.1@{{ org }}/vfx2027_5
+glfw/*: glfw/3.4@{{ org }}/vfx2027_5
+glu/*: glu/system@{{ org }}/vfx2027_5
+glib/*: glib/2.68.4@{{ org }}/vfx2027_5
+gtest/*: gtest/1.18.0@{{ org }}/vfx2027_5
+harfbuzz/*: harfbuzz/14.2.1@{{ org }}/vfx2027_5
+hdf5/*: hdf5/1.14.6@{{ org }}/vfx2027_5
+highway/*: highway/1.4.0@{{ org }}/vfx2027_5
+icu/*: icu/system@{{ org }}/vfx2027_5
+imath/*: imath/3.2.3@{{ org }}/vfx2027_5
+ispc/*: ispc/1.31.0@{{ org }}/vfx2027_5
+jasper/*: jasper/4.2.9@{{ org }}/vfx2027_5
+jsoncpp/*: jsoncpp/1.9.5@{{ org }}/vfx2027_5
+lcms/*: lcms/2.19.1@{{ org }}/vfx2027_5
+lensfun/*: lensfun/0.3.4@{{ org }}/vfx2027_5
+libalsa/*: libalsa/system@{{ org }}/vfx2027_5
+libcgroup/*: libcgroup/0.42.2@{{ org }}/vfx2027_5
+libaom-av1/*: libaom-av1/system@{{ org }}/vfx2027_5
+libbacktrace/*: libbacktrace/cci.20240730@{{ org }}/vfx2027_5
+libdeflate/*: libdeflate/1.25@{{ org }}/vfx2027_5
+libdrm/*: libdrm/2.4.128@{{ org }}/vfx2027_5
+libffi/*: libffi/system@{{ org }}/vfx2027_5
+libiconv/*: libiconv/1.19@{{ org }}/vfx2027_5
+libjpeg-turbo/*: libjpeg-turbo/3.2.0@{{ org }}/vfx2027_5
+libjxl/*: libjxl/0.12.0@{{ org }}/vfx2027_5
+libmp3lame/*: libmp3lame/system@{{ org }}/vfx2027_5
+libmicrohttpd/*: libmicrohttpd/0.9.72@{{ org }}/vfx2027_5
+libpng/*: libpng/1.6.37@{{ org }}/vfx2027_5
+libraw/*: libraw/0.22.2@{{ org }}/vfx2027_5
+libsndfile/*: libsndfile/system@{{ org }}/vfx2027_5
+libsquish/*: libsquish/system@{{ org }}/vfx2027_5
+libsvtav1/*: libsvtav1/system@{{ org }}/vfx2027_5
+libtiff/*: libtiff/4.4.0@{{ org }}/vfx2027_5
+libultrahdr/*: libultrahdr/1.4.0@{{ org }}/vfx2027_5
+libvpx/*: libvpx/system@{{ org }}/vfx2027_5
+libwebp/*: libwebp/1.6.0@{{ org }}/vfx2027_5
+libxcrypt/*: libxcrypt/4.5.2@{{ org }}/vfx2027_5
+libxshmfence/*: libxshmfence/system@{{ org }}/vfx2027_5
+log4cplus/*: log4cplus/2.1.2@{{ org }}/vfx2027_5
+lua/*: lua/5.4.4@{{ org }}/vfx2027_5
+lz4/*: lz4/1.10.0@{{ org }}/vfx2027_5
+materialx/*: materialx/1.39.5@{{ org }}/vfx2027_5
+md4c/*: md4c/0.5.3@{{ org }}/vfx2027_5
+mesa/*: mesa/25.0.7@{{ org }}/vfx2027_5
+minizip-ng/*: minizip-ng/4.2.1@{{ org }}/vfx2027_5
+moonray/*: moonray/3.6.0.1@{{ org }}/vfx2027_5
+mpdecimal/*: mpdecimal/system@{{ org }}/vfx2027_5
+mpg123/*: mpg123/system@{{ org }}/vfx2027_5
+nanobind/*: nanobind/2.12.0@{{ org }}/vfx2027_5
+nlohmann_json/*: nlohmann_json/3.12.0@{{ org }}/vfx2027_5
+nspr/*: nspr/system@{{ org }}/vfx2027_5
+nss/*: nss/3.124.0@{{ org }}/vfx2027_5
+ogg/*: ogg/system@{{ org }}/vfx2027_5
+onetbb/*: onetbb/2023.1.0@{{ org }}/vfx2027_5
+openal-soft/*: openal-soft/system@{{ org }}/vfx2027_5
+opencl-headers/*: opencl-headers/system@{{ org }}/vfx2027_5
+opencl-icd-loader/*: opencl-icd-loader/system@{{ org }}/vfx2027_5
+opencolorio/*: opencolorio/2.6.0@{{ org }}/vfx2027_5
+opencue/*: opencue/1.37.0@{{ org }}/vfx2027_5
+openexr/*: openexr/3.5.5@{{ org }}/vfx2027_5
+openfx/*: openfx/1.5.1@{{ org }}/vfx2027_5
+opengl/*: opengl/system@{{ org }}/vfx2027_5
+openimagedenoise/*: openimagedenoise/2.5.0@{{ org }}/vfx2027_5
+openimageio/*: openimageio/3.2.3.0@{{ org }}/vfx2027_5
+openjpeg/*: openjpeg/2.4.0@{{ org }}/vfx2027_5
+openjph/*: openjph/0.32.0@{{ org }}/vfx2027_5
+opensubdiv/*: opensubdiv/3.8.0@{{ org }}/vfx2027_5
+opentimelineio/*: opentimelineio/0.18.1@{{ org }}/vfx2027_5
+openusd/*: openusd/26.08@{{ org }}/vfx2027_5
+openvdb/*: openvdb/14.0.0@{{ org }}/vfx2027_5
+opus/*: opus/system@{{ org }}/vfx2027_5
+osl/*: osl/1.15.9.0@{{ org }}/vfx2027_5
+partio/*: partio/1.20.0@{{ org }}/vfx2027_5
+pcre2/*: pcre2/system@{{ org }}/vfx2027_5
+ptex/*: ptex/2.5.2@{{ org }}/vfx2027_5
+pugixml/*: pugixml/1.16@{{ org }}/vfx2027_5
+pulseaudio/*: pulseaudio/system@{{ org }}/vfx2027_5
+pybind11/*: pybind11/3.0.4@{{ org }}/vfx2027_5
+pyside/*: pyside/6.8.3@{{ org }}/vfx2027_5
+pystring/*: pystring/1.1.5@{{ org }}/vfx2027_5
+qt/*: qt/6.8.3@{{ org }}/vfx2027_5
+random123/*: random123/1.14.0@{{ org }}/vfx2027_5
+rapidjson/*: rapidjson/cci.20250205@{{ org }}/vfx2027_5
+rawtoaces/*: rawtoaces/2.3.0@{{ org }}/vfx2027_5
+rez/*: rez/3.5.0@{{ org }}/vfx2027_5
+snappy/*: snappy/1.2.2@{{ org }}/vfx2027_5
+spdlog/*: spdlog/1.17.0@{{ org }}/vfx2027_5
+sqlite3/*: sqlite3/system@{{ org }}/vfx2027_5
+tcl/*: tcl/system@{{ org }}/vfx2027_5
+tk/*: tk/system@{{ org }}/vfx2027_5
+tsl-robin-map/*: tsl-robin-map/1.4.1@{{ org }}/vfx2027_5
+util-linux-libuuid/*: util-linux-libuuid/system@{{ org }}/vfx2027_5
+vorbis/*: vorbis/system@{{ org }}/vfx2027_5
+vulkan-headers/*: vulkan-headers/system@{{ org }}/vfx2027_5
+vulkan-loader/*: vulkan-loader/system@{{ org }}/vfx2027_5
+xkbcommon/*: xkbcommon/1.0.3@{{ org }}/vfx2027_5
+xorg/*: xorg/system@{{ org }}/vfx2027_5
+xorg-proto/*: xorg-proto/system@{{ org }}/vfx2027_5
+xz_utils/*: xz_utils/system@{{ org }}/vfx2027_5
+yaml-cpp/*: yaml-cpp/0.9.0@{{ org }}/vfx2027_5
+zlib/*: zlib/1.3.2@{{ org }}/vfx2027_5
+zstd/*: zstd/1.5.7@{{ org }}/vfx2027_5
 [replace_tool_requires]
 # common group packages
-cmake/*: cmake/4.3.3@{{ org }}/vfx2027_4
-ninja/*: ninja/1.13.2@{{ org }}/vfx2027_4
+cmake/*: cmake/4.3.3@{{ org }}/vfx2027_5
+ninja/*: ninja/1.13.2@{{ org }}/vfx2027_5
 # Other packages
-b2/*: b2/5.5.3@{{ org }}/vfx2027_4
+b2/*: b2/5.5.3@{{ org }}/vfx2027_5
 bison/*: bison/3.7.4@system
-cpython/*: cpython/3.13.17@{{ org }}/vfx2027_4
+cpython/*: cpython/3.13.17@{{ org }}/vfx2027_5
 flex/*: flex/2.6.4@system
 gperf/*: gperf/3.1.13@system
-ispc/*: ispc/1.31.0@{{ org }}/vfx2027_4
+ispc/*: ispc/1.31.0@{{ org }}/vfx2027_5
 libtool/*: libtool/2.4.6@system
-meson/*: meson/1.10.2@{{ org }}/vfx2027_4
-nasm/*: nasm/system@{{ org }}/vfx2027_4
+meson/*: meson/1.10.2@{{ org }}/vfx2027_5
+nasm/*: nasm/system@{{ org }}/vfx2027_5
 nodejs/*: nodejs/18.20.8@system
 pkgconf/*: pkgconf/1.7.3@system
-pyside/*: pyside/6.8.3@{{ org }}/vfx2027_4
-qt/*: qt/6.8.3@{{ org }}/vfx2027_4
+pyside/*: pyside/6.8.3@{{ org }}/vfx2027_5
+qt/*: qt/6.8.3@{{ org }}/vfx2027_5
 wayland/*: wayland/1.21.0@system
 wayland-protocols/*: wayland-protocols/1.37.1@system
 [platform_requires]
@@ -178,14 +178,14 @@ wayland-protocols/1.37.1
 [buildenv]
 GCC_INSTALL_DIR=/opt/rh/gcc-toolset-14/root/lib/gcc/x86_64-redhat-linux/14
 [conf]
-user.aswf:osl_clang_ref=clang/22.1.7@{{ org }}/vfx2027_4
-user.aswf:pyside_clang_ref=clang/21.1.8@{{ org }}/vfx2027_4
-user.aswf:ispc_clang_ref=clang/22.1.7@{{ org }}/vfx2027_4
-user.aswf:openimagedenoise_clang_ref=clang/22.1.7@{{ org }}/vfx2027_4
-user.aswf:openvdb_clang_ref=clang/22.1.7@{{ org }}/vfx2027_4
+user.aswf:osl_clang_ref=clang/22.1.7@{{ org }}/vfx2027_5
+user.aswf:pyside_clang_ref=clang/21.1.8@{{ org }}/vfx2027_5
+user.aswf:ispc_clang_ref=clang/22.1.7@{{ org }}/vfx2027_5
+user.aswf:openimagedenoise_clang_ref=clang/22.1.7@{{ org }}/vfx2027_5
+user.aswf:openvdb_clang_ref=clang/22.1.7@{{ org }}/vfx2027_5
 # mesa's swrast/llvmpipe driver must share one LLVM instance with
 # osl/openvdb/openimagedenoise in the same process (two different libLLVM
 # SONAMEs loaded together abort with "Option ... already exists!") -- alias
 # straight to osl's major version instead of adding a separate
 # ASWF_MESA_CLANG_MAJOR_VERSION key that could drift out of sync with it.
-user.aswf:mesa_clang_ref=clang/22.1.7@{{ org }}/vfx2027_4
+user.aswf:mesa_clang_ref=clang/22.1.7@{{ org }}/vfx2027_5

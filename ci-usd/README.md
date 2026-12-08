@@ -18,35 +18,35 @@ Warning: this image does *not* contain OpenUSD itself as it is used to *build* O
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-usd/Dockerfile)
 
-## [aswf/ci-usd:2023.8](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2023.8)
+## [aswf/ci-usd:2023.9](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2023.9)
 
 Contains:
 * openusd-23.08
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-usd:2024.12](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2024.12)
+## [aswf/ci-usd:2024.13](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2024.13)
 
 Contains:
 * openusd-24.08
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-usd:2025.11](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2025.11)
+## [aswf/ci-usd:2025.12](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2025.12)
 
 Contains:
 * openusd-25.05.01
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-usd:2026.9](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2026.9)
+## [aswf/ci-usd:2026.10](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2026.10)
 
 Contains:
 * openusd-26.03
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-usd:2027.4](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2027.4)
+## [aswf/ci-usd:2027.5](https://hub.docker.com/r/aswf/ci-usd/tags?page=1&name=2027.5)
 
 Contains:
 * openusd-26.08

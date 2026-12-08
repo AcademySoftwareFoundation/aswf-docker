@@ -48,7 +48,7 @@ versions:
   #     version everything not built per clang version uses.
   "2023":
     major_version: "2023"
-    minor_version: "8"
+    minor_version: "9"
     legacy_common_version: "3"
     conan_profile: "vfx2023"
     generate_profile: true
@@ -220,7 +220,7 @@ versions:
       ASWF_REZ_VERSION: "3.4.0"
   "2024":
     major_version: "2024"
-    minor_version: "12"
+    minor_version: "13"
     legacy_common_version: "4"
     conan_profile: "vfx2024"
     generate_profile: true
@@ -392,7 +392,7 @@ versions:
       ASWF_REZ_VERSION: "3.4.0"
   "2025":
     major_version: "2025"
-    minor_version: "11"
+    minor_version: "12"
     legacy_common_version: "5"
     conan_profile: "vfx2025"
     generate_profile: true
@@ -564,7 +564,7 @@ versions:
       ASWF_REZ_VERSION: "3.4.0"
   "2026":
     major_version: "2026"
-    minor_version: "9"
+    minor_version: "10"
     legacy_common_version: "6"
     conan_profile: "vfx2026"
     generate_profile: true
@@ -736,7 +736,7 @@ versions:
       ASWF_REZ_VERSION: "3.4.0"
   "2027":
     major_version: "2027"
-    minor_version: "4"
+    minor_version: "5"
     legacy_common_version: "7"
     tags: ["latest"]
     conan_profile: "vfx2027"

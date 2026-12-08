@@ -18,35 +18,35 @@ Warning: this image does *not* contain rawtoaces itself as it is used to *build*
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-rawtoaces/Dockerfile)
 
-## [aswf/ci-rawtoaces:2023.8](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2023.8)
+## [aswf/ci-rawtoaces:2023.9](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2023.9)
 
 Contains:
 * rawtoaces-2.1.1
 * numpy-1.23.5
 * vfxplatform-2023
 
-## [aswf/ci-rawtoaces:2024.12](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2024.12)
+## [aswf/ci-rawtoaces:2024.13](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2024.13)
 
 Contains:
 * rawtoaces-2.1.1
 * numpy-1.24.3
 * vfxplatform-2024
 
-## [aswf/ci-rawtoaces:2025.11](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2025.11)
+## [aswf/ci-rawtoaces:2025.12](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2025.12)
 
 Contains:
 * rawtoaces-2.1.1
 * numpy-1.26.4
 * vfxplatform-2025
 
-## [aswf/ci-rawtoaces:2026.9](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2026.9)
+## [aswf/ci-rawtoaces:2026.10](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2026.10)
 
 Contains:
 * rawtoaces-2.2.2
 * numpy-2.3.2
 * vfxplatform-2026
 
-## [aswf/ci-rawtoaces:2027.4](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2027.4)
+## [aswf/ci-rawtoaces:2027.5](https://hub.docker.com/r/aswf/ci-rawtoaces/tags?page=1&name=2027.5)
 
 Contains:
 * rawtoaces-2.3.0

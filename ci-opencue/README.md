@@ -18,7 +18,7 @@ Warning: this image does *not* contain OpenCue itself as it is used to *build* O
 
 [Docker Image Source](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/ci-opencue/Dockerfile)
 
-## [aswf/ci-opencue:2023.8](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2023.8)
+## [aswf/ci-opencue:2023.9](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2023.9)
 
 Contains:
 * cpython-3.10.22
@@ -27,7 +27,7 @@ Contains:
 * vfxplatform-2023
 * rust-1.97.1
 
-## [aswf/ci-opencue:2024.12](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2024.12)
+## [aswf/ci-opencue:2024.13](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2024.13)
 
 Contains:
 * cpython-3.11.17
@@ -36,7 +36,7 @@ Contains:
 * vfxplatform-2024
 * rust-1.97.1
 
-## [aswf/ci-opencue:2025.11](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2025.11)
+## [aswf/ci-opencue:2025.12](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2025.12)
 
 Contains:
 * cpython-3.11.17
@@ -45,7 +45,7 @@ Contains:
 * vfxplatform-2025
 * rust-1.97.1
 
-## [aswf/ci-opencue:2026.9](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2026.9)
+## [aswf/ci-opencue:2026.10](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2026.10)
 
 Contains:
 * cpython-3.13.17
@@ -54,7 +54,7 @@ Contains:
 * vfxplatform-2026
 * rust-1.97.1
 
-## [aswf/ci-opencue:2027.4](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2027.4)
+## [aswf/ci-opencue:2027.5](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2027.5)
 
 Contains:
 * cpython-3.13.17
