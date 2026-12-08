@@ -10,8 +10,6 @@ exercised against real temporary directories rather than a mocked
 filesystem, since the module is fundamentally filesystem-shaped.
 """
 
-# pylint: disable=protected-access,too-many-lines
-
 import contextlib
 import hashlib
 import importlib.util
@@ -90,9 +88,7 @@ class _FakeConf:
     def __init__(self, values=None):
         self._values = values or {}
 
-    def get(
-        self, name, default=None, check_type=None
-    ):  # pylint: disable=unused-argument
+    def get(self, name, default=None, check_type=None):
         return self._values.get(name, default)
 
 

@@ -1,9 +1,9 @@
 repos:
 -   repo: local
     hooks:
-      - id: black
-        name: Check black formatting
-        entry: uv run black
+      - id: ruff-format
+        name: Check ruff formatting
+        entry: uv run ruff format
         language: system
         types: [python]
       - id: pytest
@@ -18,10 +18,9 @@ repos:
         pass_filenames: false
         language: system
         types: [python]
-      - id: pylint
-        name: Check linting with pylint
-        entry: uv run pylint python/aswfdocker
-        pass_filenames: false
+      - id: ruff-check
+        name: Check linting with ruff
+        entry: uv run ruff check
         language: system
         types: [python]
       - id: zizmor

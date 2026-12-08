@@ -212,7 +212,7 @@ class BuildPlan(typing.NamedTuple):
     """Selected packages skipped because their binary is already current."""
 
 
-def plan_build(  # pylint: disable=too-many-arguments
+def plan_build(
     order: BuildOrder,
     members: typing.Iterable[str],
     targets: typing.Iterable[str] = (),
@@ -314,7 +314,7 @@ def _export_all_command(
     )
 
 
-def _build_order_command(  # pylint: disable=too-many-arguments
+def _build_order_command(
     members: typing.Sequence[typing.Tuple[str, str]],
     package_org: str,
     profile_name: str,
@@ -390,7 +390,7 @@ def profile_refs(
     return list(refs)
 
 
-def _graph_script(  # pylint: disable=too-many-arguments
+def _graph_script(
     repo_root: str,
     package_org: str,
     profile_name: str,

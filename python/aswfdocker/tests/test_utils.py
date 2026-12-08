@@ -54,7 +54,7 @@ class TestConanRemotePolicy(unittest.TestCase):
 
 class TestGitProvenance(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.repo = tmp.name
         self._git("init", "-q")

@@ -39,7 +39,7 @@ class TestGitHubReleases(unittest.TestCase):
         self.addCleanup(patcher.stop)
         github_class = patcher.start()
         self.gh = releaser.GitHub(token="token", repository="me/aswf-docker")
-        # The mock itself, rather than self.gh.repo, which pylint infers as a
+        # The mock itself, rather than self.gh.repo, which type checkers infer as a
         # PyGithub Repository without the mock's assert_* members.
         self.repo = github_class.return_value.get_repo.return_value
 

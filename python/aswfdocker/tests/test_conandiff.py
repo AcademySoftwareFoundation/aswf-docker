@@ -1,6 +1,5 @@
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-# pylint: disable=protected-access
 
 import os
 import subprocess
@@ -61,7 +60,7 @@ class _FakeCCIGitHub:
         self.repo = mock.MagicMock()
         self.repo.get_commit.return_value.sha = new_ref_sha
 
-    def get_ref_sha(self, ref):  # pylint: disable=unused-argument
+    def get_ref_sha(self, ref):
         return self.new_ref_sha
 
     def get_tree_at_ref(self, path, ref):
@@ -83,9 +82,7 @@ class _FakeCCIGitHub:
     def get_config_yml_versions(self, upstream_name, ref):
         return self.config_ymls.get((upstream_name, ref))
 
-    def folder_exists(
-        self, upstream_name, folder, ref
-    ):  # pylint: disable=unused-argument
+    def folder_exists(self, upstream_name, folder, ref):
         return True
 
 
@@ -110,8 +107,8 @@ def _real_cci_github_no_network():
     """A real CCIGitHub with .repo mocked out, bypassing __init__'s network call."""
     gh = conandiff.CCIGitHub.__new__(conandiff.CCIGitHub)
     gh.repo = mock.MagicMock()
-    gh._commit_sha_cache = {}  # pylint: disable=protected-access
-    gh._blob_cache = {}  # pylint: disable=protected-access
+    gh._commit_sha_cache = {}
+    gh._blob_cache = {}
     return gh
 
 
@@ -206,7 +203,7 @@ class TestNoFullHistoryPagination(unittest.TestCase):
         # this, __len__ raises and the test fails.
         ancient_history = [_FakeCommit(f"OLD{i}") for i in range(500)]
 
-        def fake_get_commits(path, sha):  # pylint: disable=unused-argument
+        def fake_get_commits(path, sha):
             if sha == "TRACKED":
                 return _NoLenPaginatedList([tracked])
             return _NoLenPaginatedList(newer + [tracked] + ancient_history)
@@ -409,9 +406,9 @@ class TestRunConanmerge(unittest.TestCase):
             # with force, it proceeds (no tree data configured -> just no-op, no conflicts)
             self.assertEqual(report.results[0].skipped_reason, "")
 
-    def test_merge_scenarios(
+    def test_merge_scenarios(  # noqa: PLR0915 one scenario after another
         self,
-    ):  # pylint: disable=too-many-locals,too-many-statements
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             _init_git_repo(tmp)
 

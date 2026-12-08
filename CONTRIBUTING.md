@@ -271,13 +271,16 @@ tests can be run manually by running `pre-commit run --all-files`.
 
 #### Formatting
 
-[Black](https://black.readthedocs.io/en/stable/) is the automatic formatter of choice
-for aswf-docker and is required to be run before any commit.
+[Ruff](https://docs.astral.sh/ruff/formatter/)'s formatter (`ruff format`, compatible with Black's style) is the
+automatic formatter of choice for aswf-docker and runs as a pre-commit hook. Its configuration is in
+`pyproject.toml`, which excludes the vendored Conan recipes in `packages/conan/recipes/`.
 
 #### Naming Conventions
 
 We follow PEP-8 naming convention which is also checked before any commit by the
-[PyLint](https://docs.pylint.org/) linter.
+[Ruff](https://docs.astral.sh/ruff/linter/) linter (`ruff check`), along with the other lint rules set in
+`pyproject.toml`. A check that really doesn't apply can be disabled inline with `# noqa: <code>`, followed by the
+reason.
 
 #### GitHub Actions Workflows
 
@@ -759,6 +762,8 @@ release: packages already uploaded are skipped.
   ```bash
   aswfdocker settings --github-access-token MYTOKEN
   ```
+  This saves it in `~/.aswfdocker`, readable and writable only by you (mode `600`). `aswfdocker` refuses to use the
+  file if its group or others have any access to it: run `chmod 600 ~/.aswfdocker`, or the command above again.
 
 `aswfdocker conandiff` also uses this token, if one is configured: it only reads the public Conan Center Index
 repository, but GitHub limits unauthenticated API requests to 60 per hour, which comparing more than a few recipes

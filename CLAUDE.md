@@ -33,7 +33,7 @@ aswf-docker/
 ├── .github/workflows/     # CI: python.yml, docker-builds.yml, python-sonar.yml, release-*.yml, check-release.yml
 ├── .github/actions/       # setup-aswfdocker composite action (uv, Python, uv sync) used by the workflows
 ├── versions.yaml          # Symlink to python/aswfdocker/data/versions.yaml
-└── pyproject.toml         # Python project config (uv, pytest, black)
+└── pyproject.toml         # Python project config (uv, pytest, ruff)
 ```
 
 ### Key Concepts
@@ -76,11 +76,11 @@ uv run pytest python/aswfdocker
 # Type checking
 uv run mypy python/aswfdocker
 
-# Linting (any pylint message fails, as in python-sonar.yml's pytest --pylint)
-uv run pylint python/aswfdocker
+# Linting (ruff check, rules set in pyproject.toml; any finding fails)
+uv run ruff check
 
-# Formatting (Black, targets Python 3.10)
-uv run black python/ packages/conan/settings/extensions/deployers/ packages/conan/settings/extensions/commands/ packages/conan/settings/extensions/hooks/
+# Formatting (ruff format, targets Python 3.11; files to format are set in pyproject.toml)
+uv run ruff format
 
 # GitHub Actions workflow security audit
 uv run zizmor .github/workflows .github/actions
@@ -133,12 +133,13 @@ uv run aswfdocker dockergen --check
 
 ### Python
 
-- **Python >= 3.10** required
-- **Black** formatting (target: py310). Vendored Conan recipes in
-  `packages/conan/recipes/` are excluded from Black.
+- **Python >= 3.11** required
+- **Ruff** formatting (`ruff format`, target: py311). Vendored Conan recipes in
+  `packages/conan/recipes/` are excluded from formatting.
 - **MyPy** strict type checking (Python 3.11 target)
-- **Pylint**: any message fails (`fail-on` in `pylintrc`), matching `pytest --pylint`
-  in `python-sonar.yml`; disable a check inline with a reason if it really doesn't apply
+- **Ruff** linting (`ruff check`, rules in `[tool.ruff.lint]` in `pyproject.toml`): any
+  finding fails; disable a check inline with `# noqa: <code> <reason>` if it really
+  doesn't apply
 - **Naming**: PascalCase classes, snake_case functions/variables, UPPER_CASE constants
 
 ### Docker Images
@@ -169,7 +170,7 @@ uv run aswfdocker dockergen --check
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `python.yml` | Push/PR | Pre-commit hooks: black, pytest, mypy, pylint, zizmor, jactionlint, dockergen --check |
+| `python.yml` | Push/PR | Pre-commit hooks: ruff format, ruff check, pytest, mypy, zizmor, jactionlint, dockergen --check |
 | `docker-builds.yml` | Push/PR | Build Docker images and Conan packages (matrix by VFX year) |
 | `python-sonar.yml` | Push to main | Code quality analysis with SonarCloud |
 | `release-packages.yml` | `workflow_dispatch` from `aswfdocker release -t PACKAGE`, or `release-all.yml` | Build Conan packages from a commit + upload to Artifactory (one job per version) |
@@ -198,7 +199,7 @@ uv run aswfdocker dockergen --check
    `uv run aswfdocker dockergen`.
 3. **Conan recipes in `packages/conan/recipes/` are mostly vendored** from Conan Center
    Index:
-   - They are excluded from Black formatting and SonarCloud analysis.
+   - They are excluded from ruff formatting and SonarCloud analysis.
    - They retain the overall MIT license from Conan Center Index (even the recipes
      which are unique to this project).
    - **The `# ASWF:` comment-marking convention below applies *only* to recipes

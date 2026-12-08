@@ -522,10 +522,6 @@ class TestBuilderCli(unittest.TestCase):
         )
         self.assertEqual(result.exit_code, 0)
 
-    def _assertEndsWith(self, cmds, expected):
-        self.assertTrue(cmds[self._i].endswith(expected), "got: " + cmds[self._i])
-        self._i += 1
-
     # Uploading packages is only allowed on GitHub Actions.
     @patch.dict(os.environ, {"GITHUB_ACTIONS": "true"})
     def test_builderlist_cli(self, mock_compute):

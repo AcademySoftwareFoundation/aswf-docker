@@ -434,7 +434,7 @@ def _three_way_merge_file(
         return result.returncode != 0
 
 
-def _merge_recipe(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
+def _merge_recipe(  # noqa: PLR0912, PLR0914, PLR0915 one pass over every merge case
     repo_root: str,
     gh: CCIGitHub,
     recipe_name: str,
@@ -591,7 +591,7 @@ def _diff_lines(content: bytes) -> typing.List[str]:
     return content.decode("utf-8", errors="replace").splitlines(keepends=True)
 
 
-def _preview_recipe_diff(  # pylint: disable=too-many-locals
+def _preview_recipe_diff(
     gh: CCIGitHub, recipe_name: str, entry: dict, branch: str
 ) -> typing.List[FileDiff]:
     diffs = []
@@ -663,7 +663,7 @@ def run_conanmerge_preview(
 # ---------------------------------------------------------------------------
 
 
-def run_update_manifest(  # pylint: disable=too-many-locals
+def run_update_manifest(
     repo_root: str,
     groups: typing.Sequence[str] = (),
     targets: typing.Sequence[str] = (),

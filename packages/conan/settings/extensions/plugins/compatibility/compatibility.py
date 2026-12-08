@@ -6,7 +6,7 @@
 # overwrite it.
 
 
-def compatibility(conanfile):  # pylint: disable=unused-argument
+def compatibility(conanfile):  # noqa: ARG001 Conan plugin signature
     """Never accept a binary built for a different configuration.
 
     Conan's default plugin treats every other compiler.cppstd (and cstd) as

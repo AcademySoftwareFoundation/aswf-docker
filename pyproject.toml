@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "ASWF Docker Utilities"
 readme = "python/README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
   { name = "Aloys Baillet", email = "aloys.baillet+github@gmail.com" }
 ]
@@ -45,7 +45,6 @@ dependencies = [
   "tqdm==4.66.3",
   "urllib3>=1.26.6,<3",
   "wrapt==1.16.0",
-  "zipp==3.19.1; python_version < \"3.10\"",
 ]
 
 [project.optional-dependencies]
@@ -53,11 +52,9 @@ dev = [
   "pytest",
   "atomicwrites; sys_platform == \"win32\"",
   "pytest-cov",
-  "pylint==4.0.9",
-  "black",
+  "ruff==0.17.6",
   "mypy",
   "pre-commit",
-  "pytest-pylint",
   "types-click",
   "types-jinja2",
   "types-pyyaml",
@@ -85,21 +82,58 @@ testpaths = [
     "python/aswfdocker/tests",
 ]
 
-[tool.black]
-target-version = ['py310']
-include = '''
-(
-    ^/python/.*\.py$
-  | ^/packages/conan/settings/extensions/deployers/.*\.py$
-  | ^/packages/conan/settings/extensions/commands/.*\.py$
-  | ^/packages/conan/settings/extensions/hooks/.*\.py$
-  | ^/setup\.py$
-)
-'''
+[tool.ruff]
+target-version = "py311"
+# Only aswf-docker's own Python. This only applies when ruff looks for files
+# in a directory, not to files passed explicitly.
+include = [
+  "python/**/*.py",
+  "packages/conan/settings/extensions/deployers/**/*.py",
+  "packages/conan/settings/extensions/commands/**/*.py",
+  "packages/conan/settings/extensions/hooks/**/*.py",
+]
 # Vendored Conan recipes must never be reformatted (would diverge from
-# upstream CCI for no reason). force-exclude, unlike include/exclude, is
-# honored even when black is invoked with explicit file paths (as every
-# pre-commit hook does), not just when recursing into a directory.
-force-exclude = '''
-^/packages/conan/recipes/
-'''
+# upstream CCI for no reason), nor files Conan generates or ships. Unlike
+# include, force-exclude makes ruff honor these exclusions even when invoked
+# with explicit file paths (as every pre-commit hook does), not just when
+# recursing into a directory.
+extend-exclude = [
+  "packages/conan/recipes",
+  "packages/conan/settings/extensions/plugins/profile.py",
+  "packages/conan/settings/hooks/attribute_checker.py",
+]
+force-exclude = true
+
+[tool.ruff.lint]
+# pycodestyle (E, W), pyflakes (F), ruff's port of pylint (PL), pep8-naming
+# (N), unused arguments (ARG), protected member access (SLF), open() outside
+# a with block (SIM115), blind except (BLE), and unused or unknown noqa
+# comments (RUF100). Any finding fails the pre-commit check.
+select = ["E", "W", "F", "PL", "N", "ARG", "SLF", "SIM115", "BLE", "RUF100"]
+# Preview rules only when listed explicitly: too-many-locals,
+# too-many-nested-blocks, too-many-boolean-expressions and
+# too-many-public-methods are still preview rules in ruff (ruff is pinned, so
+# they can't change under us).
+preview = true
+explicit-preview-rules = true
+extend-select = ["PLR0914", "PLR1702", "PLR0916", "PLR0904"]
+ignore = [
+  # too-many-arguments and too-many-positional-arguments: Click commands and
+  # the release/build classes take many options.
+  "PLR0913",
+  "PLR0917",
+  # magic-value-comparison: too noisy for version and count checks.
+  "PLR2004",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Click commands handle many options in one function.
+"python/aswfdocker/cli/*" = ["PLR0912"]
+# Tests exercise private helpers directly, and their fakes keep the
+# signatures of what they replace.
+"python/aswfdocker/tests/*" = ["SLF001", "ARG"]
+
+[tool.ruff.lint.pycodestyle]
+# Lines up to 110 characters are accepted, but ruff format still wraps at 88
+# (Black's default).
+max-line-length = 110

@@ -259,10 +259,10 @@ def _filter_and_annotate_sbom(sbom: dict, properties: dict) -> dict:
             continue
         kept_refs.add(component["bom-ref"])
         props = [{"name": n, "value": v} for n, v in sorted(properties[key].items())]
-        component = {**component, **({"properties": props} if props else {})}
-        if "licenses" in component:
-            component["licenses"] = _spdx_licenses(component["licenses"])
-        kept.append(component)
+        kept_component = {**component, **({"properties": props} if props else {})}
+        if "licenses" in kept_component:
+            kept_component["licenses"] = _spdx_licenses(kept_component["licenses"])
+        kept.append(kept_component)
     root_ref = sbom["metadata"]["component"]["bom-ref"]
     depends_on = _union_dependencies(sbom.get("dependencies", []))
 
@@ -397,8 +397,8 @@ def _cache_root(conan_home: str) -> str:
     global_conf_path = os.path.join(conan_home, "global.conf")
     if os.path.isfile(global_conf_path):
         with open(global_conf_path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if not line or line.startswith("#"):
                     continue
                 key, sep, value = line.partition("=")
@@ -653,9 +653,7 @@ def _fixup_cpython(dep, output_folder, cache_root) -> None:
                 _fix_shebang(os.path.join(dest_bin_dir, entry.name), shebang_re)
 
 
-def _fixup_pybind11(
-    dep, output_folder, cache_root
-) -> None:  # pylint: disable=unused-argument
+def _fixup_pybind11(dep, output_folder, cache_root) -> None:  # noqa: ARG001 common fixup signature
     cmake_dir = os.path.join(output_folder, "lib", "cmake", "pybind11")
     stashed = os.path.join(cmake_dir, "pybind11Common.cmake_NO_CONAN")
     target = os.path.join(cmake_dir, "pybind11Common.cmake")

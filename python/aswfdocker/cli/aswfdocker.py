@@ -28,10 +28,6 @@ from aswfdocker.cli.options import (
     pass_build_info,
 )
 
-# Avoid pylint giving us grief for complex command lines
-# pylint: disable=too-many-arguments
-# pylint: disable=too-many-locals
-# pylint: disable=too-many-branches
 
 logger = logging.getLogger("build-images")
 
@@ -154,7 +150,7 @@ def cli(ctx, repo_root, repo_uri, source_branch, verbose):
     "the one derived from the repository URI and branch.",
 )
 @pass_build_info
-def build(  # pylint: disable=too-many-arguments,too-many-locals
+def build(
     build_info,
     ci_image_type,
     group,
@@ -360,7 +356,9 @@ def settings(settings_path, github_access_token):
         raise click.BadParameter(
             "must not be empty", param_hint="'--github-access-token' / '-g'"
         )
-    s = aswf_settings.Settings(settings_path=settings_path)
+    # Not loaded: the token is replaced anyway, and saving it is how a file
+    # with too open permissions gets fixed.
+    s = aswf_settings.Settings(settings_path=settings_path, load=False)
     s.github_access_token = github_access_token
     s.save()
 
@@ -529,7 +527,7 @@ def pushoverview(
     "upstream) without merging.",
 )
 @pass_build_info
-def conandiff(  # pylint: disable=too-many-statements
+def conandiff(
     build_info,
     group,
     target,

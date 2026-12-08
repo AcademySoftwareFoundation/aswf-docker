@@ -54,7 +54,7 @@ _ENV_VARS = ("ASWF_GIT_SHA", "ASWF_GIT_DIRTY", "ASWF_GIT_DIFF_HASH")
 
 class TestPostPackage(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         # Conan creates the metadata folder lazily; the hook must cope.
         self.metadata = os.path.join(tmp.name, "metadata")

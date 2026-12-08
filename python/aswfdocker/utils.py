@@ -95,7 +95,7 @@ def get_docker_push(repo_uri: str, source_branch: str) -> bool:
 
 
 def get_major_version(version: str) -> str:
-    return version.split(".")[0]
+    return version.split(".", maxsplit=1)[0]
 
 
 def get_image_name(image_type: constants.ImageType, image: str):

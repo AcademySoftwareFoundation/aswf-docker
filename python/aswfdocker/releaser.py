@@ -229,7 +229,7 @@ class ReleasePublisher:
     each release gets its image's SBOM (exported there by export_sboms())
     attached."""
 
-    def __init__(  # pylint: disable=too-many-arguments
+    def __init__(
         self,
         build_info: aswfinfo.ASWFInfo,
         group_info: groupinfo.GroupInfo,
@@ -325,7 +325,7 @@ class PackageReleaser(WorkflowReleaser):
 
     workflow = constants.PACKAGE_RELEASE_WORKFLOW
 
-    def __init__(  # pylint: disable=too-many-arguments
+    def __init__(
         self,
         build_info: aswfinfo.ASWFInfo,
         group_info: groupinfo.GroupInfo,
@@ -362,7 +362,7 @@ class ImageReleaser(WorkflowReleaser):
 
     workflow = constants.IMAGE_RELEASE_WORKFLOW
 
-    def __init__(  # pylint: disable=too-many-arguments
+    def __init__(
         self,
         build_info: aswfinfo.ASWFInfo,
         group_info: groupinfo.GroupInfo,
@@ -398,7 +398,7 @@ class FullReleaser(WorkflowReleaser):
 
     workflow = constants.FULL_RELEASE_WORKFLOW
 
-    def __init__(  # pylint: disable=too-many-arguments
+    def __init__(
         self,
         build_info: aswfinfo.ASWFInfo,
         versions: typing.Sequence[str],

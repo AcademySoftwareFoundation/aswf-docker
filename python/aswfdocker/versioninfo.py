@@ -13,7 +13,7 @@ class VersionInfo:
     Docker image version information for use in builder
     """
 
-    def __init__(  # noqa too many arguments
+    def __init__(
         self,
         version: str,
         major_version: str,
@@ -84,7 +84,9 @@ class VersionInfo:
 
         return list(
             map(
-                lambda tag: f"{constants.DOCKER_REGISTRY}/{docker_org}/{image_name}:{tag}",
+                lambda tag: (
+                    f"{constants.DOCKER_REGISTRY}/{docker_org}/{image_name}:{tag}"
+                ),
                 tags,
             )
         )

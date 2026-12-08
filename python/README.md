@@ -1,6 +1,6 @@
 # ASWF Python Utilities
 
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black) ![pytest coverage](https://img.shields.io/azure-devops/coverage/academysoftwarefoundation/Academy%20Software%20Foundation/2/master)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=AcademySoftwareFoundation_aswf-docker&metric=coverage)](https://sonarcloud.io/dashboard?id=AcademySoftwareFoundation_aswf-docker)
 
 The `aswfdocker` command line tool is available to help with package and
 image builds.
@@ -9,7 +9,8 @@ image builds.
 
 ### For users and developers
 
-Install [uv](https://docs.astral.sh/uv/) (Python 3.9+ required):
+Install [uv](https://docs.astral.sh/uv/). `aswfdocker` requires Python 3.11 or newer, which uv
+installs if no suitable Python is found:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -82,13 +83,13 @@ First install the [pre-commit](https://pre-commit.com/) hooks by running
 
 The pre-commit hooks will run the following commands, which can be run
 individually as well:
-* Run [Black](https://github.com/psf/black) on the code to ensure formatting
-  is okay: `black python`
+* Run [Ruff](https://docs.astral.sh/ruff/formatter/) to format the code:
+  `ruff format`
 * Run the tests to ensure everything is okay: `pytest python/aswfdocker`
 * Run [mypy](http://mypy-lang.org/) to ensure static types are okay:
   `mypy python/aswfdocker`
-* Run [PyLint](https://docs.pylint.org/) on the code to ensure
-  linting is okay: `pylint python/aswfdocker`
+* Run the [Ruff](https://docs.astral.sh/ruff/linter/) linter to ensure
+  linting is okay: `ruff check`
 
 To run them all manually use `pre-commit run --all-files`.
 

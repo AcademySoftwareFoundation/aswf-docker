@@ -43,8 +43,7 @@ CCI_GITHUB_ORG = "conan-io"
 CCI_GITHUB_REPO_NAME = "conan-center-index"
 CCI_DEFAULT_BRANCH = "master"
 
-# pylint: disable=line-too-long
-IMAGE_NAME_REGEX = r"(refs/tags/)?(?P<org>[a-z]+)/ci-(?P<package>package\-)?(?P<image>[a-z0-9_-]+)[:/](?P<version>[0-9\.a-z\-]+)"
+IMAGE_NAME_REGEX = r"(refs/tags/)?(?P<org>[a-z]+)/ci-(?P<package>package\-)?(?P<image>[a-z0-9_-]+)[:/](?P<version>[0-9\.a-z\-]+)"  # noqa: E501
 
 ALL = "all"
 

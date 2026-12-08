@@ -1,6 +1,5 @@
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-# pylint: disable=protected-access
 """
 Tests for buildorder.py
 """
@@ -485,7 +484,7 @@ class TestComputeBuildOrder(unittest.TestCase):
     Purely synthetic -- see module docstring comment above."""
 
     def setUp(self):
-        tmpdir = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        tmpdir = tempfile.TemporaryDirectory()
         self.addCleanup(tmpdir.cleanup)
         self.repo_root = tmpdir.name
         _write_profiles(self.repo_root)

@@ -26,7 +26,7 @@ runs:
 
   - name: Set up Python
     shell: bash
-    run: uv python install 3.10
+    run: uv python install 3.11
 
   # No --no-build (SonarCloud's githubactions:S8541): conan, patch-ng and
   # pluginbase are only published on PyPI as source distributions, which uv

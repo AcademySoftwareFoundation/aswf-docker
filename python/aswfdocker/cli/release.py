@@ -19,10 +19,6 @@ from aswfdocker.cli.options import (
     pass_build_info,
 )
 
-# Avoid pylint giving us grief for complex command lines
-# pylint: disable=too-many-arguments
-# pylint: disable=too-many-locals
-# pylint: disable=too-many-branches
 
 logger = logging.getLogger("build-images")
 
@@ -73,7 +69,7 @@ logger = logging.getLogger("build-images")
 )
 @click.option("--dry-run", "-d", is_flag=True, help="Just logs what would happen.")
 @pass_build_info
-def release(  # pylint: disable=too-many-arguments,too-many-locals
+def release(
     build_info,
     ci_image_type,
     group,

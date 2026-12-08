@@ -54,9 +54,15 @@ jobs:
     - name: Run mypy
       run: uv run mypy python/aswfdocker --junit-xml=test-mypy-results.xml
 
-    # python unittests with junit XML report, PyLint and coverage XML Cobertura report for publishing task
-    - name: Run pylint linter
-      run: uv run pytest python/aswfdocker --doctest-modules --pylint --junitxml=test-pylint-results.xml --cov=. --cov-report=xml
+    # Python unit tests with a JUnit XML report and a Cobertura XML coverage
+    # report, for SonarCloud
+    - name: Run tests
+      run: uv run pytest python/aswfdocker --doctest-modules --junitxml=test-pytest-results.xml --cov=. --cov-report=xml
+
+    # ruff lint report for SonarCloud. --exit-zero: the pre-commit checks of
+    # python.yml already fail on any finding; here the report is just imported.
+    - name: Run ruff linter
+      run: uv run ruff check --exit-zero --output-format json --output-file ruff-report.json
 
     - name: Install and Run Sonar Scanner
       uses: SonarSource/sonarqube-scan-action@ba9859eae8dd6bd29e412f25ddbbef3d032000f4 # v8.2.2
