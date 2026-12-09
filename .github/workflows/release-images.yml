@@ -102,14 +102,14 @@ jobs:
       IMAGE_TARGETS: ${{ inputs.targets }}
 
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
       with:
         # The commit check-release checked.
         ref: ${{ inputs.sha }}
         persist-credentials: false
 
     - name: Activate Docker buildx
-      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      uses: docker/setup-buildx-action@v4.4.1
       with:
         # Use the docker driver for consistency with docker-builds.yml and local development.
         # All images are pushed to Docker Hub in this workflow so the image store sharing
@@ -147,7 +147,7 @@ jobs:
         uv run aswfdocker exportsboms "${args[@]}" --output-dir "$RUNNER_TEMP/sboms"
 
     - name: Upload the image SBOMs
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      uses: actions/upload-artifact@v7.0.2
       with:
         # Unique in the run, as release-all.yml calls this workflow once per
         # image group.
@@ -179,7 +179,7 @@ jobs:
     permissions:
       contents: write  # to publish the GitHub releases (creating their tags)
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
       with:
         ref: ${{ inputs.sha }}
         persist-credentials: false
@@ -188,7 +188,7 @@ jobs:
       uses: $/.github/actions/setup-aswfdocker
 
     - name: Download the image SBOMs
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      uses: actions/download-artifact@v8.0.2
       with:
         pattern: sboms-${{ inputs.groups }}-*
         path: ${{ runner.temp }}/sboms

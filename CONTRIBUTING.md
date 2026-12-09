@@ -292,7 +292,23 @@ are checked for correctness by [jactionlint](https://github.com/jdx/jactionlint)
 ([.github/jactionlint.yaml](.github/jactionlint.yaml)), as zizmor covers security. In particular,
 inputs and secrets go through the environment of the steps needing them rather than
 being expanded into scripts, secrets are only given to the steps that use them, actions
-are pinned to a commit SHA, and every workflow sets minimal `permissions`.
+are locked to a commit SHA, and every workflow sets minimal `permissions`.
+
+Actions are referenced by their full version tag (e.g. `actions/checkout@v7.0.1`), and the
+commit each tag resolves to is recorded in the
+[GitHub Actions workflow lockfile](https://docs.github.com/actions/concepts/security/workflow-dependency-lockfiles)
+[.github/workflows/actions.lock](.github/workflows/actions.lock): that commit is the one
+GitHub runs, and a run fails if the tag no longer points to it. The lockfile is generated, never
+edited by hand, with the [gh-actions-lock](https://github.com/github/gh-actions-lock) GitHub
+CLI extension:
+
+```bash
+gh extension install github/gh-actions-lock --pin v0.5.1
+# After adding or changing an action in a workflow, update the lockfile and review its diff
+gh actions-lock
+# Check the lockfile is up to date, as the actions-lock job of python.yml does
+gh actions-lock --verify
+```
 
 Every job running `aswfdocker` sets it up with the
 [setup-aswfdocker](.github/actions/setup-aswfdocker/action.yml) composite action

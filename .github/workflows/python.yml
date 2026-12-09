@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
 
@@ -39,3 +39,16 @@ jobs:
 
     - name: Check that all templated Dockerfile and README.md are up to date
       run: uv run aswfdocker dockergen --check
+
+  # Fails if .github/workflows/actions.lock is out of date with the workflows,
+  # or if a locked commit no longer matches its tag upstream.
+  actions-lock:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Verify GitHub Actions lockfile
+      uses: github/gh-actions-lock@verify/v0.5.1
