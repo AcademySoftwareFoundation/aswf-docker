@@ -106,12 +106,12 @@ ENV ASWF_CONAN_PYTHON_VERSION=$ASWF_CONAN_PYTHON_VERSION
 COPY ci-baseos-gl-conan/README.md ci-baseos-gl-conan/image.yaml ${ASWF_INSTALL_PREFIX}/aswf/
 COPY ../scripts/common/install_cudadevel.sh /tmp/
 
-RUN --mount=type=cache,sharing=private,target=/var/cache/yum \
+RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
     /tmp/install_cudadevel.sh
 
 COPY ../scripts/common/install_yumpackages.sh /tmp/
 
-RUN --mount=type=cache,sharing=private,target=/var/cache/yum \
+RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
     /tmp/install_yumpackages.sh
 
 COPY scripts/common/install_opengl.sh /tmp/

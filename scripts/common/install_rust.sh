@@ -23,8 +23,8 @@ set -ex
 RUSTUP_INIT_URL=https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
 
 tmpdir=$(mktemp -d)
-curl --fail --location --output "$tmpdir/rustup-init" "$RUSTUP_INIT_URL"
-curl --fail --location --output "$tmpdir/rustup-init.sha256" "$RUSTUP_INIT_URL.sha256"
+curl --proto '=https' --fail --location --output "$tmpdir/rustup-init" "$RUSTUP_INIT_URL"
+curl --proto '=https' --fail --location --output "$tmpdir/rustup-init.sha256" "$RUSTUP_INIT_URL.sha256"
 echo "$(cut -d ' ' -f 1 "$tmpdir/rustup-init.sha256")  $tmpdir/rustup-init" | sha256sum --check
 chmod +x "$tmpdir/rustup-init"
 

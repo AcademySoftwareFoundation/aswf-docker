@@ -1,0 +1,7 @@
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Optional checks, on top of shellcheck's defaults.
+# Every script is bash: use [[ ]] rather than [ ] for tests (SC2292), as
+# SonarCloud also requires (shell:S7688).
+enable=require-double-brackets

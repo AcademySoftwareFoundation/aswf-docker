@@ -54,7 +54,9 @@ dnf -y upgrade
 # Re-enable the CUDA repo after the upgrade
 dnf config-manager --set-enabled cuda
 
-yum install --setopt=tsflags=nodocs -y \
+# XORG_X11_XKB_UTILS_RPM is a list of packages, left unquoted on purpose
+# shellcheck disable=SC2086
+dnf install --setopt=tsflags=nodocs -y \
     alsa-lib \
     alsa-lib-devel \
     alsa-plugins-pulseaudio \
@@ -239,14 +241,14 @@ yum install --setopt=tsflags=nodocs -y \
 # This is needed for Xvfb to function properly.
 dbus-uuidgen > /etc/machine-id
 
-yum -y groupinstall "Development Tools"
+dnf -y groupinstall "Development Tools"
 
-dnf -y install gcc-toolset-$ASWF_DTS_VERSION gcc-toolset-$ASWF_DTS_VERSION-libatomic-devel
+dnf -y install "gcc-toolset-${ASWF_DTS_VERSION}" "gcc-toolset-${ASWF_DTS_VERSION}-libatomic-devel"
 
-yum install -y epel-release
+dnf install -y epel-release
 
 # Additional packages, some moved to EPEL 9
-yum install -y \
+dnf install -y \
     alsa-lib \
     alsa-lib-devel \
     audiofile-devel \
@@ -278,7 +280,7 @@ if [[ "$BASEOS_MAJORVERSION" -eq "8" ]]; then
     dnf config-manager --set-enabled devel
 fi
 
-yum install -y \
+dnf install -y \
     libbluray-devel \
     libdc1394-devel \
     yasm-devel
@@ -302,6 +304,9 @@ else
     PERL_FIND_BIN_RPM="perl-FindBin"
 fi
 
+# PERL_FIND_BIN_RPM and PYTHON39_RPM are empty or lists of packages
+# depending on the OS version, left unquoted on purpose
+# shellcheck disable=SC2086
 dnf -y install \
     git \
     wayland-devel \
@@ -326,4 +331,4 @@ if [[ "$BASEOS_MAJORVERSION" -eq "8" ]]; then
     alternatives --set python3 /usr/bin/python3.11
 fi
 
-yum clean all
+# No dnf clean all: /var/cache/dnf is a BuildKit cache mount, outside the image

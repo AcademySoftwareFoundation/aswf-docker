@@ -8,7 +8,7 @@ mkdir openfx
 cd openfx
 
 if [[ ! -f "$DOWNLOADS_DIR/openfx-${ASWF_OPENFX_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/openfx/archive/refs/tags/OFX_Release_${ASWF_OPENFX_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/openfx-${ASWF_OPENFX_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/openfx/archive/refs/tags/OFX_Release_${ASWF_OPENFX_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/openfx-${ASWF_OPENFX_VERSION}.tar.gz"
 fi
 
 tar -zxf "$DOWNLOADS_DIR/openfx-${ASWF_OPENFX_VERSION}.tar.gz"
@@ -133,7 +133,7 @@ cmake \
      -DCMAKE_CUDA_ARCHITECTURES=all-major \
      -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc \
      ..
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../../..

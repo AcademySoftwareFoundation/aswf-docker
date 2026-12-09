@@ -5,7 +5,7 @@
 set -ex
 
 if [[ ! -f "$DOWNLOADS_DIR/oiio-${ASWF_OPENIMAGEIO_VERSION}.tar.gz" ]]; then
-     curl --location "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/v${ASWF_OPENIMAGEIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/oiio-${ASWF_OPENIMAGEIO_VERSION}.tar.gz"
+     curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/v${ASWF_OPENIMAGEIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/oiio-${ASWF_OPENIMAGEIO_VERSION}.tar.gz"
 fi
 
 tar -zxf "$DOWNLOADS_DIR/oiio-${ASWF_OPENIMAGEIO_VERSION}.tar.gz"
@@ -84,7 +84,7 @@ cmake -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
       -DCMAKE_CXX_STANDARD="${ASWF_CXX_STANDARD}" \
       -DBUILD_FMT_FORCE="${BUILD_FMT_FORCE}" \
       ../.
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../..

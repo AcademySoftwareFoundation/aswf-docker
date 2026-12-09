@@ -29,7 +29,7 @@
 #
 
 NV_CUDA_LIB_VERSION="${ASWF_CUDA_VERSION}-1"
-IFS='.' read -r CUDA_MAJOR CUDA_MINOR CUDA_PATCH <<< "${ASWF_CUDA_VERSION}"
+IFS='.' read -r CUDA_MAJOR CUDA_MINOR _ <<< "${ASWF_CUDA_VERSION}"
 declare -A NV_NVPROF_VERSION=( [12.6.1]=12.6.68-1 [12.6.3]=12.6.80-1 [12.9.1]=12.9.79-1 [12.9.2]=12.9.79-1 )
 ver=${NV_NVPROF_VERSION[$ASWF_CUDA_VERSION]}
 NV_NVPROF_DEV_PACKAGE=${ver:+cuda-nvprof-${CUDA_MAJOR}-${CUDA_MINOR}-${ver}}
@@ -40,7 +40,7 @@ NV_LIBNCCL_DEV_PACKAGE=libnccl-devel-${NV_LIBNCCL_DEV_PACKAGE_VERSION[$ASWF_CUDA
 
 # Query and filter the list of packages we want to install from the cuda-libraries-devel meta package
 
-NV_FILTERED_LIBRARIES_DEVEL=$(dnf repoquery --quiet --requires --resolve cuda-libraries-devel-${CUDA_MAJOR}-${CUDA_MINOR} | \
+NV_FILTERED_LIBRARIES_DEVEL=$(dnf repoquery --quiet --requires --resolve "cuda-libraries-devel-${CUDA_MAJOR}-${CUDA_MINOR}" | \
     sed -E '/(libcublas|libcusparse|libcufft|libnpp|libcusolver)-devel/d')
 
 # This is what the nvidia/cuda Dockerfile does, there is some redundancy since some of the packages
@@ -62,14 +62,16 @@ NV_FILTERED_LIBRARIES_DEVEL=$(dnf repoquery --quiet --requires --resolve cuda-li
 #    && yum clean all \
 #    && rm -rf /var/cache/yum/*
 
+# NV_FILTERED_LIBRARIES_DEVEL is a list of packages, and NV_NVPROF_DEV_PACKAGE
+# is empty for CUDA versions without nvprof: both are left unquoted on purpose
+# shellcheck disable=SC2086
 dnf install -y \
     make \
     findutils \
-    cuda-command-line-tools-${CUDA_MAJOR}-${CUDA_MINOR}-${NV_CUDA_LIB_VERSION} \
+    "cuda-command-line-tools-${CUDA_MAJOR}-${CUDA_MINOR}-${NV_CUDA_LIB_VERSION}" \
     $NV_FILTERED_LIBRARIES_DEVEL \
-    cuda-minimal-build-${CUDA_MAJOR}-${CUDA_MINOR}-${NV_CUDA_LIB_VERSION} \
+    "cuda-minimal-build-${CUDA_MAJOR}-${CUDA_MINOR}-${NV_CUDA_LIB_VERSION}" \
     ${NV_NVPROF_DEV_PACKAGE} \
-    ${NV_NVML_DEV_PACKAGE} \
-    ${NV_LIBNCCL_DEV_PACKAGE} \
-    && dnf clean all \
-    && rm -rf /var/cache/yum/*
+    "${NV_NVML_DEV_PACKAGE}" \
+    "${NV_LIBNCCL_DEV_PACKAGE}"
+# No dnf clean all: /var/cache/dnf is a BuildKit cache mount, outside the image

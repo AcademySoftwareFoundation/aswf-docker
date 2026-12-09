@@ -5,7 +5,7 @@
 set -ex
 
 # OpenRV build process set up to run in a git repo, not sure how to specify which version to build
-git clone --recursive https://github.com/AcademySoftwareFoundation/OpenRV.git OpenRV-${ASWF_OPENRV_VERSION}
+git clone --recursive https://github.com/AcademySoftwareFoundation/OpenRV.git "OpenRV-${ASWF_OPENRV_VERSION}"
 
 cd "OpenRV-${ASWF_OPENRV_VERSION}"
 
@@ -36,7 +36,7 @@ cmake -B _build \
       -G Ninja \
       -DCMAKE_BUILD_TYPE=Release \
       -DRV_DEPS_QT6_LOCATION=$QT_HOME \
-      -DRV_VFX_PLATFORM=CY${ASWF_VFXPLATFORM_VERSION}
+      -DRV_VFX_PLATFORM="CY${ASWF_VFXPLATFORM_VERSION}"
 
 # Build dependencies.
 cmake --build _build \

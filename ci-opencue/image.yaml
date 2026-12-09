@@ -15,7 +15,8 @@ docker_args:
 docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_OSL_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
 docker_package_version: $ASWF_VFXPLATFORM_VERSION
 docker_commands: |
-  RUN sudo yum -y install \
+  RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
+      sudo dnf -y install \
       java-17-openjdk.x86_64 \
       java-17-openjdk-devel.x86_64 \
       protobuf \

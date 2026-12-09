@@ -10,9 +10,9 @@ if [[ ! -f "$DOWNLOADS_DIR/usd-${ASWF_OPENUSD_VERSION}.tar.gz" ]]; then
     # For VFX Platform 2025, we need a somewhat newer release of USD than the latest 25.05a tag to
     # get MaterialX 1.39.3 compatibility.
     if [[ $ASWF_OPENUSD_VERSION == 25.02a.eae7e67 ]]; then
-        curl --location "https://github.com/PixarAnimationStudios/OpenUSD/archive/eae7e678473eb78794a3a27287ff121af322d583.tar.gz" -o "$DOWNLOADS_DIR/usd-${ASWF_OPENUSD_VERSION}.tar.gz"
+        curl --proto '=https' --location "https://github.com/PixarAnimationStudios/OpenUSD/archive/eae7e678473eb78794a3a27287ff121af322d583.tar.gz" -o "$DOWNLOADS_DIR/usd-${ASWF_OPENUSD_VERSION}.tar.gz"
     else
-        curl --location "https://github.com/PixarAnimationStudios/OpenUSD/archive/v${ASWF_OPENUSD_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/usd-${ASWF_OPENUSD_VERSION}.tar.gz"
+        curl --proto '=https' --location "https://github.com/PixarAnimationStudios/OpenUSD/archive/v${ASWF_OPENUSD_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/usd-${ASWF_OPENUSD_VERSION}.tar.gz"
     fi
 fi
 
@@ -21,7 +21,7 @@ cd "OpenUSD-${ASWF_OPENUSD_VERSION}"
 
 if [[ $ASWF_OPENUSD_VERSION == 23.05 && $ASWF_MATERIALX_VERSION == 1.38.7 ]]; then
     # Apply patch from https://github.com/PixarAnimationStudios/USD/pull/2402
-    curl --location "https://patch-diff.githubusercontent.com/raw/PixarAnimationStudios/USD/pull/2402.diff" | patch -p1
+    curl --proto '=https' --location "https://patch-diff.githubusercontent.com/raw/PixarAnimationStudios/USD/pull/2402.diff" | patch -p1
 fi 
 
 if [[ $ASWF_OPENUSD_VERSION == 23.08 ]]; then
@@ -45,7 +45,7 @@ fi
 
 if [[ $ASWF_OPENUSD_VERSION == 24.08 ]]; then
     # Apply patch from https://github.com/PixarAnimationStudios/USD/pull/3159
-    curl --location "https://patch-diff.githubusercontent.com/raw/PixarAnimationStudios/OpenUSD/pull/3159.diff" | patch -p1
+    curl --proto '=https' --location "https://patch-diff.githubusercontent.com/raw/PixarAnimationStudios/OpenUSD/pull/3159.diff" | patch -p1
 fi
 
 if [[ $ASWF_OPENUSD_VERSION == 26.05 ]]; then
@@ -70,6 +70,8 @@ fi
 mkdir build
 cd build
 
+# USD_EXTRA_ARGS holds any extra cmake arguments, left unquoted on purpose
+# shellcheck disable=SC2086
 cmake \
      -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
      -DPXR_BUILD_ALEMBIC_PLUGIN=ON \
@@ -94,7 +96,7 @@ cmake \
      ${USD_EXTRA_ARGS} \
      -DPython3_EXECUTABLE=/usr/local/bin/python"${ASWF_PYTHON_MAJOR_MINOR_VERSION}" \
      ..
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../..

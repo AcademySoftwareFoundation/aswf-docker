@@ -116,11 +116,13 @@ USER root
 
 COPY ../scripts/common/install_cudadevel.sh /tmp/
 
-RUN /tmp/install_cudadevel.sh
+RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
+    /tmp/install_cudadevel.sh
 
 COPY scripts/common/install_yumpackages.sh /tmp/
 
-RUN /tmp/install_yumpackages.sh
+RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
+    /tmp/install_yumpackages.sh
 
 COPY scripts/common/install_opengl.sh /tmp/
 

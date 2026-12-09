@@ -5,7 +5,7 @@
 set -ex
 
 if [[ ! -f "$DOWNLOADS_DIR/openvdb-${ASWF_OPENVDB_VERSION}.tar.gz" ]]; then
-     curl --location "https://github.com/AcademySoftwareFoundation/openvdb/archive/v${ASWF_OPENVDB_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/openvdb-${ASWF_OPENVDB_VERSION}.tar.gz"
+     curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/openvdb/archive/v${ASWF_OPENVDB_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/openvdb-${ASWF_OPENVDB_VERSION}.tar.gz"
 fi
 
 tar -zxf "$DOWNLOADS_DIR/openvdb-${ASWF_OPENVDB_VERSION}.tar.gz"
@@ -46,7 +46,7 @@ cmake \
     -DOPENVDB_BUILD_VDB_RENDER=ON \
     -DOPENVDB_BUILD_VDB_VIEW=ON \
     ..
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../..

@@ -5,7 +5,7 @@
 set -ex
 
 if [[ ! -f "$DOWNLOADS_DIR/openexr-${ASWF_OPENEXR_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/openexr/archive/v${ASWF_OPENEXR_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/openexr-${ASWF_OPENEXR_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/openexr/archive/v${ASWF_OPENEXR_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/openexr-${ASWF_OPENEXR_VERSION}.tar.gz"
 fi
 
 tar xf "$DOWNLOADS_DIR/openexr-${ASWF_OPENEXR_VERSION}.tar.gz"
@@ -126,7 +126,7 @@ cmake \
     -DOPENEXR_BUILD_PYTHON="on" \
     -DOPENEXR_PYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
     ..
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../..

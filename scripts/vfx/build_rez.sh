@@ -23,7 +23,7 @@ REZ_VERSION="${ASWF_REZ_VERSION:?ASWF_REZ_VERSION must be set (per-year VFX Plat
 REZ_INSTALL_DIR="${ASWF_INSTALL_PREFIX:-/usr/local}/rez"
 
 if [[ ! -f "$DOWNLOADS_DIR/rez-${REZ_VERSION}.tar.gz" ]]; then
-    curl --location --fail \
+    curl --proto '=https' --location --fail \
         "https://github.com/AcademySoftwareFoundation/rez/releases/download/${REZ_VERSION}/${REZ_VERSION}.tar.gz" \
         -o "$DOWNLOADS_DIR/rez-${REZ_VERSION}.tar.gz"
 fi

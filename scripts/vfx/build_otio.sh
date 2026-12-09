@@ -5,7 +5,7 @@
 set -ex
 
 if [[ ! -f "$DOWNLOADS_DIR/OpenTimelineIO-${ASWF_OPENTIMELINEIO_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/OpenTimelineIO/archive/refs/tags/v${ASWF_OPENTIMELINEIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/OpenTimelineIO-${ASWF_OPENTIMELINEIO_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/OpenTimelineIO/archive/refs/tags/v${ASWF_OPENTIMELINEIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/OpenTimelineIO-${ASWF_OPENTIMELINEIO_VERSION}.tar.gz"
 fi
 
 tar -zxf "$DOWNLOADS_DIR/OpenTimelineIO-${ASWF_OPENTIMELINEIO_VERSION}.tar.gz"
@@ -565,10 +565,10 @@ cmake -DOTIO_CXX_INSTALL=ON \
       -DOTIO_AUTOMATIC_SUBMODULES=OFF \
       -DCMAKE_CXX_STANDARD="${ASWF_CXX_STANDARD}" \
       ../.
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../..
-rm -rf OpenTimelineIO-${ASWF_OPENTIMELINEIO_VERSION}
+rm -rf "OpenTimelineIO-${ASWF_OPENTIMELINEIO_VERSION}"
 
 

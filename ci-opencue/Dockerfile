@@ -88,7 +88,8 @@ ENV ASWF_RUST_VERSION=$ASWF_RUST_VERSION
 COPY ci-opencue/README.md ci-opencue/image.yaml ${ASWF_INSTALL_PREFIX}/aswf/
 
 COPY scripts/vfx/build_opencue.sh ${ASWF_INSTALL_PREFIX}/aswf/
-RUN sudo yum -y install \
+RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
+    sudo dnf -y install \
     java-17-openjdk.x86_64 \
     java-17-openjdk-devel.x86_64 \
     protobuf \

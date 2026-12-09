@@ -322,6 +322,16 @@ pushes to `main` when a `SONAR_TOKEN` repository secret exists, so forks skip it
 analyse a fork in your own SonarCloud project, set the `SONAR_TOKEN` secret and the
 `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` repository variables.
 
+#### Shell Scripts
+
+Before any commit, shell scripts (in `scripts/`, and any other file pre-commit identifies as
+a shell script, except vendored Conan recipes) are checked by
+[ShellCheck](https://www.shellcheck.net/) (`uv run shellcheck <script>`), with the optional checks
+enabled in [.shellcheckrc](.shellcheckrc) (scripts are bash, so tests use `[[ ]]`). Any finding fails;
+if one really doesn't apply, for instance a variable holding a list of packages left unquoted
+on purpose, disable it on the line above the command with a
+`# shellcheck disable=SC<code>` directive, below a comment explaining why.
+
 #### Copyright Notices
 
 All new source files should begin with a copyright and license stating:

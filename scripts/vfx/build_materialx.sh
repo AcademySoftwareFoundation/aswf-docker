@@ -8,7 +8,7 @@ mkdir materialx
 cd materialx
 
 if [[ ! -f "$DOWNLOADS_DIR/materialx-${ASWF_MATERIALX_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v${ASWF_MATERIALX_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/materialx-${ASWF_MATERIALX_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v${ASWF_MATERIALX_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/materialx-${ASWF_MATERIALX_VERSION}.tar.gz"
 fi
 tar -zxf "$DOWNLOADS_DIR/materialx-${ASWF_MATERIALX_VERSION}.tar.gz"
 cd "MaterialX-${ASWF_MATERIALX_VERSION}"
@@ -49,7 +49,7 @@ cmake \
     -DMATERIALX_INSTALL_RESOURCES_PATH="share/MaterialX/resources" \
     -DMATERIALX_PYTHON_FOLDER_NAME="share/MateriaX/python" \
     ..
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 cd ../..

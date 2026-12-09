@@ -8,5 +8,5 @@
 
 set -ex
 
-curl --output /usr/local/bin/yq -L https://github.com/mikefarah/yq/releases/download/v${ASWF_YQ_VERSION}/yq_linux_amd64
+curl --proto '=https' --output /usr/local/bin/yq -L "https://github.com/mikefarah/yq/releases/download/v${ASWF_YQ_VERSION}/yq_linux_amd64"
 chmod +x /usr/local/bin/yq

@@ -21,7 +21,7 @@ do
     OPTIXLOC=https://github.com/NVIDIA/optix-dev/archive/refs/tags/v${OPTIX_VERSION}.tar.gz
     OPTIX_INSTALL_DIR=${OPTIX_SDK_PREFIX}-${OPTIX_VERSION}/include
     mkdir -p $OPTIX_INSTALL_DIR
-    curl --retry 100 -m 120 --connect-timeout 30 \
+    curl --proto '=https' --retry 100 -m 120 --connect-timeout 30 \
         -sL $OPTIXLOC | (cd ${OPTIX_INSTALL_DIR} ; tar --strip-components=2 -x -z -f - optix-dev-${OPTIX_VERSION}/include )
 done
 

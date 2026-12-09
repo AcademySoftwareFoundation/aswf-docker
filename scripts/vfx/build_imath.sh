@@ -5,7 +5,7 @@
 set -ex
 
 if [[ ! -f "$DOWNLOADS_DIR/Imath-${ASWF_IMATH_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/Imath/archive/v${ASWF_IMATH_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/Imath-${ASWF_IMATH_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/Imath/archive/v${ASWF_IMATH_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/Imath-${ASWF_IMATH_VERSION}.tar.gz"
 fi
 
 tar xf "$DOWNLOADS_DIR/Imath-${ASWF_IMATH_VERSION}.tar.gz"
@@ -54,8 +54,8 @@ cmake \
     -DPYTHON=ON \
     -DIMATH_PYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
     ..
-cmake --build . -j$(nproc) --verbose
+cmake --build . -j"$(nproc)" --verbose
 cmake --install .
 
 cd ../..
-rm -rf $IMATH_FOLDER
+rm -rf "$IMATH_FOLDER"

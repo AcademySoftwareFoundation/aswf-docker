@@ -9,11 +9,11 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 # Download and extract the OpenCue source archive for the specified version
 if [[ ! -f "$DOWNLOADS_DIR/opencue-${ASWF_OPENCUE_VERSION:-1.19.1}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/OpenCue/archive/refs/tags/v${ASWF_OPENCUE_VERSION:-1.19.1}.tar.gz" -o "$DOWNLOADS_DIR/opencue-${ASWF_OPENCUE_VERSION:-1.19.1}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/OpenCue/archive/refs/tags/v${ASWF_OPENCUE_VERSION:-1.19.1}.tar.gz" -o "$DOWNLOADS_DIR/opencue-${ASWF_OPENCUE_VERSION:-1.19.1}.tar.gz"
 fi
 tar -zxf "$DOWNLOADS_DIR/opencue-${ASWF_OPENCUE_VERSION:-1.19.1}.tar.gz"
 
-pushd OpenCue-${ASWF_OPENCUE_VERSION:-1.19.1}
+pushd "OpenCue-${ASWF_OPENCUE_VERSION:-1.19.1}"
 
 # Bypass git-only version detection. Only applies to versions whose
 # ci/generate_version_number.py still matches this hunk's context.
@@ -56,12 +56,15 @@ EOF
      version_in_path = toplevel_dir / "VERSION.in"
 EOF
         ;;
+    *)
+        # Other versions don't need either patch
+        ;;
 esac
 
 # 1. Build Cuebot (Java / Gradle)
 # Assuming OpenCue source code is bound or checked out in the workspace
 # https://docs.opencue.io/docs/getting-started/deploying-cuebot/#option-4-build-from-source
-if [ -d "cuebot" ]; then
+if [[ -d "cuebot" ]]; then
     export CI=true
     export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.console=plain"
     ./cuebot/gradlew -p cuebot build -x :test
@@ -82,7 +85,7 @@ fi
 
 # 2. Build RQD & Rust components (Cargo)
 # https://github.com/AcademySoftwareFoundation/OpenCue/tree/master/rust#build-instructions
-if [ -d "rust" ]; then
+if [[ -d "rust" ]]; then
     cargo build --manifest-path rust/Cargo.toml --release -p rqd
     sudo install -m 755 rust/target/release/openrqd /usr/local/bin/
 fi
@@ -96,10 +99,10 @@ pip3 install hatchling setuptools "grpcio>=1.62.0" "grpcio-tools>=1.62.0"
 # proto first: pycue depends on opencue_proto, which pip would otherwise
 # download from PyPI (whatever its latest version is) before ./proto replaces it.
 for pkg in proto pycue rqd cuesubmit cueadmin cuecmd cuenimby; do
-    if [ -d "$pkg" ]; then
+    if [[ -d "$pkg" ]]; then
         pip3 install --no-build-isolation ./$pkg
     fi
 done
 
 popd
-rm -rf opencue.tar.gz OpenCue-${ASWF_OPENCUE_VERSION:-1.19.1}
+rm -rf opencue.tar.gz "OpenCue-${ASWF_OPENCUE_VERSION:-1.19.1}"

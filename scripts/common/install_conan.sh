@@ -6,7 +6,7 @@ set -ex
 mkdir python
 cd python
 
-curl --location "https://www.python.org/ftp/python/${ASWF_CONAN_PYTHON_VERSION}/Python-${ASWF_CONAN_PYTHON_VERSION}.tgz" | tar xfz -
+curl --proto '=https' --location "https://www.python.org/ftp/python/${ASWF_CONAN_PYTHON_VERSION}/Python-${ASWF_CONAN_PYTHON_VERSION}.tgz" | tar xfz -
 
 cd "Python-${ASWF_CONAN_PYTHON_VERSION}"
 
@@ -17,10 +17,10 @@ export PATH=/tmp/pyconan/bin:${PATH}
     --prefix="/tmp/pyconan" \
     --enable-unicode=ucs4 \
     --enable-shared
-make -j$(nproc)
+make -j"$(nproc)"
 make install
 
-curl "https://bootstrap.pypa.io/get-pip.py" -o "get-pip.py"
+curl --proto '=https' "https://bootstrap.pypa.io/get-pip.py" -o "get-pip.py"
 python3 get-pip.py
 
 # Trying to run pyinstaller on an installer version of Conan does not work well
@@ -28,8 +28,8 @@ python3 get-pip.py
 pip3 install pyinstaller
 
 cd ..
-curl --location https://github.com/conan-io/conan/archive/refs/tags/${ASWF_CONAN_VERSION}.tar.gz | tar xfz -
-cd conan-${ASWF_CONAN_VERSION}
+curl --proto '=https' --location "https://github.com/conan-io/conan/archive/refs/tags/${ASWF_CONAN_VERSION}.tar.gz" | tar xfz -
+cd "conan-${ASWF_CONAN_VERSION}"
 pip3 install -r conans/requirements.txt
 python3 pyinstaller.py
 cp -r pyinstaller/dist/conan /opt

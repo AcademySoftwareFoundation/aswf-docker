@@ -8,7 +8,7 @@ mkdir ocio
 cd ocio
 
 if [[ ! -f "$DOWNLOADS_DIR/ocio-${ASWF_OPENCOLORIO_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/v${ASWF_OPENCOLORIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/ocio-${ASWF_OPENCOLORIO_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/v${ASWF_OPENCOLORIO_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/ocio-${ASWF_OPENCOLORIO_VERSION}.tar.gz"
 fi
 tar -zxf "$DOWNLOADS_DIR/ocio-${ASWF_OPENCOLORIO_VERSION}.tar.gz"
 cd "OpenColorIO-${ASWF_OPENCOLORIO_VERSION}"
@@ -178,6 +178,7 @@ fi
 OCIO_USE_OIIO=OFF
 case "${ASWF_VFXPLATFORM_VERSION}:${ASWF_OPENCOLORIO_VERSION}" in
     2023:2.2.*|2024:2.3.*|2025:2.4.*|2026:2.5.*|2027:2.5.*) OCIO_USE_OIIO=ON ;;
+    *) ;;  # Other combinations keep OCIO_USE_OIIO=OFF
 esac
 
 mkdir build
@@ -195,7 +196,7 @@ cmake \
     -DGLEW_ROOT="${ASWF_INSTALL_PREFIX}" \
     -DCMAKE_CXX_FLAGS="-Wno-error=unused-function -Wno-error=deprecated-declarations"\
     ..
-cmake --build . -j$(nproc)
+cmake --build . -j"$(nproc)"
 cmake --install .
 
 # As per the OCIO Slack #dev channel, we no longer need to download  OCIO configs

@@ -56,9 +56,10 @@ mkdir -p /usr/local/include/GL
 cp include/GL/gl.h include/GL/gl_mangle.h /usr/local/include/GL/
 rm -rf /tmp/gldev
 
-# install pkg-config definitions for EGL and EGL libs
+# install pkg-config definitions for EGL and EGL libs; 'EOF' keeps ${prefix} etc.
+# for pkg-config to expand, rather than the shell
 mkdir -p /usr/local/lib/pkgconfig
-cat << EOF > /usr/local/lib/pkgconfig/egl.pc
+cat << 'EOF' > /usr/local/lib/pkgconfig/egl.pc
 prefix=/usr/local
 exec_prefix=${prefix}
 libdir=${prefix}/lib
@@ -72,7 +73,7 @@ Libs: -L${libdir} -lEGL
 Libs.private: -lpthread -ldl
 Cflags: -I${includedir}
 EOF
-cat << EOF > /usr/local/lib/pkgconfig/gl.pc
+cat << 'EOF' > /usr/local/lib/pkgconfig/gl.pc
 prefix=/usr/local
 exec_prefix=${prefix}
 libdir=${prefix}/lib

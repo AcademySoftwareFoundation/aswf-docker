@@ -8,7 +8,7 @@ mkdir ccache
 cd ccache
 
 if [[ ! -f "$DOWNLOADS_DIR/ccache-${ASWF_CCACHE_VERSION}.tar.gz" ]]; then
-    curl --location "https://github.com/ccache/ccache/releases/download/v${ASWF_CCACHE_VERSION}/ccache-${ASWF_CCACHE_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/ccache-${ASWF_CCACHE_VERSION}.tar.gz"
+    curl --proto '=https' --location "https://github.com/ccache/ccache/releases/download/v${ASWF_CCACHE_VERSION}/ccache-${ASWF_CCACHE_VERSION}.tar.gz" -o "$DOWNLOADS_DIR/ccache-${ASWF_CCACHE_VERSION}.tar.gz"
 fi
 
 tar xf "$DOWNLOADS_DIR/ccache-${ASWF_CCACHE_VERSION}.tar.gz"
@@ -17,8 +17,8 @@ cd "ccache-${ASWF_CCACHE_VERSION}"
 mkdir build
 cd build
 cmake -DCMAKE_BUILD_TYPE=Release -DZSTD_FROM_INTERNET=ON -DCMAKE_INSTALL_PREFIX=/usr/local ..
-make -j$(nproc)
-make install
+cmake --build . -j"$(nproc)"
+cmake --install .
 
 mkdir -p /usr/local/bin/_ccache
 ln -s /usr/local/bin/ccache /usr/local/bin/_ccache/gcc

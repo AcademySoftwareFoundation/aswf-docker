@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+# Unreleased
+
+Work in progress towards 2023.9 2024.13 2025.12 2026.10 2027.5 images
+
+- All Releases
+
+  - ci-common, ci-baseos-gl-conan: fix the EGL and GL pkg-config files
+  - ci-common, ci-baseos-gl-conan, ci-opencue: dnf package metadata cached in a BuildKit cache mount, kept out of images
+
+- Build and release infrastructure updates
+  - aswfdocker requires [Python 3.11](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/499) or newer,
+[Ruff](https://docs.astral.sh/ruff/) replaces black (formatting) and pylint (linting), and SonarCloud imports Ruff's findings
+  - [GitHub Actions workflow lockfile](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/520):
+actions are referenced by version tag and locked to a commit SHA in `.github/workflows/actions.lock`, checked on every push and pull request
+  - [ShellCheck](https://www.shellcheck.net/) runs on all shell scripts as a pre-commit hook, every finding fixed
+    - downloads in scripts only use HTTPS (`curl --proto '=https'`), redirects included
+
 # 2026-12-04
 
 Updated 2023.8 2024.12 2025.11 2026.9 2027.4 images

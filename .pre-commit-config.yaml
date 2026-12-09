@@ -35,3 +35,10 @@ repos:
         pass_filenames: false
         language: system
         files: ^\.github/
+      - id: shellcheck
+        name: Check shell scripts with shellcheck
+        entry: uv run shellcheck
+        language: system
+        types: [shell]
+        # Vendored Conan recipes keep upstream's scripts as they are
+        exclude: ^packages/conan/recipes/
