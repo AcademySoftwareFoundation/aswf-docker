@@ -19,7 +19,7 @@ qt/*:compiler.cppstd=gnu20
 [tool_requires]
 [replace_requires]
 # common group packages
-openssl/*: openssl/3.5.9@{{ org }}/vfx2027_5
+openssl/*: openssl/3.5.10@{{ org }}/vfx2027_5
 gnutls/*: gnutls/3.8.10@{{ org }}/vfx2027_5
 ninja/*: ninja/1.13.2@{{ org }}/vfx2027_5
 zlib/*: zlib/1.4@{{ org }}/vfx2027_5
