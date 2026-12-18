@@ -1,14 +1,12 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/3375dfbcae9df4cee7b4eb6323b584fb60a2c8d0/recipes/libjpeg-turbo/all/conanfile.py
 
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
-from conan.tools.cmake import CMake, CMakeToolchain, CMakeDeps, cmake_layout
+from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout, CMakeDeps
 from conan.tools.env import VirtualBuildEnv
-from conan.tools.files import copy, get, replace_in_file, rm, rmdir, export_conandata_patches, apply_conandata_patches
+from conan.tools.files import copy, get, replace_in_file, rm, rmdir
 from conan.tools.microsoft import is_msvc, is_msvc_static_runtime
 from conan.tools.scm import Version
 import os
@@ -53,9 +51,6 @@ class LibjpegTurboConan(ConanFile):
         "enable12bit": False,
     }
 
-    def export_sources(self):
-        export_conandata_patches(self)
-
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
@@ -86,14 +81,6 @@ class LibjpegTurboConan(ConanFile):
     def layout(self):
         cmake_layout(self, src_folder="src")
 
-    def requirements(self):
-        # ASWF: since 3.2.0, WITH_TURBOJPEG vendors an internal zlib copy (built as the
-        # zlib-static object library) for spng-based PNG support in libturbojpeg; use
-        # this project's zlib instead of the bundled/outdated copy (see WITH_SYSTEM_ZLIB
-        # in generate()).
-        if Version(self.version) >= "3.2.0" and self.options.get_safe("turbojpeg"):
-            self.requires("zlib/[>=1.2.11 <2]")
-
     def validate(self):
         if self.options.get_safe("enable12bit") and (self.options.libjpeg7_compatibility or self.options.libjpeg8_compatibility):
             raise ConanInvalidConfiguration("12-bit samples is not allowed with libjpeg v7/v8 API/ABI")
@@ -107,11 +94,10 @@ class LibjpegTurboConan(ConanFile):
 
     def build_requirements(self):
         if self.options.get_safe("SIMD") and self.settings.arch in ["x86", "x86_64"]:
-            self.tool_requires("nasm/2.15.05")
+            self.tool_requires("nasm/[*]")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
-        apply_conandata_patches(self)
 
     @property
     def _is_arithmetic_encoding_enabled(self):
@@ -123,12 +109,18 @@ class LibjpegTurboConan(ConanFile):
         return self.options.get_safe("arithmetic_decoder", False) or \
                self.options.libjpeg7_compatibility or self.options.libjpeg8_compatibility
 
+    def requirements(self):
+        if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
+            self.requires("zlib/[>=1.2.11 <2]")
+            self.requires("libspng/[>=0.7.4 <1]")
+
     def generate(self):
         env = VirtualBuildEnv(self)
         env.generate()
 
         tc = CMakeToolchain(self)
-        # tc.blocks.remove("output_dirs") # ASWF: this lands DSOs in lib64
+        tc.blocks.remove("output_dirs")
+        tc.cache_variables["CMAKE_INSTALL_DEFAULT_LIBDIR"] = "lib"
         tc.variables["ENABLE_STATIC"] = not self.options.shared
         tc.variables["ENABLE_SHARED"] = self.options.shared
         tc.variables["WITH_SIMD"] = self.options.get_safe("SIMD", False)
@@ -137,17 +129,9 @@ class LibjpegTurboConan(ConanFile):
         tc.variables["WITH_JPEG7"] = self.options.libjpeg7_compatibility
         tc.variables["WITH_JPEG8"] = self.options.libjpeg8_compatibility
         tc.variables["WITH_TURBOJPEG"] = self.options.get_safe("turbojpeg", False)
-        if Version(self.version) >= "3.2.0" and self.options.get_safe("turbojpeg"):
-            # ASWF: use this project's zlib instead of the vendored zlib-static copy
-            # (see requirements()). This alone doesn't cover spng-static below, which
-            # libjpeg-turbo always builds itself with no system-library option.
-            tc.variables["WITH_SYSTEM_ZLIB"] = True
-            # ASWF: WITH_TURBOJPEG folds zlib-static/spng-static's objects directly into
-            # the shared turbojpeg library; those internal helper targets aren't marked
-            # PIC by default, and Conan only sets CMAKE_POSITION_INDEPENDENT_CODE from
-            # the fPIC option, which this recipe removes entirely when shared=True.
-            # Without this, linking libturbojpeg.so fails ("recompile with -fPIC").
-            tc.variables["CMAKE_POSITION_INDEPENDENT_CODE"] = "ON"
+        if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
+            tc.cache_variables["WITH_SYSTEM_ZLIB"] = True
+            tc.cache_variables["WITH_SYSTEM_SPNG"] = True
         if Version(self.version) < "3.2.0":
             tc.variables["WITH_JAVA"] = self.options.get_safe("java", False)
         tc.cache_variables["WITH_TOOLS"] = False
@@ -159,7 +143,7 @@ class LibjpegTurboConan(ConanFile):
         if Version(self.version) < "3.0.2":
             tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5" # CMake 4 support
         tc.generate()
-        # ASWF: generate CMake dependencies
+
         deps = CMakeDeps(self)
         deps.generate()
 
@@ -178,9 +162,8 @@ class LibjpegTurboConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: separate licenses from multiple package installs
-        copy(self, "LICENSE.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
-        copy(self, "README.ijg", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
+        copy(self, "README.ijg", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         # remove unneeded directories
@@ -209,3 +192,5 @@ class LibjpegTurboConan(ConanFile):
             self.cpp_info.components["turbojpeg"].set_property("cmake_target_name", f"libjpeg-turbo::turbojpeg{cmake_target_suffix}")
             self.cpp_info.components["turbojpeg"].set_property("pkg_config_name", "libturbojpeg")
             self.cpp_info.components["turbojpeg"].libs = [f"turbojpeg{lib_suffix}"]
+            if Version(self.version) >= "3.2.0":
+                self.cpp_info.components["turbojpeg"].requires = ["zlib::zlib", "libspng::libspng"]

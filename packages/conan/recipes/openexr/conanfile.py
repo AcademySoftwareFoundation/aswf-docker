@@ -5,7 +5,7 @@
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, rmdir, replace_in_file
+from conan.tools.files import copy, get, rmdir, replace_in_file
 from conan.tools.scm import Version
 import os
 
@@ -31,9 +31,6 @@ class OpenEXRConan(ConanFile):
         "fPIC": True,
     }
 
-    def export_sources(self):
-        export_conandata_patches(self)
-
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
@@ -51,6 +48,10 @@ class OpenEXRConan(ConanFile):
         self.requires("imath/[>=3.1.9 <4]", transitive_headers=True)
         if Version(self.version) >= "3.2": # ASWF: we still support pre-libdeflate 3.1.x
             self.requires("libdeflate/[>=1.19 <2]", transitive_libs=True) # ASWF: otherwise linked looks at system libdeflate
+        if Version(self.version) >= "3.4": # ASWF: we still support pre-OpenJPH 3.1.x - 3.3.x
+            self.requires("openjph/[>=0.32.0 <1]")
+        if Version(self.version) >= "3.5": # ASWF: we still support pre-zstd 3.1.x - 3.4.x
+            self.requires("zstd/[>=1.5 <1.6]")
         # ASWF: OpenEXR 3.2 adds Python bindings
         if Version(self.version) >= "3.2":
             self.requires("cpython/[>=3.0.0]", visible=False)
@@ -58,15 +59,8 @@ class OpenEXRConan(ConanFile):
         if Version(self.version) >= "3.3":
             self.requires("pybind11/[>=2.0.0]", visible=False)
 
-        if Version(self.version) >= "3.4":
-            self.requires("openjph/[>=0.23.1 <1]")
-        # ASWF: OpenEXR 3.5 adds an external zstd compressor, falling back to
-        # a vendored copy if find_package(zstd CONFIG) doesn't find one
-        if Version(self.version) >= "3.5":
-            self.requires("zstd/[>=1.5.0 <2]")
-
-    def validate(self):
-        check_min_cppstd(self, 11)
+    def validate_build(self):
+        check_min_cppstd(self, 17)
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -85,30 +79,28 @@ class OpenEXRConan(ConanFile):
         cd.generate()
 
     def _patch_sources(self):
-        apply_conandata_patches(self)
-
-        if Version(self.version) >= "3.2":
-            # Even with BUILD_WEBSITE, Website target is compiled in 3.2
+        if Version(self.version) >= "3.2": # ASWF: 3.1.x has no website/src
+            # Even with BUILD_WEBSITE = False, Website examples target is compiled in 3.2
             replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
                             "add_subdirectory(website/src)",
                             "#  add_subdirectory(website/src)")
-            if Version(self.version) <= "3.4":
-                # ASWF: use Python3 cmake namespace instead of unversioned Python so that
-                # Conan's Python3Config.cmake (config mode) is used rather than FindPython.cmake
-                # (module mode).  Config mode calls find_dependency for cpython's transitive
-                # deps (EXPAT::EXPAT, ZLIB::ZLIB, etc.) before the targets file is included,
-                # which avoids "target EXPAT::EXPAT not found" errors at cmake generate time.
-                # 3.4.x already uses Python3 cmake symbols so no patching needed there.
-                py_cmake = os.path.join(self.source_folder, "src", "wrappers", "python", "CMakeLists.txt")
-                replace_in_file(self, py_cmake,
-                                "find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)",
-                                "find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)")
-                replace_in_file(self, py_cmake,
-                                "python_add_library (",
-                                "python3_add_library (")
-                replace_in_file(self, py_cmake,
-                                '"${Python_LIBRARIES}"',
-                                '"${Python3_LIBRARIES}"')
+        if Version(self.version) >= "3.2" and Version(self.version) < "3.4":
+            # ASWF: use Python3 cmake namespace instead of unversioned Python so that
+            # Conan's Python3Config.cmake (config mode) is used rather than FindPython.cmake
+            # (module mode).  Config mode calls find_dependency for cpython's transitive
+            # deps (EXPAT::EXPAT, ZLIB::ZLIB, etc.) before the targets file is included,
+            # which avoids "target EXPAT::EXPAT not found" errors at cmake generate time.
+            # 3.4.x already uses Python3 cmake symbols so no patching needed there.
+            py_cmake = os.path.join(self.source_folder, "src", "wrappers", "python", "CMakeLists.txt")
+            replace_in_file(self, py_cmake,
+                            "find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)",
+                            "find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)")
+            replace_in_file(self, py_cmake,
+                            "python_add_library (",
+                            "python3_add_library (")
+            replace_in_file(self, py_cmake,
+                            '"${Python_LIBRARIES}"',
+                            '"${Python3_LIBRARIES}"')
 
     def build(self):
         self._patch_sources()
@@ -117,8 +109,7 @@ class OpenEXRConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: licenses separate per package
-        copy(self, "LICENSE.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "share"))
@@ -179,11 +170,10 @@ class OpenEXRConan(ConanFile):
         OpenEXRCore.requires = [self._conan_comp("OpenEXRConfig"), "zlib::zlib"]
         if Version(self.version) >= "3.2": # ASWF: we still support pre-libdeflate 3.1.x
             OpenEXRCore.requires.append("libdeflate::libdeflate")
-        if Version(self.version) >= "3.4":
+        if Version(self.version) >= "3.4": # ASWF: we still support pre-OpenJPH 3.1.x - 3.3.x
             OpenEXRCore.requires.append("openjph::openjph")
-        # ASWF: OpenEXR 3.5 adds zstd compressor
-        if Version(self.version) >= "3.5":
-            OpenEXRCore.requires.append("zstd::zstd")
+        if Version(self.version) >= "3.5": # ASWF: we still support pre-zstd 3.1.x - 3.4.x
+            OpenEXRCore.requires.append("zstd::zstdlib")
         if self.settings.os in ["Linux", "FreeBSD"]:
             OpenEXRCore.system_libs = ["m"]
 
@@ -206,17 +196,20 @@ class OpenEXRConan(ConanFile):
 
         # ASWF: OpenEXR::Python — Python bindings (PyOpenEXR.so, installed to site-packages).
         # No libs or includes exposed to consumers; this component exists solely to satisfy
-        # Conan's requirement that every declared requires() appears in package_info, and to
-        # keep cpython/pybind11 out of the main OpenEXR::OpenEXR cmake link interface.
+        # Conan's requirement that every visible direct requires() appears in package_info, and
+        # to keep cpython out of the main OpenEXR::OpenEXR cmake link interface.
+        # Conan rejects component requires on visible=False requirements: pybind11 never is
+        # visible, cpython is when another requirement (imath's Boost.Python bindings) makes it so.
         if Version(self.version) >= "3.2":
             openexr_python = self.cpp_info.components["openexr_python"]
             openexr_python.set_property("cmake_target_name", "OpenEXR::Python")
             openexr_python.libs = []
             openexr_python.libdirs = []
             openexr_python.includedirs = []
-            openexr_python.requires = ["cpython::python"]
-            if Version(self.version) >= "3.3":
-                openexr_python.requires.append("pybind11::pybind11")
+            python_components = {"cpython": "cpython::python", "pybind11": "pybind11::pybind11"}
+            openexr_python.requires = [python_components[req.ref.name]
+                                       for req, _ in self.dependencies.host.items()
+                                       if req.direct and req.visible and req.ref.name in python_components]
 
         # Add tools directory to PATH
         self.env_info.PATH.append(os.path.join(self.package_folder, "bin"))

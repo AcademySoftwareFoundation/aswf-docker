@@ -1,16 +1,11 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/libdeflate/all/conandata.yml
 
 sources:
-  "1.25":
-    url: "https://github.com/ebiggers/libdeflate/archive/refs/tags/v1.25.tar.gz"
-    sha256: "d11473c1ad4c57d874695e8026865e38b47116bbcb872bfc622ec8f37a86017d"
-  "1.24":
-    url: "https://github.com/ebiggers/libdeflate/archive/refs/tags/v1.24.tar.gz"
-    sha256: "ad8d3723d0065c4723ab738be9723f2ff1cb0f1571e8bfcf0301ff9661f475e8"
+  "1.27":
+    url: "https://github.com/ebiggers/libdeflate/releases/download/v1.27/libdeflate-1.27.tar.gz"
+    sha256: "fd87458fadf2cbac51d66762c81f41ed7c7a2bb42047f3c4e6cb74675bae9c72"
   "1.23":
     url: "https://github.com/ebiggers/libdeflate/archive/refs/tags/v1.23.tar.gz"
     sha256: "1ab18349b9fb0ce8a0ca4116bded725be7dcbfa709e19f6f983d99df1fb8b25f"

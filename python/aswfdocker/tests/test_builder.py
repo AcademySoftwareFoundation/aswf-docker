@@ -4,6 +4,7 @@
 Tests for the build command
 """
 
+import json
 import os
 import unittest
 import logging
@@ -114,6 +115,25 @@ class TestBuilder(unittest.TestCase):
             args = baked["target"]["ci-package-opentimelineio-2027"]["args"]
             self.assertEqual(args["ASWF_CONAN_REMOTE_ARGS"], expected)
             self.assertNotIn("ASWF_CONAN_NO_REMOTE", args)
+
+    def test_package_conan_verbosity_follows_environment(self):
+        group_info = groupinfo.GroupInfo(
+            names=["vfx"],
+            versions=["2027"],
+            type_=constants.ImageType.PACKAGE,
+            targets=["opentimelineio"],
+        )
+        for github_actions, verbosity, expected in (
+            ("false", "auto", "status"),
+            ("true", "auto", "notice"),
+            ("true", "verbose", "verbose"),
+        ):
+            with patch.dict(os.environ, {"GITHUB_ACTIONS": github_actions}):
+                baked = builder.Builder(
+                    self.build_info, group_info, conan_verbosity=verbosity
+                ).make_bake_dict(False)
+            args = baked["target"]["ci-package-opentimelineio-2027"]["args"]
+            self.assertEqual(args["ASWF_CONAN_VERBOSITY"], expected)
 
     def test_package_builds_get_a_fresh_nonce_per_run(self):
         # Without it BuildKit replays a `conan create` the plan decided must
@@ -491,7 +511,9 @@ class TestBuilderCli(unittest.TestCase):
         self.assertIn("openexr", [name for name, _ in mock_compute.call_args.args[4]])
         self.assertGreater(len(mock_compute.call_args.args[4]), 1)
         self.assertIn(
-            "INFO:aswfdocker.builder:2027: building openexr; up to date: nothing",
+            f">>>> 2027 ({index.Index().version_info('2027').conan_channel}): "
+            "1 to build, 0 up to date, in 1 dependency level\n"
+            ">>>> 2027 level 1/1: 1 to build: openexr\n",
             result.output,
         )
         # 1 - docker buildx bake for the conan packages (no login or upload)
@@ -707,6 +729,7 @@ class TestBuilderCli(unittest.TestCase):
         self.assertEqual(
             self._bake_targets(result.output),
             [
+                "ci-package-zlib-2027",
                 "ci-package-openssl-2027",
                 "ci-package-gnutls-2027",
                 "ci-package-cmake-2027",
@@ -773,14 +796,14 @@ class TestBuilderCli(unittest.TestCase):
         result = self._package_build("--target", "openexr")
         self.assertEqual(result.exit_code, 0, msg=result.output)
         self.assertEqual(self._would_run(result.output), [])
-        self.assertIn("2027: building nothing; up to date: openexr", result.output)
+        self.assertIn(">>>> 2027 level 1/1: 1 up to date: openexr\n", result.output)
 
     def test_force_rebuild_builds_up_to_date_packages(self, mock_compute):
         mock_compute.side_effect = self._nothing_needs_build
         result = self._package_build("--target", "openexr", "--force-rebuild")
         self.assertEqual(result.exit_code, 0, msg=result.output)
         self.assertEqual(len(self._would_run(result.output)), 1)
-        self.assertIn("2027: building openexr; up to date: nothing", result.output)
+        self.assertIn(">>>> 2027 level 1/1: 1 to build: openexr\n", result.output)
 
     def test_unbuilt_dependency_refuses_with_list(self, mock_compute):
         def imath_needs_build(*args, **_kwargs):
@@ -796,3 +819,200 @@ class TestBuilderCli(unittest.TestCase):
         self.assertEqual(result.exit_code, 1, msg=result.output)
         self.assertIn("imath/x@aswftesting/vfx2027", result.output)
         self.assertEqual(self._would_run(result.output), [])
+
+
+@patch.object(
+    builder.buildorder, "compute_build_order", side_effect=_all_members_need_build
+)
+class TestPackageBuildLog(unittest.TestCase):
+    """Package build banners, GitHub Actions groups and timings (#519)."""
+
+    def setUp(self):
+        self._log_handlers = logging.getLogger("").handlers
+        logging.getLogger("").handlers = []
+
+    def tearDown(self):
+        logging.getLogger("").handlers = self._log_handlers
+
+    @staticmethod
+    def _real_build(*args, github_actions=False, run_side_effect=None):
+        """A non-dry-run openexr package build, with the docker buildx bake
+        call stubbed out."""
+        with (
+            patch.object(builder.Builder, "_run", side_effect=run_side_effect),
+            patch.object(
+                builder.buildlog,
+                "runner_info",
+                return_value={
+                    "cpu_model": "Test CPU",
+                    "cpus": 4,
+                    "memory_gib": 15.6,
+                    "disk_free_gib": 100.0,
+                },
+            ),
+        ):
+            return CliRunner().invoke(
+                aswfdocker.cli,
+                [
+                    "build",
+                    "--ci-image-type",
+                    "PACKAGE",
+                    "--version",
+                    "2027",
+                    "--target",
+                    "openexr",
+                    *args,
+                ],
+                env={"GITHUB_ACTIONS": "true" if github_actions else "false"},
+            )
+
+    @staticmethod
+    def _openexr_ref():
+        version_info = index.Index().version_info("2027")
+        return "openexr/" + version_info.all_package_versions["ASWF_OPENEXR_VERSION"]
+
+    def test_package_build_banners_and_summary(self, _mock_compute):
+        result = self._real_build()
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        ref = self._openexr_ref()
+        out = result.output
+        self.assertIn(
+            ">>>> Runner: Test CPU, 4 CPUs, 15.6 GiB memory, 100.0 GiB free disk\n",
+            out,
+        )
+        self.assertIn(f">>>> [1/1] 2027: building {ref} (level 1/1) at ", out)
+        self.assertRegex(out, rf">>>> \[1/1\] 2027: built {ref} in \d+:\d\d:\d\d\n")
+        self.assertIn(">>>> Build summary: 1 built, 0 failed, in ", out)
+        self.assertRegex(out, rf">>>>\s+\d+:\d\d:\d\d  built   2027 {ref}\n")
+        # Locally: no GitHub Actions groups, and Conan prints the profile itself
+        self.assertNotIn("::group::", out)
+        self.assertNotIn("Conan profile", out)
+
+    def test_package_build_groups_on_github_actions(self, _mock_compute):
+        result = self._real_build(github_actions=True)
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        out = result.output
+        profile = index.Index().version_info("2027").conan_profile
+        # At Conan's "notice" verbosity, the profile is logged once per year
+        self.assertRegex(
+            out, rf"::group::>>>> Conan profile {profile}\n(.*\n)*\[settings\]"
+        )
+        self.assertIn(f"::group::>>>> [1/1] 2027: building {self._openexr_ref()}", out)
+        self.assertEqual(out.count("::group::"), out.count("::endgroup::"))
+        # The end banner shows even when the group is folded
+        self.assertRegex(out, r"::endgroup::\n>>>> \[1/1\] 2027: built ")
+
+    def test_failed_package_build_is_reported_and_timed(self, _mock_compute):
+        with tempfile.TemporaryDirectory() as tmp:
+            timings_file = os.path.join(tmp, "timings.json")
+            result = self._real_build(
+                "--timings-file",
+                timings_file,
+                run_side_effect=builder.subprocess.CalledProcessError(1, "docker"),
+            )
+            self.assertNotEqual(result.exit_code, 0)
+            with open(timings_file, encoding="utf-8") as f:
+                timings = json.load(f)
+        ref = self._openexr_ref()
+        self.assertIn(f">>>> [1/1] 2027: FAILED {ref} after ", result.output)
+        self.assertIn(">>>> Build summary: 0 built, 1 failed, in ", result.output)
+        self.assertEqual(timings["runner"]["cpu_model"], "Test CPU")
+        self.assertEqual(len(timings["builds"]), 1)
+        build = timings["builds"][0]
+        self.assertEqual(
+            (build["version"], f"{build['package']}/{build['package_version']}"),
+            ("2027", ref),
+        )
+        self.assertEqual((build["level"], build["result"]), (1, "failed"))
+        self.assertTrue(build["start"] and build["end"])
+
+    def test_dry_run_has_no_banners_or_summary(self, _mock_compute):
+        result = TestBuilderCli._package_build("--target", "openexr")
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        self.assertNotIn("Runner:", result.output)
+        self.assertNotIn("building openexr/", result.output)
+        self.assertNotIn("Build summary", result.output)
+
+
+class TestImageBuildLog(unittest.TestCase):
+    """Image build banners: one section around the single bake call."""
+
+    def setUp(self):
+        self._log_handlers = logging.getLogger("").handlers
+        logging.getLogger("").handlers = []
+
+    def tearDown(self):
+        logging.getLogger("").handlers = self._log_handlers
+
+    @staticmethod
+    def _image_build(*args, github_actions=False, run_side_effect=None):
+        """A ci-common 2027 image build, with the docker buildx bake call
+        stubbed out."""
+        with (
+            patch.object(
+                builder.Builder, "_run", side_effect=run_side_effect
+            ) as mock_run,
+            patch.object(
+                builder.buildlog,
+                "runner_info",
+                return_value={
+                    "cpu_model": "Test CPU",
+                    "cpus": 4,
+                },
+            ),
+        ):
+            result = CliRunner().invoke(
+                aswfdocker.cli,
+                [
+                    "build",
+                    "--ci-image-type",
+                    "IMAGE",
+                    "--group",
+                    "common",
+                    "--version",
+                    "2027",
+                    *args,
+                ],
+                env={"GITHUB_ACTIONS": "true" if github_actions else "false"},
+            )
+        return result, mock_run
+
+    def test_image_build_banners(self):
+        result, mock_run = self._image_build()
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        out = result.output
+        self.assertEqual(mock_run.call_count, 1)
+        clangs = index.Index().version_info("2027").clang_versions
+        count = f"{len(clangs)} image{'' if len(clangs) == 1 else 's'}"
+        self.assertIn(f">>>> common 2027: {count} to build in parallel\n", out)
+        for clang in clangs:
+            self.assertRegex(
+                out,
+                rf">>>>   ci-common-2027-clang{clang}: .*/ci-common:2027-clang{clang}, ",
+            )
+        self.assertIn(f">>>> common 2027: building {count} at ", out)
+        self.assertRegex(out, rf">>>> common 2027: built {count} in \d+:\d\d:\d\d\n")
+        self.assertNotIn("::group::", out)
+
+    def test_image_build_group_on_github_actions(self):
+        result, _ = self._image_build(github_actions=True)
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        out = result.output
+        self.assertIn("::group::>>>> common 2027: building ", out)
+        self.assertEqual(out.count("::group::"), out.count("::endgroup::"))
+        self.assertRegex(out, r"::endgroup::\n>>>> common 2027: built ")
+
+    def test_failed_image_build_is_reported(self):
+        result, _ = self._image_build(
+            run_side_effect=builder.subprocess.CalledProcessError(1, "docker")
+        )
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertRegex(
+            result.output, r">>>> common 2027: FAILED \d+ images? after \d+:\d\d:\d\d\n"
+        )
+
+    def test_image_dry_run_has_no_banners(self):
+        result, mock_run = self._image_build("--dry-run")
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        self.assertNotIn(">>>>", result.output)
+        self.assertTrue(mock_run.call_args.kwargs["dry_run"])

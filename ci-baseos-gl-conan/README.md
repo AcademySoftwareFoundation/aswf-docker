@@ -26,7 +26,7 @@ Contains:
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
-* cmake-3.31.11
+* cmake-3.31.12
 * conan-2.29.0
 * yq-4.45.2
 
@@ -39,7 +39,7 @@ Contains:
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
-* cmake-3.31.11
+* cmake-3.31.12
 * conan-2.29.0
 * yq-4.45.2
 
@@ -52,7 +52,7 @@ Contains:
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
-* cmake-3.31.11
+* cmake-3.31.12
 * conan-2.29.0
 * yq-4.45.2
 
@@ -65,7 +65,7 @@ Contains:
 * ccache-4.13.6
 * dts-14
 * sonar-8.1.0.6389
-* cmake-4.0.6
+* cmake-4.0.7
 * conan-2.29.0
 * yq-4.45.4
 
@@ -78,7 +78,7 @@ Contains:
 * ccache-4.13.6
 * dts-14
 * sonar-8.1.0.6389
-* cmake-4.3.3
+* cmake-4.5.1
 * conan-2.29.0
 * yq-4.53.3
 

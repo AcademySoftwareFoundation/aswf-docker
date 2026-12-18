@@ -70,7 +70,13 @@ class OpenShadingLanguageConan(ConanFile):
             self.requires("partio/[>=1.19.0]")
         if self.options.with_python:
             self.requires("cpython/[>=3.9]")
-            self.requires("pybind11/2.7]")
+            if Version(self.version) >= "1.16":
+                # OSL 1.16 auto-selects nanobind (as OIIO >= 3.2 does) for its Python
+                # bindings: nanobind's Conan package has no CMake targets (found via
+                # `python -m nanobind --cmake_dir`), so it can't appear in package_info()
+                self.requires("nanobind/[>=2.8.0]", visible=False)
+            else:
+                self.requires("pybind11/2.7")
         if self.options.with_qt:
             self.requires("qt/6.5.6")
 
@@ -103,12 +109,19 @@ class OpenShadingLanguageConan(ConanFile):
         tc.variables["OSL_USE_OPTIX"] = self.options.with_optix
         tc.variables["USE_PARTIO"] = self.options.with_partio
         tc.variables["USE_PYTHON"] = self.options.with_python
+        if self.options.with_python and Version(self.version) >= "1.16":
+            # Match the nanobind requirement rather than rely on auto-selection
+            # from the OpenImageIO and Python versions found
+            tc.variables["OSL_PYTHON_BINDINGS_BACKEND"] = "nanobind"
         tc.variables["USE_QT"] = self.options.with_qt
         tc.variables["OPTIXHOME"] = "/usr/local/NVIDIA-OptiX-SDK-9.0.0" # ASWF FIXME
         if Version(self.version) < "1.14":
             tc.variables["INSTALL_DOCS"] = "OFF" # skip documentation build for 1.13 and older
         if Version(os.environ['ASWF_CUDA_VERSION']) >= "13": # ASWF FIXME: should have CUDA wrapper package
             tc.variables["CUDA_TARGET_ARCH"] = "sm_75" # CUDA 13 drops pre-Turing archs
+            if Version(self.version) >= "1.16":
+                # OSL 1.16 pins the PTX ISA version to match its sm_60 default; sm_75 needs PTX 6.3+
+                tc.variables["CUDA_PTX_MIN_VERSION"] = "63"
 
         tc.generate()
         cd = CMakeDeps(self)
@@ -177,7 +190,8 @@ class OpenShadingLanguageConan(ConanFile):
             common_requires.append("partio::partio")
         if self.options.with_python:
             common_requires.append("cpython::cpython")
-            common_requires.append("pybind11::pybind11")
+            if Version(self.version) < "1.16":
+                common_requires.append("pybind11::pybind11")
         if self.options.with_qt:
             # ASWF FIXME: may not need the whole thing
             common_requires.append("qt::qt")

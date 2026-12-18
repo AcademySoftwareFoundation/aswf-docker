@@ -22,6 +22,7 @@ qt/*:compiler.cppstd=gnu20
 openssl/*: openssl/1.1.1k@{{ org }}/vfx2026_10
 gnutls/*: gnutls/3.6.16@{{ org }}/vfx2026_10
 ninja/*: ninja/1.13.2@{{ org }}/vfx2026_10
+zlib/*: zlib/1.4@{{ org }}/vfx2026_10
 # Other packages
 aces_container/*: aces_container/1.0.2@{{ org }}/vfx2026_10
 alembic/*: alembic/1.8.10@{{ org }}/vfx2026_10
@@ -37,7 +38,7 @@ dbus/*: dbus/system@{{ org }}/vfx2026_10
 double-conversion/*: double-conversion/system@{{ org }}/vfx2026_10
 eigen/*: eigen/3.4.1@{{ org }}/vfx2026_10
 embree/*: embree/4.3.3@{{ org }}/vfx2026_10
-expat/*: expat/2.7.1@{{ org }}/vfx2026_10
+expat/*: expat/2.11.0@{{ org }}/vfx2026_10
 fmt/*: fmt/11.2.0@{{ org }}/vfx2026_10
 fontconfig/*: fontconfig/system@{{ org }}/vfx2026_10
 freetype/*: freetype/2.13.2@{{ org }}/vfx2026_10
@@ -48,13 +49,13 @@ glfw/*: glfw/3.4@{{ org }}/vfx2026_10
 glu/*: glu/system@{{ org }}/vfx2026_10
 glib/*: glib/2.56.4@{{ org }}/vfx2026_10
 gtest/*: gtest/1.17.0@{{ org }}/vfx2026_10
-harfbuzz/*: harfbuzz/11.0.1@{{ org }}/vfx2026_10
+harfbuzz/*: harfbuzz/15.2.0@{{ org }}/vfx2026_10
 hdf5/*: hdf5/1.14.6@{{ org }}/vfx2026_10
 highway/*: highway/1.2.0@{{ org }}/vfx2026_10
 icu/*: icu/system@{{ org }}/vfx2026_10
 imath/*: imath/3.2.3@{{ org }}/vfx2026_10
 ispc/*: ispc/1.31.0@{{ org }}/vfx2026_10
-jasper/*: jasper/4.2.5@{{ org }}/vfx2026_10
+jasper/*: jasper/4.2.9@{{ org }}/vfx2026_10
 jsoncpp/*: jsoncpp/1.9.5@{{ org }}/vfx2026_10
 lcms/*: lcms/2.17@{{ org }}/vfx2026_10
 lensfun/*: lensfun/0.3.4@{{ org }}/vfx2026_10
@@ -62,30 +63,31 @@ libalsa/*: libalsa/system@{{ org }}/vfx2026_10
 libcgroup/*: libcgroup/0.42.2@{{ org }}/vfx2026_10
 libaom-av1/*: libaom-av1/system@{{ org }}/vfx2026_10
 libbacktrace/*: libbacktrace/cci.20210118@{{ org }}/vfx2026_10
-libdeflate/*: libdeflate/1.24@{{ org }}/vfx2026_10
+libdeflate/*: libdeflate/1.27@{{ org }}/vfx2026_10
 libdrm/*: libdrm/2.4.115@{{ org }}/vfx2026_10
 libffi/*: libffi/system@{{ org }}/vfx2026_10
 libiconv/*: libiconv/1.18@{{ org }}/vfx2026_10
 libjpeg-turbo/*: libjpeg-turbo/3.1.0@{{ org }}/vfx2026_10
-libjxl/*: libjxl/0.11.1@{{ org }}/vfx2026_10
+libjxl/*: libjxl/0.13.0@{{ org }}/vfx2026_10
 libmp3lame/*: libmp3lame/system@{{ org }}/vfx2026_10
 libmicrohttpd/*: libmicrohttpd/0.9.72@{{ org }}/vfx2026_10
 libpng/*: libpng/1.6.34@{{ org }}/vfx2026_10
-libraw/*: libraw/0.21.4@{{ org }}/vfx2026_10
+libraw/*: libraw/0.21.5b@{{ org }}/vfx2026_10
 libsndfile/*: libsndfile/system@{{ org }}/vfx2026_10
+libspng/*: libspng/0.7.4@{{ org }}/vfx2026_10
 libsquish/*: libsquish/system@{{ org }}/vfx2026_10
 libsvtav1/*: libsvtav1/system@{{ org }}/vfx2026_10
-libtiff/*: libtiff/4.0.9@{{ org }}/vfx2026_10
-libultrahdr/*: libultrahdr/1.4.0@{{ org }}/vfx2026_10
+libtiff/*: libtiff/4.7.2@{{ org }}/vfx2026_10
+libultrahdr/*: libultrahdr/2.0.2@{{ org }}/vfx2026_10
 libvpx/*: libvpx/system@{{ org }}/vfx2026_10
 libwebp/*: libwebp/1.5.0@{{ org }}/vfx2026_10
 libxcrypt/*: libxcrypt/4.4.38@{{ org }}/vfx2026_10
 libxshmfence/*: libxshmfence/system@{{ org }}/vfx2026_10
 log4cplus/*: log4cplus/2.1.2@{{ org }}/vfx2026_10
 lua/*: lua/5.4.4@{{ org }}/vfx2026_10
-lz4/*: lz4/1.10.0@{{ org }}/vfx2026_10
+lz4/*: lz4/1.11.1@{{ org }}/vfx2026_10
 materialx/*: materialx/1.39.4@{{ org }}/vfx2026_10
-md4c/*: md4c/0.5.2@{{ org }}/vfx2026_10
+md4c/*: md4c/0.5.3@{{ org }}/vfx2026_10
 mesa/*: mesa/23.1.4@{{ org }}/vfx2026_10
 minizip-ng/*: minizip-ng/4.0.10@{{ org }}/vfx2026_10
 moonray/*: moonray/3.6.0.1@{{ org }}/vfx2026_10
@@ -108,7 +110,7 @@ opengl/*: opengl/system@{{ org }}/vfx2026_10
 openimagedenoise/*: openimagedenoise/2.5.0@{{ org }}/vfx2026_10
 openimageio/*: openimageio/3.1.20.0@{{ org }}/vfx2026_10
 openjpeg/*: openjpeg/2.4.0@{{ org }}/vfx2026_10
-openjph/*: openjph/0.32.0@{{ org }}/vfx2026_10
+openjph/*: openjph/0.33.0@{{ org }}/vfx2026_10
 opensubdiv/*: opensubdiv/3.7.0@{{ org }}/vfx2026_10
 opentimelineio/*: opentimelineio/0.18.1@{{ org }}/vfx2026_10
 openusd/*: openusd/26.03@{{ org }}/vfx2026_10
@@ -121,9 +123,9 @@ ptex/*: ptex/2.4.3@{{ org }}/vfx2026_10
 pugixml/*: pugixml/1.15@{{ org }}/vfx2026_10
 pulseaudio/*: pulseaudio/system@{{ org }}/vfx2026_10
 pybind11/*: pybind11/2.13.6@{{ org }}/vfx2026_10
-pyside/*: pyside/6.8.3@{{ org }}/vfx2026_10
+pyside/*: pyside/6.8.5@{{ org }}/vfx2026_10
 pystring/*: pystring/1.1.4@{{ org }}/vfx2026_10
-qt/*: qt/6.8.3@{{ org }}/vfx2026_10
+qt/*: qt/6.8.5@{{ org }}/vfx2026_10
 random123/*: random123/1.14.0@{{ org }}/vfx2026_10
 rapidjson/*: rapidjson/cci.20250205@{{ org }}/vfx2026_10
 rawtoaces/*: rawtoaces/2.2.2@{{ org }}/vfx2026_10
@@ -143,11 +145,10 @@ xorg/*: xorg/system@{{ org }}/vfx2026_10
 xorg-proto/*: xorg-proto/system@{{ org }}/vfx2026_10
 xz_utils/*: xz_utils/system@{{ org }}/vfx2026_10
 yaml-cpp/*: yaml-cpp/0.8.0@{{ org }}/vfx2026_10
-zlib/*: zlib/1.3.2@{{ org }}/vfx2026_10
-zstd/*: zstd/1.5.7@{{ org }}/vfx2026_10
+zstd/*: zstd/1.6.0@{{ org }}/vfx2026_10
 [replace_tool_requires]
 # common group packages
-cmake/*: cmake/4.0.6@{{ org }}/vfx2026_10
+cmake/*: cmake/4.0.7@{{ org }}/vfx2026_10
 ninja/*: ninja/1.13.2@{{ org }}/vfx2026_10
 # Other packages
 b2/*: b2/5.3.2@{{ org }}/vfx2026_10
@@ -161,8 +162,8 @@ meson/*: meson/1.10.2@{{ org }}/vfx2026_10
 nasm/*: nasm/system@{{ org }}/vfx2026_10
 nodejs/*: nodejs/18.20.4@system
 pkgconf/*: pkgconf/1.4.2@system
-pyside/*: pyside/6.8.3@{{ org }}/vfx2026_10
-qt/*: qt/6.8.3@{{ org }}/vfx2026_10
+pyside/*: pyside/6.8.5@{{ org }}/vfx2026_10
+qt/*: qt/6.8.5@{{ org }}/vfx2026_10
 wayland/*: wayland/1.21.0@system
 wayland-protocols/*: wayland-protocols/1.25@system
 [platform_requires]
@@ -178,14 +179,14 @@ wayland-protocols/1.25
 [buildenv]
 GCC_INSTALL_DIR=/opt/rh/gcc-toolset-14/root/lib/gcc/x86_64-redhat-linux/14
 [conf]
-user.aswf:osl_clang_ref=clang/20.1.7@{{ org }}/vfx2026_10
+user.aswf:osl_clang_ref=clang/20.1.8@{{ org }}/vfx2026_10
 user.aswf:pyside_clang_ref=clang/19.1.7@{{ org }}/vfx2026_10
-user.aswf:ispc_clang_ref=clang/20.1.7@{{ org }}/vfx2026_10
-user.aswf:openimagedenoise_clang_ref=clang/20.1.7@{{ org }}/vfx2026_10
-user.aswf:openvdb_clang_ref=clang/20.1.7@{{ org }}/vfx2026_10
+user.aswf:ispc_clang_ref=clang/20.1.8@{{ org }}/vfx2026_10
+user.aswf:openimagedenoise_clang_ref=clang/20.1.8@{{ org }}/vfx2026_10
+user.aswf:openvdb_clang_ref=clang/20.1.8@{{ org }}/vfx2026_10
 # mesa's swrast/llvmpipe driver must share one LLVM instance with
 # osl/openvdb/openimagedenoise in the same process (two different libLLVM
 # SONAMEs loaded together abort with "Option ... already exists!") -- alias
 # straight to osl's major version instead of adding a separate
 # ASWF_MESA_CLANG_MAJOR_VERSION key that could drift out of sync with it.
-user.aswf:mesa_clang_ref=clang/20.1.7@{{ org }}/vfx2026_10
+user.aswf:mesa_clang_ref=clang/20.1.8@{{ org }}/vfx2026_10

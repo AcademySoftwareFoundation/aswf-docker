@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/boost/all/test_package/CMakeLists.txt
 
 cmake_minimum_required(VERSION 3.15)
 project(test_package LANGUAGES CXX)
@@ -100,6 +98,18 @@ if(NOT HEADER_ONLY)
         find_package(Boost COMPONENTS url REQUIRED)
         add_executable(test_boost_url url.cpp)
         target_link_libraries(test_boost_url PRIVATE Boost::url)
+    endif()
+
+    if (WITH_WAVE)
+        find_package(Boost COMPONENTS wave REQUIRED)
+        add_executable(test_boost_wave wave.cpp)
+        target_link_libraries(test_boost_wave PRIVATE Boost::wave)
+    endif()
+
+    if (WITH_MATH)
+        find_package(Boost COMPONENTS math_c99l REQUIRED)
+        add_executable(test_boost_math math.cpp)
+        target_link_libraries(test_boost_math PRIVATE Boost::math_c99l)
     endif()
 
 endif()

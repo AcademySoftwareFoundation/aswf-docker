@@ -3,61 +3,29 @@
 # SPDX-License-Identifier: MIT
 
 sources:
+  "1.16.2.0":
+    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.16.2.0/OSL-1.16.2.0.tar.gz"
+    sha256: "6c81e76009c0dde276c4aeb9d711fbc0b62217aa70797a78f11f8891f09b21b3"
   "1.15.9.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.9.0/OSL-1.15.9.0.tar.gz"
     sha256: "10ece70bf59f9140630df06037917a9c1e227c0b2cfcef5737c716a40bb389cd"
-  "1.15.8.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.8.0/OSL-1.15.8.0.tar.gz"
-    sha256: "f2055a3708de44c908634586db12bbe926d7b76572e4a10760c15a2a3312738a"
-  "1.15.7.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.7.0/OSL-1.15.7.0.tar.gz"
-    sha256: "cfb1bbdecab23bb0c1fd61db340a0e3bef52f2a26fd7bc2e65725a334a08095d"
-  "1.15.6.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.15.6.0.tar.gz"
-    sha256: "85b71407ad28c464a7ec5c9dcb33ac67f9e98b92495568549d4b9c138c91a579"
-  "1.15.5.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.5.0/OSL-1.15.5.0.tar.gz"
-    sha256: "49bde680749d82cb501359d54bba5159b741071426a1a023f57bbee961ab71f8"
-  "1.15.4.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.4.0/OSL-1.15.4.0.tar.gz"
-    sha256: "0fb668756983b1073d8c7c5f77e2e966ae04b06ae866e33074a7862bf373c700"
-  "1.15.3.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.3.0/OSL-1.15.3.0.tar.gz"
-    sha256: "560232b3298e33f3bf45c6f21f20b484f5acc260f6d4035db0f76f22994d679a"
-  "1.15.1.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.15.1.0/OSL-1.15.1.0.tar.gz"
-    sha256: "4083ca1b0afcefc7d62d52a557693a6c5550eb2d1057b3afb15a1a101a3389fa"
   "1.14.12.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.14.12.0/OSL-1.14.12.0.tar.gz"
     sha256: "e4c6ab94db11b0d8ab8a8de3b2a9aa105f408fe0f3b50c5f866527db36960a74"
-  "1.14.11.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.14.11.0/OSL-1.14.11.0.tar.gz"
-    sha256: "3155fc5c3ad4a2026dd23fb9e7b77e936ac299f4bf1e7b332971471ca21ab714"
-  "1.14.9.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/releases/download/v1.14.9.0/OSL-1.14.9.0.tar.gz"
-    sha256: "c57247246339047f0dfbbb35081ec93e47ff0c099a5448343b5ba809d6f3543f"
-  "1.14.7.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.14.7.0.tar.gz"
-    sha256: "c4c2ddd3b537cd3a90d50fdd0753614fa24100698d5632b9f1108bd8b505e56c"
-  "1.14.6.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.14.6.0.tar.gz"
-    sha256: "5b56f6f779a092e81ea0cad1f1ad69b1c26f8ad8086e415d1608911328fe4527"
   "1.13.11.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.13.11.0.tar.gz"
     sha256: "e448f983049038bb5a611c4fb902d839296c22d3ef221b38e53a14b40ce187a7"
   "1.12.14.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.12.14.0.tar.gz"
     sha256: "6562a3fa10b80b8d328951004258ab6d12a6a23c23143f46a86d2f48f55354d3"
-  "1.12.13.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.12.13.0.tar.gz"
-    sha256: "b5fc9f4814c1ec927773b2236d126072c1d0bbc0f031841b82649ff4d29e9d7e"
-  "1.12.7.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.12.7.0.tar.gz"
-    sha256: "410d11124f1ff943db8a04e8228383fe180462d17d629cde7349859828236334"
-  "1.11.13.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenShadingLanguage/archive/refs/tags/v1.11.13.0.tar.gz"
-    sha256: "5fface4b487b9bf9448ac5f5a370dbe2075d2941dd11c396448a86ac11663002"
 patches:
+  "1.16.2.0":
+    - patch_file: "patches/1.16.2.0-find-llvm-binaries.patch"
+      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
+      patch_type: "conan"
+    - patch_file: "patches/1.16.2.0-cmake-oiio-imath-includes.patch"
+      patch_description: "Allow imath, oiio, and fmt to be found when building inside Conan"
+      patch_type: "conan"
   "1.15.9.0":
     - patch_file: "patches/1.15.9.0-find-llvm-binaries.patch"
       patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
@@ -65,84 +33,11 @@ patches:
     - patch_file: "patches/1.15.8.0-cmake-oiio-imath-includes.patch"
       patch_description: "Allow imath, oiio, and fmt to be found when building inside Conan"
       patch_type: "conan"
-  "1.15.8.0":
-    - patch_file: "patches/1.15.5.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.8.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath, oiio, and fmt to be found when building inside Conan"
-      patch_type: "conan"
-  "1.15.7.0":
-    - patch_file: "patches/1.15.5.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.7.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath, oiio, and fmt to be found when building inside Conan"
-      patch_type: "conan"
-  "1.15.6.0":
-    - patch_file: "patches/1.15.5.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.5.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath, oiio, and fmt to be found when building inside Conan"
-      patch_type: "conan"
-  "1.15.5.0":
-    - patch_file: "patches/1.15.5.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.5.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath, oiio, and fmt to be found when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.5.0-oslcomp-llvm-filesystem.patch"
-      patch_description: "Build oslcomp with LLVM 22"
-      patch_type: "conan"
-  "1.15.4.0":
-    - patch_file: "patches/1.15.1.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.3.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath and oiio to be found when building inside Conan"
-      patch_type: "conan"
-  "1.15.3.0":
-    - patch_file: "patches/1.15.1.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.3.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath and oiio to be found when building inside Conan"
-      patch_type: "conan"
-  "1.15.1.0":
-    - patch_file: "patches/1.15.1.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.15.1.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath and oiio to be found when building inside Conan"
-      patch_type: "conan"
   "1.14.12.0":
     - patch_file: "patches/1.14.7.0-find-llvm-binaries.patch"
       patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
       patch_type: "conan"
     - patch_file: "patches/1.14.9.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath and oiio to be found when building inside Conan"
-      patch_type: "conan"
-  "1.14.11.0":
-    - patch_file: "patches/1.14.7.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.14.9.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath and oiio to be found when building inside Conan"
-      patch_type: "conan"
-  "1.14.9.0":
-    - patch_file: "patches/1.14.7.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.14.9.0-cmake-oiio-imath-includes.patch"
-      patch_description: "Allow imath and oiio to be found when building inside Conan"
-      patch_type: "conan"
-  "1.14.7.0":
-    - patch_file: "patches/1.14.7.0-find-llvm-binaries.patch"
-      patch_description: "Allow CMake to find LLVM binaries when building inside Conan"
-      patch_type: "conan"
-    - patch_file: "patches/1.14.7.0-cmake-oiio-imath-includes.patch"
       patch_description: "Allow imath and oiio to be found when building inside Conan"
       patch_type: "conan"
   "1.13.11.0":

@@ -22,6 +22,7 @@ Warning: this image does *not* contain OpenTimelineIO itself as it is used to *b
 
 Contains:
 * opentimelineio-0.15
+* pybind11-2.13.6
 * numpy-1.23.5
 * vfxplatform-2023
 
@@ -29,6 +30,7 @@ Contains:
 
 Contains:
 * opentimelineio-0.17.0
+* pybind11-2.13.6
 * numpy-1.24.3
 * vfxplatform-2024
 
@@ -36,6 +38,7 @@ Contains:
 
 Contains:
 * opentimelineio-0.17.0
+* pybind11-2.13.6
 * numpy-1.26.4
 * vfxplatform-2025
 
@@ -43,6 +46,7 @@ Contains:
 
 Contains:
 * opentimelineio-0.18.1
+* pybind11-2.13.6
 * numpy-2.3.2
 * vfxplatform-2026
 
@@ -50,6 +54,7 @@ Contains:
 
 Contains:
 * opentimelineio-0.18.1
+* pybind11-3.1.0
 * numpy-2.4.6
 * vfxplatform-2027
 

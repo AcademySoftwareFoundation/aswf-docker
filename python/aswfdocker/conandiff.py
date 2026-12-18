@@ -13,6 +13,7 @@ import difflib
 import json
 import logging
 import os
+import shutil
 import subprocess
 import tempfile
 import typing
@@ -22,7 +23,7 @@ import yaml
 from github import Auth, Github
 from github.GithubException import GithubException
 
-from aswfdocker import constants, index, settings
+from aswfdocker import constants, index, settings, utils
 
 logger = logging.getLogger(__name__)
 
@@ -135,6 +136,9 @@ class CCIGitHub:
         )
         self._commit_sha_cache: typing.Dict[str, str] = {}
         self._blob_cache: typing.Dict[str, bytes] = {}
+        self._tree_cache: typing.Dict[
+            typing.Tuple[str, str], typing.Dict[str, str]
+        ] = {}
 
     def get_ref_sha(self, ref: str) -> str:
         if ref not in self._commit_sha_cache:
@@ -197,6 +201,11 @@ class CCIGitHub:
         `test_package/`). This never walks or fetches the rest of the CCI
         monorepo's tree, unlike listing from the commit's root tree.
         """
+        if (path, ref) not in self._tree_cache:
+            self._tree_cache[path, ref] = self._fetch_tree_at_ref(path, ref)
+        return self._tree_cache[path, ref]
+
+    def _fetch_tree_at_ref(self, path: str, ref: str) -> typing.Dict[str, str]:
         result: typing.Dict[str, str] = {}
         try:
             entries = self.repo.get_contents(path, ref=ref)
@@ -351,12 +360,38 @@ class MergeConflict:
 
 
 @dataclasses.dataclass
+class DroppedVersion:
+    """A version removed from the upstream recipe, but still in versions.yaml."""
+
+    version: str
+    used_by: typing.List[str]  # e.g. ["2026", "2027"], or ["2027-clang22"]
+
+
+@dataclasses.dataclass
+class LocalOnlyFile:
+    """A recipe file upstream doesn't have: removed upstream, or added by us."""
+
+    path: str
+    # Whether conandata.yml uses it, for files in patches/ (None otherwise, or
+    # if conandata.yml can't be read, e.g. with merge conflict markers)
+    used: typing.Optional[bool] = None
+
+
+@dataclasses.dataclass
 class RecipeMergeResult:
     recipe: str
     added: list = dataclasses.field(default_factory=list)
     removed: list = dataclasses.field(default_factory=list)
     merged: list = dataclasses.field(default_factory=list)
     conflicts: list = dataclasses.field(default_factory=list)
+    dropped_versions: list = dataclasses.field(default_factory=list)
+    # LocalOnlyFile of each file upstream doesn't have, after the merge
+    local_only: list = dataclasses.field(default_factory=list)
+    # upstream folders which no longer exist, e.g. "all"
+    removed_folders: list = dataclasses.field(default_factory=list)
+    # patch files conandata.yml uses which don't exist, after the merge
+    missing_patches: list = dataclasses.field(default_factory=list)
+    uncommitted: bool = False  # only set by run_conanmerge_preview
     skipped_reason: str = ""
 
     @property
@@ -434,6 +469,84 @@ def _three_way_merge_file(
         return result.returncode != 0
 
 
+def _conandata_versions(gh: CCIGitHub, tree: typing.Dict[str, str]) -> typing.Set[str]:
+    """The versions an upstream recipe folder's conandata.yml has sources for."""
+    blob_sha = tree.get("conandata.yml")
+    if blob_sha is None:
+        return set()
+    conandata = yaml.safe_load(gh.get_blob_content(blob_sha)) or {}
+    return {str(version) for version in conandata.get("sources") or {}}
+
+
+def _pinned_versions(recipe_name: str) -> typing.Dict[str, typing.List[str]]:
+    """Maps each version of a package in versions.yaml to what it's built for."""
+    idx = index.Index()
+    key = utils.package_version_key(recipe_name)
+    pinned: typing.Dict[str, typing.List[str]] = {}
+    for version in idx.iter_versions(constants.ImageType.PACKAGE, recipe_name):
+        pin = idx.version_info(version).all_package_versions.get(key)
+        pinned.setdefault(str(pin), []).append(version)
+    return pinned
+
+
+def _find_dropped_versions(
+    gh: CCIGitHub,
+    recipe_name: str,
+    trees: typing.Sequence[typing.Tuple[typing.Dict[str, str], typing.Dict[str, str]]],
+) -> typing.List[DroppedVersion]:
+    """Versions we build that upstream removed since the tracked SHA.
+
+    A merge can remove these without a conflict. Versions which were only ever
+    in our own conandata.yml aren't reported, a merge leaves them alone. trees
+    is the (tracked, latest) pair of trees of each of the recipe's folders, as
+    a version can move from one folder to another.
+    """
+    base: typing.Set[str] = set()
+    theirs: typing.Set[str] = set()
+    for base_tree, theirs_tree in trees:
+        if base_tree.get("conandata.yml") != theirs_tree.get("conandata.yml"):
+            base |= _conandata_versions(gh, base_tree)
+            theirs |= _conandata_versions(gh, theirs_tree)
+    removed = base - theirs
+    if not removed:
+        return []
+    return [
+        DroppedVersion(version, used_by)
+        for version, used_by in _pinned_versions(recipe_name).items()
+        if version in removed
+    ]
+
+
+def _conandata_patch_files(local_path: str) -> typing.Optional[typing.Set[str]]:
+    """The patch files a local conandata.yml uses, None if it can't be read."""
+    try:
+        with open(os.path.join(local_path, "conandata.yml"), encoding="utf-8") as f:
+            conandata = yaml.safe_load(f) or {}
+    except (OSError, yaml.YAMLError):
+        return None
+    patch_files = set()
+    for patches in (conandata.get("patches") or {}).values():
+        for patch in patches or []:
+            if isinstance(patch, dict) and "patch_file" in patch:
+                patch_files.add(os.path.normpath(patch["patch_file"]))
+    return patch_files
+
+
+def _check_local_files(
+    result: RecipeMergeResult, local_path: str, theirs_tree: typing.Dict[str, str]
+) -> None:
+    """Lists the recipe files upstream doesn't have, and missing patch files."""
+    local_files = _list_local_files(local_path)
+    patch_files = _conandata_patch_files(local_path)
+    for relpath in sorted(local_files - set(theirs_tree)):
+        used = None
+        if patch_files is not None and relpath.startswith("patches" + os.sep):
+            used = relpath in patch_files
+        result.local_only.append(LocalOnlyFile(relpath, used))
+    if patch_files is not None:
+        result.missing_patches.extend(sorted(patch_files - local_files))
+
+
 def _merge_recipe(  # noqa: PLR0912, PLR0914, PLR0915 one pass over every merge case
     repo_root: str,
     gh: CCIGitHub,
@@ -454,11 +567,13 @@ def _merge_recipe(  # noqa: PLR0912, PLR0914, PLR0915 one pass over every merge 
 
     upstream_name = entry.get("upstream_name", recipe_name)
     new_ref_sha = gh.get_ref_sha(branch)
+    trees = []
     for folder, sha in iter_folder_shas(entry):
         local_path = local_path_for(repo_root, recipe_name, entry, folder)
         upstream_path = f"recipes/{upstream_name}/{folder}"
         base_tree = gh.get_tree_at_ref(upstream_path, sha)
         theirs_tree = gh.get_tree_at_ref(upstream_path, new_ref_sha)
+        trees.append((base_tree, theirs_tree))
         local_files = _list_local_files(local_path)
         for relpath in sorted(set(base_tree) | set(theirs_tree) | local_files):
             local_file = os.path.join(local_path, relpath)
@@ -541,6 +656,11 @@ def _merge_recipe(  # noqa: PLR0912, PLR0914, PLR0915 one pass over every merge 
                     )
                 else:
                     result.merged.append(relpath)
+        if theirs_tree or not base_tree:
+            _check_local_files(result, local_path, theirs_tree)
+        else:
+            result.removed_folders.append(folder)
+    result.dropped_versions = _find_dropped_versions(gh, recipe_name, trees)
     return result
 
 
@@ -570,7 +690,7 @@ def run_conanmerge(
 
 # ---------------------------------------------------------------------------
 # --merge --dry-run: preview what changed upstream (tracked SHA -> current
-# upstream HEAD), without touching local files or attempting any merge.
+# upstream HEAD), and how merging it would go, without touching local files.
 # ---------------------------------------------------------------------------
 
 
@@ -585,6 +705,8 @@ class FileDiff:
 @dataclasses.dataclass
 class ConanMergePreview:
     diffs: list = dataclasses.field(default_factory=list)
+    # RecipeMergeResult of each recipe with upstream changes
+    results: list = dataclasses.field(default_factory=list)
 
 
 def _diff_lines(content: bytes) -> typing.List[str]:
@@ -635,6 +757,22 @@ def _preview_recipe_diff(
     return diffs
 
 
+def _preview_recipe_merge(
+    repo_root: str, gh: CCIGitHub, recipe_name: str, entry: dict, branch: str
+) -> RecipeMergeResult:
+    """Merges upstream changes into a temporary copy of a recipe."""
+    recipe_path = os.path.join("packages", "conan", "recipes", recipe_name)
+    recipe_dir = os.path.join(repo_root, recipe_path)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        if os.path.isdir(recipe_dir):
+            shutil.copytree(recipe_dir, os.path.join(tmpdir, recipe_path))
+        # The copy isn't in a git repository, hence force
+        result = _merge_recipe(tmpdir, gh, recipe_name, entry, branch, force=True)
+    if os.path.isdir(recipe_dir):
+        result.uncommitted = bool(_git_status_porcelain(repo_root, recipe_dir))
+    return result
+
+
 def run_conanmerge_preview(
     repo_root: str,
     groups: typing.Sequence[str] = (),
@@ -654,7 +792,12 @@ def run_conanmerge_preview(
         entry = recipes.get(name)
         if entry is None or entry.get("class") != "cci":
             continue
-        preview.diffs.extend(_preview_recipe_diff(gh, name, entry, branch))
+        diffs = _preview_recipe_diff(gh, name, entry, branch)
+        if diffs:
+            preview.diffs.extend(diffs)
+            preview.results.append(
+                _preview_recipe_merge(repo_root, gh, name, entry, branch)
+            )
     return preview
 
 

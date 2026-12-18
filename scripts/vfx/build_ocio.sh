@@ -177,7 +177,7 @@ fi
 # since libOpenImageIO itself is linked against libOpenColorIO.
 OCIO_USE_OIIO=OFF
 case "${ASWF_VFXPLATFORM_VERSION}:${ASWF_OPENCOLORIO_VERSION}" in
-    2023:2.2.*|2024:2.3.*|2025:2.4.*|2026:2.5.*|2027:2.5.*) OCIO_USE_OIIO=ON ;;
+    2023:2.2.*|2024:2.3.*|2025:2.4.*|2026:2.5.*|2027:2.6.*) OCIO_USE_OIIO=ON ;;
     *) ;;  # Other combinations keep OCIO_USE_OIIO=OFF
 esac
 

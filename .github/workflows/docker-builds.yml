@@ -1,3 +1,16 @@
+# A quick check (some 15 minutes) that images and Conan packages still build,
+# not a full build: that takes many hours, as in the release workflows.
+# For each year it builds:
+# - the ci-baseos-gl-conan image, in which all packages are built: an image build;
+# - from the common group, CMake (built from source) and what it needs (zlib,
+#   OpenSSL), but neither Clang/LLVM version, which take hours;
+# - from base1, libtiff and what it needs (zstd, libdeflate, libspng,
+#   libjpeg-turbo, libwebp, and the nasm and xz_utils system wrappers): CMake
+#   based recipes vendored from Conan Center Index;
+# - from vfx, OpenJPH, which needs libtiff, but neither CPython nor Boost.
+# Packages are built from source with the local Conan cache only
+# (--conan-remote local), whatever Artifactory holds, so every run builds the
+# same packages; nothing is uploaded.
 name: Test Build Docker Images
 
 on:
@@ -23,6 +36,8 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ (github.repository_owner == 'AcademySoftwareFoundation' && 'ubuntu-latest-8c-32g-300h') || 'ubuntu-latest' }}
+    # Some 15 minutes on ASWF's larger runners: a much longer run is stuck.
+    timeout-minutes: 45
     env:
       DOCKER_CLI_EXPERIMENTAL: enabled
       DOCKER_BUILDKIT: '1'
@@ -35,13 +50,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # A bare VFX Platform year version also selects every clang
-          # variant of that year (e.g. ci-common:2027-clang21 and
-          # ci-common:2027-clang22), as base images need the year's default
-          # clang and the per-clang images need all of them.
-          - group: vfx-2027
-            name: vfx-2027
+          # The newest year (Rocky Linux 9), and the newest one on Rocky
+          # Linux 8, whose older system packages break builds differently.
+          - name: vfx-2027
             version: 2027
+          - name: vfx-2026
+            version: 2026
 
     steps:
     - uses: actions/checkout@v7.0.1
@@ -120,7 +134,7 @@ jobs:
           --version "$MATRIX_VERSION" \
           --push NO
 
-    - name: Build common packages (OpenSSL/GnuTLS wrappers, Ninja, CMake, every Clang version)
+    - name: Build common packages (CMake, without Clang)
       run: |
         set -ex
         uv run aswfdocker \
@@ -129,20 +143,12 @@ jobs:
           --ci-image-type PACKAGE \
           --group common \
           --version "$MATRIX_VERSION" \
+          --target-to cmake \
+          --conan-remote local \
           --build-missing \
           --push NO
 
-    - name: Build ci-common Docker Image for downstream images
-      run: |
-        uv run aswfdocker \
-          --verbose \
-          build \
-          --ci-image-type IMAGE \
-          --group common \
-          --version "$MATRIX_VERSION" \
-          --push NO
-
-    - name: Build base1 packages
+    - name: Build base1 packages (libtiff and its dependencies)
       run: |
         set -ex
         uv run aswfdocker \
@@ -151,45 +157,12 @@ jobs:
           --ci-image-type PACKAGE \
           --group base1 \
           --version "$MATRIX_VERSION" \
+          --target-to libtiff \
+          --conan-remote local \
           --build-missing \
           --push NO
 
-    - name: Build base2 packages (Qt) for ci-baseqt image
-      run: |
-        set -ex
-        uv run aswfdocker \
-          --verbose \
-          build \
-          --ci-image-type PACKAGE \
-          --group base2 \
-          --version "$MATRIX_VERSION" \
-          --build-missing \
-          --push NO
-
-    - name: Build base3 packages (PySide) for base image
-      run: |
-        set -ex
-        uv run aswfdocker \
-          --verbose \
-          build \
-          --ci-image-type PACKAGE \
-          --group base3 \
-          --version "$MATRIX_VERSION" \
-          --build-missing \
-          --push NO
-
-    - name: Build base and baseqt images
-      run: |
-        set -ex
-        uv run aswfdocker \
-          --verbose \
-          build \
-          --ci-image-type IMAGE \
-          --group base \
-          --version "$MATRIX_VERSION" \
-          --push NO
-
-    - name: Build vfx packages
+    - name: Build vfx packages (OpenJPH)
       run: |
         set -ex
         uv run aswfdocker \
@@ -198,16 +171,7 @@ jobs:
           --ci-image-type PACKAGE \
           --group vfx \
           --version "$MATRIX_VERSION" \
+          --target-to openjph \
+          --conan-remote local \
           --build-missing \
-          --push NO
-
-    - name: Build vfx images
-      run: |
-        set -ex
-        uv run aswfdocker \
-          --verbose \
-          build \
-          --ci-image-type IMAGE \
-          --group vfx \
-          --version "$MATRIX_VERSION" \
           --push NO

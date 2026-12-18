@@ -249,10 +249,14 @@ class CPythonConan(ConanFile):
             ]
         if not is_apple_os(self):
             tc.extra_ldflags.append('-Wl,--as-needed')
-            # ASWF: find our own expat at runtime instead of system installed one
-            if self._supports_modules:
-                expat_libdir = self.dependencies["expat"].cpp_info.aggregated_components().libdirs[0]
-                tc.extra_ldflags.append(f'-Wl,--enable-new-dtags,-rpath,{expat_libdir}')
+            # ASWF: no RPATH to expat: it would point into the Conan cache folder cpython
+            # was built in, which doesn't exist when cpython is downloaded from the remote
+            # (pyexpat then silently loads the system libexpat). Our expat is found through
+            # LD_LIBRARY_PATH instead: Conan's run/build environments when building and
+            # packaging, /usr/local/lib in the images.
+            # if self._supports_modules:
+            #     expat_libdir = self.dependencies["expat"].cpp_info.aggregated_components().libdirs[0]
+            #     tc.extra_ldflags.append(f'-Wl,--enable-new-dtags,-rpath,{expat_libdir}')
 
         # ASWF: as per https://github.com/python/cpython/issues/95957 starting with
         # version 3.11 options --with-tcltk-libs and --with-tcltk-includes are no longer
@@ -877,6 +881,10 @@ class CPythonConan(ConanFile):
             env = Environment()
             env.define("PYTHONPATH", py_home)
             env.prepend("LD_LIBRARY_PATH", py_lib, separator=os.pathsep)
+            # ASWF: pip needs pyexpat, which needs our expat, not the older system one
+            if self._supports_modules:
+                expat_libdir = self.dependencies["expat"].cpp_info.aggregated_components().libdirs[0]
+                env.append("LD_LIBRARY_PATH", expat_libdir, separator=os.pathsep)
             envvars = env.vars(self,scope=None)
             envvars.save_script("set_python_home")
             self.run(f"{py_exe} -m pip install nose coverage docutils epydoc", env=["set_python_home"])

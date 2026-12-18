@@ -10,6 +10,34 @@ Work in progress towards 2023.9 2024.13 2025.12 2026.10 2027.5 images
 
   - ci-common, ci-baseos-gl-conan: fix the EGL and GL pkg-config files
   - ci-common, ci-baseos-gl-conan, ci-opencue: dnf package metadata cached in a BuildKit cache mount, kept out of images
+  - Conan packages updated from the upstream Conan Center Index recipes, with local cleanups applied along the way
+  - Security and maintenance updates: libtiff 4.7.2 (built as a Conan package instead of wrapping the distro's), zlib 1.4
+(now built with the `common` group), zstd 1.6.0, lz4 1.11.1, jasper 4.2.9, libjxl 0.13.0, OpenJPH 0.33.0, HarfBuzz 15.2.0,
+md4c 0.5.3, new libspng 0.7.4
+  - Requirements a recipe declares with `visible=False` (e.g. nanobind for OpenImageIO 3.2) are now installed in the
+images that build that package, so they don't need to be listed in `image.yaml` (glew removed from ci-ocio)
+  - ci-openexr: add pybind11 so OpenEXR 3.3 and newer can be built in 2023-2024 images
+  - ci-otio: add pybind11 for /usr/local/aswf/build_otio.sh's Python bindings
+  - Fixes to /usr/local/aswf/build_XXX.sh scripts (MaterialX, OpenColorIO, OSL), tested with every year's version and the 2027 version
+  - Conan package builds no longer leak pip installs or RPATHs into the shared cpython package
+
+- 2023.9
+  - Qt and PySide 5.15.18 to 5.15.19, Qt with backported CVE fixes
+  - CMake 3.31.12, LibRaw 0.21.5b
+
+- 2024.13, 2025.12
+  - Qt and PySide 6.5.6 to 6.5.11, Qt with backported CVE fixes
+  - CMake 3.31.12, LibRaw 0.21.5b
+
+- 2026.10
+  - Qt and PySide 6.8.3 to 6.8.5, Qt with backported CVE fixes
+  - clang 20.1.8, CMake 4.0.7, expat 2.11.0, libdeflate 1.27, libultrahdr 2.0.2, LibRaw 0.21.5b
+
+- 2027.5
+  - OSL 1.15.9.0 to [1.16.2.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/529)
+  - Qt and PySide 6.8.3 to 6.8.5, Qt with backported CVE fixes
+  - clang 22.1.8, CMake 4.5.1, nanobind 3.1.0, pybind11 3.1.0, meson 1.12.1, b2 5.6.1, fmt 12.2.1, expat 2.11.0,
+libdeflate 1.27, libjpeg-turbo 3.2.1, LibRaw 0.22.3, libultrahdr 2.0.2
 
 - Build and release infrastructure updates
   - aswfdocker requires [Python 3.11](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/499) or newer,
@@ -18,6 +46,11 @@ Work in progress towards 2023.9 2024.13 2025.12 2026.10 2027.5 images
 actions are referenced by version tag and locked to a commit SHA in `.github/workflows/actions.lock`, checked on every push and pull request
   - [ShellCheck](https://www.shellcheck.net/) runs on all shell scripts as a pre-commit hook, every finding fixed
     - downloads in scripts only use HTTPS (`curl --proto '=https'`), redirects included
+  - [Clearer build logs](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/519): `>>>>` progress markers
+with dependency levels and timings, collapsible groups on GitHub Actions, shorter Conan output there
+  - [docker-builds.yml](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/521) is now a quick (~15 min)
+build check of the ci-baseos-gl-conan image and a few packages for 2026 and 2027
+  - `aswfdocker conandiff --merge --dry-run` previews upstream recipe merges, and warns about versions an upstream merge would drop
 
 # 2026-12-04
 

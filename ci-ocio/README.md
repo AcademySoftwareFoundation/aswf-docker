@@ -21,7 +21,6 @@ Warning: this image does *not* contain OpenColorIO itself as it is used to *buil
 ## [aswf/ci-ocio:2023.9](https://hub.docker.com/r/aswf/ci-ocio/tags?page=1&name=2023.9)
 
 Contains:
-* glew-2.2.0
 * openimageio-2.4.17.0
 * opencolorio-2.2.1
 * numpy-1.23.5
@@ -30,7 +29,6 @@ Contains:
 ## [aswf/ci-ocio:2024.13](https://hub.docker.com/r/aswf/ci-ocio/tags?page=1&name=2024.13)
 
 Contains:
-* glew-2.2.0
 * openimageio-2.5.19.1
 * opencolorio-2.3.2
 * numpy-1.24.3
@@ -39,7 +37,6 @@ Contains:
 ## [aswf/ci-ocio:2025.12](https://hub.docker.com/r/aswf/ci-ocio/tags?page=1&name=2025.12)
 
 Contains:
-* glew-2.2.0
 * openimageio-3.1.6.2
 * opencolorio-2.4.2
 * numpy-1.26.4
@@ -48,7 +45,6 @@ Contains:
 ## [aswf/ci-ocio:2026.10](https://hub.docker.com/r/aswf/ci-ocio/tags?page=1&name=2026.10)
 
 Contains:
-* glew-2.2.0
 * openimageio-3.1.20.0
 * opencolorio-2.5.2
 * numpy-2.3.2
@@ -57,7 +53,6 @@ Contains:
 ## [aswf/ci-ocio:2027.5](https://hub.docker.com/r/aswf/ci-ocio/tags?page=1&name=2027.5)
 
 Contains:
-* glew-2.3.1
 * openimageio-3.2.3.0
 * opencolorio-2.6.0
 * numpy-2.4.6

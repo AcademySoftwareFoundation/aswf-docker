@@ -87,8 +87,7 @@ class GTestConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: separate licenses from multiple package installs
-        copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))

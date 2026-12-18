@@ -1,4 +1,8 @@
-from six import StringIO
+# Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+from io import StringIO
 from conan import ConanFile
 import re
 

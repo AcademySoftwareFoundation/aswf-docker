@@ -12,3 +12,5 @@ test-*-results.xml
 cov*.xml
 .coverage
 .scannerwork
+# Default LOG_DIR of scripts/tests/test_vfx_build_scripts.sh
+build-script-logs/

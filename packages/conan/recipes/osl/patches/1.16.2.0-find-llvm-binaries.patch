@@ -1,0 +1,136 @@
+diff --git src/cmake/cuda_macros.cmake src/cmake/cuda_macros.cmake
+--- src/cmake/cuda_macros.cmake
++++ src/cmake/cuda_macros.cmake
+@@ -32,12 +32,14 @@
+     file ( GLOB cuda_headers "${cuda_src_dir}/*.h" )
+     list (APPEND cuda_headers ${extra_headers})
+ 
+-    list (TRANSFORM IMATH_INCLUDES PREPEND -I
++    list (TRANSFORM Imath_INCLUDE_DIRS PREPEND -I
+           OUTPUT_VARIABLE ALL_IMATH_INCLUDES)
+-    list (TRANSFORM OPENEXR_INCLUDES PREPEND -I
++    list (TRANSFORM OpenEXR_INCLUDE_DIRS PREPEND -I
+           OUTPUT_VARIABLE ALL_OPENEXR_INCLUDES)
+-    list (TRANSFORM OpenImageIO_INCLUDES PREPEND -I
++    list (TRANSFORM OpenImageIO_INCLUDE_DIRS PREPEND -I
+           OUTPUT_VARIABLE ALL_OpenImageIO_INCLUDES)
++    list (TRANSFORM fmt_INCLUDE_DIRS PREPEND -I
++          OUTPUT_VARIABLE ALL_FMT_INCLUDES)
+     set (ALL_CUDA_INCLUDES ${OSL_CUDA_INCLUDE_DIRS})
+     list (TRANSFORM ALL_CUDA_INCLUDES PREPEND -I)
+ 
+@@ -64,6 +66,7 @@
+             ${EXTRA_INCLUDES}
+             ${ALL_OpenImageIO_INCLUDES}
+             ${ALL_IMATH_INCLUDES}
++            ${ALL_FMT_INCLUDES}
+             -DFMT_DEPRECATED=
+             ${LLVM_COMPILE_FLAGS}
+             -DOSL_USE_FAST_MATH=1
+@@ -101,7 +104,7 @@
+ 
+     # Setup the bitcode generator
+     if (NOT LLVM_BC_GENERATOR)
+-        FIND_PROGRAM(LLVM_BC_GENERATOR NAMES "clang++" PATHS "${LLVM_DIRECTORY}/bin" NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH NO_CMAKE_PATH)
++        FIND_PROGRAM(LLVM_BC_GENERATOR NAMES "clang++" PATHS "${LLVM_DIRECTORY}/bin" NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH NO_CMAKE_ENVIRONMENT_PATH)
+     endif ()
+     # If that didn't work, look anywhere
+     if (NOT LLVM_BC_GENERATOR)
+@@ -117,29 +120,29 @@
+     if (NOT LLVM_AS_TOOL)
+       find_program (LLVM_AS_TOOL NAMES "llvm-as"
+                 PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                NO_CMAKE_ENVIRONMENT_PATH)
+     endif ()
+ 
+     if (NOT LLVM_LINK_TOOL)
+         find_program (LLVM_LINK_TOOL NAMES "llvm-link"
+                 PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                NO_CMAKE_ENVIRONMENT_PATH)
+     endif ()
+ 
+     if (NOT LLVM_LLC_TOOL)
+         find_program (LLVM_LLC_TOOL NAMES "llc"
+                 PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                NO_CMAKE_ENVIRONMENT_PATH)
+     endif ()
+ 
+     if (NOT LLVM_OPT_TOOL)
+         find_program (LLVM_OPT_TOOL NAMES "opt"
+                 PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                NO_CMAKE_ENVIRONMENT_PATH)
+     endif ()
+ 
+     if (CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
+@@ -181,12 +184,14 @@
+         list (APPEND exec_headers "${CUDA_STDLIB_HEADER}")
+     endif ()
+ 
+-    list (TRANSFORM IMATH_INCLUDES PREPEND -I
++    list (TRANSFORM Imath_INCLUDE_DIRS PREPEND -I
+           OUTPUT_VARIABLE ALL_IMATH_INCLUDES)
+-    list (TRANSFORM OPENEXR_INCLUDES PREPEND -I
++    list (TRANSFORM OpenEXR_INCLUDE_DIRS PREPEND -I
+           OUTPUT_VARIABLE ALL_OPENEXR_INCLUDES)
+-    list (TRANSFORM OpenImageIO_INCLUDES PREPEND -I
++    list (TRANSFORM OpenImageIO_INCLUDE_DIRS PREPEND -I
+           OUTPUT_VARIABLE ALL_OpenImageIO_INCLUDES)
++    list (TRANSFORM fmt_INCLUDE_DIRS PREPEND -I
++          OUTPUT_VARIABLE ALL_FMT_INCLUDES)
+     set (ALL_CUDA_INCLUDES ${OSL_CUDA_INCLUDE_DIRS})
+     list (TRANSFORM ALL_CUDA_INCLUDES PREPEND -I)
+ 
+@@ -204,6 +209,7 @@
+             ${ALL_OpenImageIO_INCLUDES}
+             ${ALL_IMATH_INCLUDES}
+             ${ALL_OPENEXR_INCLUDES}
++            ${ALL_FMT_INCLUDES}
+             ${LLVM_COMPILE_FLAGS} ${OSL_CUDA_LIB_FLAGS} ${CLANG_MSVC_FIX} ${CUDA_TEXREF_FIX}
+             -D__CUDACC__ -DOSL_COMPILING_TO_BITCODE=1 -DNDEBUG -DOIIO_NO_SSE -D__CUDADEVRT_INTERNAL__
+             --language=cuda --cuda-device-only --cuda-gpu-arch=${CUDA_TARGET_ARCH}
+diff --git src/cmake/OSL_llvm_macros.cmake src/cmake/OSL_llvm_macros.cmake
+--- src/cmake/OSL_llvm_macros.cmake
++++ src/cmake/OSL_llvm_macros.cmake
+@@ -35,8 +35,8 @@
+         if (NOT LLVM_BC_GENERATOR)
+             find_program (LLVM_BC_GENERATOR NAMES "clang++"
+                         PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                        NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                        NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                        NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                        NO_CMAKE_ENVIRONMENT_PATH)
+         endif ()
+ 
+         if (NOT LLVM_BC_GENERATOR)
+@@ -52,15 +52,15 @@
+         if (NOT LLVM_AS_TOOL)
+             find_program (LLVM_AS_TOOL NAMES "llvm-as"
+                         PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                        NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                        NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                        NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                        NO_CMAKE_ENVIRONMENT_PATH)
+         endif ()
+ 
+         if (NOT LLVM_LINK_TOOL)
+             find_program (LLVM_LINK_TOOL NAMES "llvm-link"
+                     PATHS "${LLVM_DIRECTORY}/bin" "${LLVM_DIRECTORY}/tools/llvm"
+-                    NO_CMAKE_PATH NO_DEFAULT_PATH NO_CMAKE_SYSTEM_PATH
+-                    NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_ENVIRONMENT_PATH)
++                    NO_CMAKE_PATH NO_CMAKE_SYSTEM_PATH
++                    NO_CMAKE_ENVIRONMENT_PATH)
+         endif ()
+ 
+         if (APPLE)

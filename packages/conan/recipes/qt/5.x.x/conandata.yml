@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/8abb942c5fb4acd481548950143024fdcf29ef8f/recipes/qt/5.x.x/conandata.yml
 
 sources:
   "5.15.19":
@@ -64,7 +62,45 @@ patches:
       "patch_description": "macos fix chromium build in newer macos SDKs"
       "patch_file": "patches/5.15.14-macos-chromium-newer-sdks.patch"
     - "base_path": "qt5/qtbase"
-    - "patch_file": "patches/5.15.19-macos-support-sdk-26.patch"
+      "patch_file": "patches/5.15.19-macos-support-sdk-26.patch"
+    # ASWF: Qt no longer publishes Qt 5.15 CVE patches; patches for CVEs also affecting
+    # Qt 5.15.19, regenerated from Qt 6 patches whose library changes apply cleanly, with
+    # test changes dropped (qt5compat ones moved to qtbase; details in each patch header).
+    - "base_path": "qt5/qtbase"
+      "patch_file": "patches/CVE-2025-14575-qtbase-5.15.19.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.5/CVE-2025-14575-qtbase-6.5.diff"
+      "patch_description": "CVE-2025-14575 Untrusted search path in OpenSSL backend certificate loading"
+      "patch_type": "vulnerability"
+    - "base_path": "qt5/qtbase"
+      "patch_file": "patches/CVE-2026-19248-qtbase-5.15.19.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.8/CVE-2026-19248-qtbase-6.8.diff"
+      "patch_description": "CVE-2026-19248 Unbounded recursion in the QDomNode destructor"
+      "patch_type": "vulnerability"
+    - "base_path": "qt5/qtbase"
+      "patch_file": "patches/CVE-2026-9499-qtbase-5.15.19.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.8/CVE-2026-9499-qt5compat-6.8.diff"
+      "patch_description": "CVE-2026-9499 Buffer read overflow in QTextCodec::codecForName()"
+      "patch_type": "vulnerability"
+    - "base_path": "qt5/qtbase"
+      "patch_file": "patches/CVE-2026-107472-qtbase-5.15.19.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.8/CVE-2026-107472-qt5compat-6.8.diff"
+      "patch_description": "CVE-2026-107472 Out-of-bounds read in QTextCodec TSCII encoding"
+      "patch_type": "vulnerability"
+    - "base_path": "qt5/qtbase"
+      "patch_file": "patches/CVE-2026-107590-qtbase-5.15.19.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.8/CVE-2026-107590-qt5compat-6.8.diff"
+      "patch_description": "CVE-2026-107590 Out-of-bounds write in QTextCodec iconv-based encoding"
+      "patch_type": "vulnerability"
+    - "base_path": "qt5/qtbase"
+      "patch_file": "patches/CVE-2026-116337-qtbase-5.15.19-0001.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.8/CVE-2026-116337-qtbase-6.8-0001.diff"
+      "patch_description": "CVE-2026-116337 Uncontrolled resource consumption in HTTP response handling (1/2, 2/2 not ported)"
+      "patch_type": "vulnerability"
+    - "base_path": "qt5/qtdeclarative"
+      "patch_file": "patches/CVE-2026-123706-qtdeclarative-5.15.19.diff"
+      "patch_source": "https://download.qt.io/archive/qt/6.8/CVE-2026-123706-qtdeclarative-6.8.diff"
+      "patch_description": "CVE-2026-123706 Buffer size mismatch in Qt Quick Shapes geometry renderer"
+      "patch_type": "vulnerability"
   "5.15.18":
     - "base_path": "qt5/qtbase"
       "patch_file": "patches/aa2a39dea5.diff"

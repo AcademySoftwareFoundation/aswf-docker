@@ -1,25 +1,14 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/libraw/all/conandata.yml
 
 sources:
-  "0.22.2":
-    url: "https://github.com/LibRaw/LibRaw/archive/0.22.2.tar.gz"
-    sha256: "627928088300ecde6ca91ffd202e189203f04ad61ad12f0fe9dc57b9a7a0fb3c"
-  "0.22.1":
-    url: "https://github.com/LibRaw/LibRaw/archive/0.22.1.tar.gz"
-    sha256: "e676248284075605aa2697a66eeed7dc258820bd1d4988c724d29edffd726726"
+  "0.22.3":
+    url: "https://github.com/LibRaw/LibRaw/archive/0.22.3.tar.gz"
+    sha256: "7edf96c5b70cff88980a02ab0fc8af125cb6a4a377985573c654439d9d02355c"
   "0.21.5b":
     url: "https://github.com/LibRaw/LibRaw/archive/0.21.5b.tar.gz"
     sha256: "f60e8377dec42e50f59ed2860ba00bcb59773e04afbf7bd6bd9367ac3529e0e8"
-  "0.21.4":
-    url: "https://github.com/LibRaw/LibRaw/archive/0.21.4.tar.gz"
-    sha256: "8baeb5253c746441fadad62e9c5c43ff4e414e41b0c45d6dcabccb542b2dff4b"
-  "0.21.3":
-    url: "https://github.com/LibRaw/LibRaw/archive/0.21.3.tar.gz"
-    sha256: "dc3d8b54e333d9d5441336049db255d14b27f19bd326a306cf5aea866806780a"
   "0.21.2":
     url: "https://github.com/LibRaw/LibRaw/archive/0.21.2.tar.gz"
     sha256: "7ac056e0d9e814d808f6973a950bbf45e71b53283eed07a7ea87117a6c0ced96"

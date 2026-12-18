@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/libiconv/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.apple import fix_apple_shared_install_name
@@ -131,8 +129,7 @@ class LibiconvConan(ConanFile):
         autotools.make()
 
     def package(self):
-        # ASWF: licenses in package subdirectories
-        copy(self, "COPYING.LIB", self.source_folder, os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "COPYING.LIB", self.source_folder, os.path.join(self.package_folder, "licenses"))
         autotools = Autotools(self)
         autotools.install()
         rm(self, "*.la", os.path.join(self.package_folder, "lib"))

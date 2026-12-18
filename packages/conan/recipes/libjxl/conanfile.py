@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/libjxl/all/conanfile.py
 
 import os
 
@@ -62,8 +60,8 @@ class LibjxlConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("brotli/1.1.0", transitive_libs=True) # ASWF
-        self.requires("highway/1.1.0",transitive_libs=True) # ASWF
+        self.requires("brotli/[>=1.1.1 <2]", transitive_libs=True) # ASWF
+        self.requires("highway/1.1.0", transitive_libs=True) # ASWF
         self.requires("lcms/[>=2.16 <3]")
         if self.options.with_tcmalloc:
             self.requires("gperftools/[>=2.15 <3]")
@@ -160,8 +158,7 @@ class LibjxlConan(ConanFile):
     def package(self):
         cmake = CMake(self)
         cmake.install()
-        # ASWF: separate licenses from multiple package installs
-        copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses"))
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
         if self.options.shared:
             rm(self, "*.a", os.path.join(self.package_folder, "lib"))

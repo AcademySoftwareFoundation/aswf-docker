@@ -122,6 +122,21 @@ class BuildOrder:
         name once."""
         return list(dict.fromkeys(name for level in self.levels for name in level))
 
+    def group_by_level(
+        self, names: typing.Iterable[str]
+    ) -> typing.List[typing.List[str]]:
+        """`names` split into the levels holding them, in build order (each
+        name once, at its first level), leaving out levels holding none."""
+        wanted = set(names)
+        seen: typing.Set[str] = set()
+        grouped = []
+        for level in self.levels:
+            in_level = [n for n in level if n in wanted and n not in seen]
+            seen.update(in_level)
+            if in_level:
+                grouped.append(in_level)
+        return grouped
+
     @staticmethod
     def _closure(
         seed_names: typing.Iterable[str],
@@ -196,7 +211,9 @@ def parse_build_order_json(data: dict) -> BuildOrder:
                 order.need_build.add(name)
             for binary in sorted(b for b in binaries & _UNBUILDABLE if b):
                 unbuildable.append(f"{entry['ref']} ({binary})")
-        levels.append(level_names)
+        # sorted: Conan lists a level in graph-expansion order, and the
+        # packages of a level, not depending on each other, build in any order
+        levels.append(sorted(level_names))
     if unbuildable:
         raise BuildOrderError(
             "Conan can't build these packages with this profile:\n  "

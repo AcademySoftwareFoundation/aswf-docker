@@ -325,10 +325,21 @@ dnf -y install \
     python3.11-setuptools
 dnf -y module install nodejs:18
 
-# Make Python 3.11 the default Python. Can't change default system python on EL 9.
+# Make Python 3.11 the default Python.
 if [[ "$BASEOS_MAJORVERSION" -eq "8" ]]; then
     alternatives --set python /usr/bin/python3
     alternatives --set python3 /usr/bin/python3.11
+else
+    # EL 9 can't change /usr/bin/python3: dnf runs on it, with modules only
+    # installed for the system Python 3.9. Conan package builds need Python
+    # 3.11 first on PATH instead (meson runs on "python3"; RPM-installed
+    # scripts use absolute /usr/bin/python3 shebangs): /opt/aswfbuilder/bin
+    # is first on ci-baseos-gl-conan's PATH. Not /usr/local/bin, where images
+    # deploy our cpython package: ci-common removes /opt/aswfbuilder, so the
+    # links never reach the images.
+    mkdir -p /opt/aswfbuilder/bin
+    ln -sf /usr/bin/python3.11 /opt/aswfbuilder/bin/python3
+    ln -sf /usr/bin/python3.11 /opt/aswfbuilder/bin/python
 fi
 
 # No dnf clean all: /var/cache/dnf is a BuildKit cache mount, outside the image

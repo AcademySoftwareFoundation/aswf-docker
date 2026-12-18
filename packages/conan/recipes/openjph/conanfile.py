@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/5d3d03d17ad9f83e87f8cfc3b6a701352bb517cc/recipes/openjph/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
@@ -79,7 +77,7 @@ class OpenJPH(ConanFile):
         cm = CMake(self)
         cm.install()
 
-        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name)) # ASWF
+        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         # rmdir(self, os.path.join(self.package_folder, "lib", "cmake")) # ASWF
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
 
@@ -95,3 +93,6 @@ class OpenJPH(ConanFile):
             if self.settings.build_type == "Debug":
                 version_suffix += "d"
         self.cpp_info.libs = ["openjph" + version_suffix]
+
+        if self.settings.os in ["Linux", "FreeBSD"]:
+            self.cpp_info.system_libs.append("pthread")

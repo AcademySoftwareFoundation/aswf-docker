@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/minizip-ng/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.apple import is_apple_os
@@ -81,7 +79,7 @@ class MinizipNgConan(ConanFile):
             self.requires("openssl/[>=1.1 <4]")
         if self.settings.os != "Windows":
             if self.options.get_safe("with_iconv"):
-                self.requires("libiconv/1.17", transitive_libs=True)
+                self.requires("libiconv/1.17", transitive_libs=True)  # ASWF: clients need to link against libiconv
 
     def build_requirements(self):
         self.tool_requires("cmake/[>=3.19]")
@@ -118,18 +116,16 @@ class MinizipNgConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: license files in package subdirectory
-        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         # rmdir(self, os.path.join(self.package_folder, "lib", "cmake")) # ASWF: keep cmake files
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
 
     def package_info(self):
-        # ASWF: OCIO is only client, expects minizip-ng
-        self.cpp_info.set_property("cmake_file_name", "minizip-ng")
-        self.cpp_info.set_property("cmake_target_name", "MINIZIP::minizip-ng")
-        self.cpp_info.set_property("pkg_config_name", "minizip-ng")
+        self.cpp_info.set_property("cmake_file_name", "minizip")
+        self.cpp_info.set_property("cmake_target_name", "MINIZIP::minizip")
+        self.cpp_info.set_property("pkg_config_name", "minizip")
 
         suffix = "" if self.options.mz_compatibility else "-ng"
         self.cpp_info.components["minizip"].libs = [f"minizip{suffix}"]

@@ -56,6 +56,10 @@ ARG ASWF_CONAN_GRAPH_SCRIPT
 # that also gives the RUN fresh, empty cache mounts that replace the shared
 # aswf-conan-cache and aswf-ccache, discarding every locally built package.
 ARG ASWF_CONAN_NONCE
+# Conan's -v level for conan create/upload (see buildlog.resolve_conan_verbosity()):
+# "notice" on GitHub Actions keeps the log short enough for its live view, while
+# still showing compiler and build system output.
+ARG ASWF_CONAN_VERBOSITY
 # The git state this build comes from (utils.git_provenance()), which the
 # hook_aswf_provenance Conan hook records in each built package's metadata
 # (not its package_id), for the SBOMs aswf_deploy writes into images. Read by
@@ -185,6 +189,7 @@ RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=${ASWF_CONAN_HO
       eval "${ASWF_CONAN_GRAPH_SCRIPT}" > /aswf-build-order.json ; \
     else \
       conan create \
+        -v"${ASWF_CONAN_VERBOSITY:-status}" \
         ${ASWF_CONAN_BUILD_MISSING} \
         ${ASWF_CONAN_REMOTE_ARGS} \
         --profile:all "${ASWF_CONAN_HOME}"/.conan2/profiles/"${ASWF_CONAN_PROFILE}" \
@@ -205,7 +210,7 @@ RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=${ASWF_CONAN_HO
     --mount=type=secret,id=conan_login_username,env=CONAN_LOGIN_USERNAME \
     --mount=type=secret,id=conan_password,env=CONAN_PASSWORD \
     if [ -n "${ASWF_CONAN_PUSH}" ] ; then \
-      conan upload --remote "${ASWF_PKG_ORG}" "${ASWF_PKG_NAME}"/"${ASWF_PKG_VERSION}"@"${ASWF_PKG_ORG}"/"${ASWF_CONAN_CHANNEL}" ;\
+      conan upload -v"${ASWF_CONAN_VERBOSITY:-status}" --remote "${ASWF_PKG_ORG}" "${ASWF_PKG_NAME}"/"${ASWF_PKG_VERSION}"@"${ASWF_PKG_ORG}"/"${ASWF_CONAN_CHANNEL}" ;\
     else \
       echo "conan upload of package ${ASWF_PKG_NAME} skipped" ; \
     fi

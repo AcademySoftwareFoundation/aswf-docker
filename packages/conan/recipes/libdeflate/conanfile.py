@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/187fd740e479c64303915954b5d43f56a490ce68/recipes/libdeflate/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
@@ -60,8 +58,7 @@ class LibdeflateConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: licenses in project dir
-        copy(self, "COPYING", self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "COPYING", self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         # rmdir(self, os.path.join(self.package_folder, "lib", "cmake")) # ASWF: keep cmake files
@@ -77,9 +74,5 @@ class LibdeflateConan(ConanFile):
         self.cpp_info.components["_libdeflate"].libs = collect_libs(self)
         if self.settings.os == "Windows" and self.options.shared:
             self.cpp_info.components["_libdeflate"].defines.append("LIBDEFLATE_DLL")
-
-        # TODO: to remove in conan v2
-        self.cpp_info.components["_libdeflate"].names["cmake_find_package"] = f"libdeflate{target_suffix}"
-        self.cpp_info.components["_libdeflate"].names["cmake_find_package_multi"] = f"libdeflate{target_suffix}"
         self.cpp_info.components["_libdeflate"].set_property("cmake_target_name", f"libdeflate::libdeflate{target_suffix}")
         self.cpp_info.components["_libdeflate"].set_property("pkg_config_name", "libdeflate")

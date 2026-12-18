@@ -11,6 +11,7 @@ import click
 
 from aswfdocker import (
     builder,
+    buildlog,
     buildorder,
     aswfinfo,
     groupinfo,
@@ -149,6 +150,27 @@ def cli(ctx, repo_root, repo_uri, source_branch, verbose):
     help="The Docker organization (and Conan user/remote) to build for, instead of "
     "the one derived from the repository URI and branch.",
 )
+@click.option(
+    "--conan-verbosity",
+    type=click.Choice(
+        (buildlog.CONAN_VERBOSITY_AUTO, *buildlog.CONAN_VERBOSITY_LEVELS),
+        case_sensitive=True,
+    ),
+    default=buildlog.CONAN_VERBOSITY_AUTO,
+    show_default=True,
+    help="PACKAGE builds only: Conan's output level (-v) for conan create/upload. "
+    f'"{buildlog.CONAN_VERBOSITY_AUTO}": "notice" on GitHub Actions (then the Conan '
+    'profile is logged once per year instead of by every package build), "status" '
+    "(Conan's default) elsewhere. Compiler and build system output shows at every "
+    'level but "quiet".',
+)
+@click.option(
+    "--timings-file",
+    type=click.Path(dir_okay=False, writable=True),
+    default=None,
+    help="PACKAGE builds only: also write each package build's start and end "
+    "time, duration and result, and the build machine's hardware, to this JSON file.",
+)
 @pass_build_info
 def build(
     build_info,
@@ -166,6 +188,8 @@ def build(
     target_from,
     force_rebuild,
     docker_org,
+    conan_verbosity,
+    timings_file,
 ):
     """Builds a Conan package or ci-image Docker image.
 
@@ -236,6 +260,8 @@ def build(
         group_info=group_info,
         push=pushb,
         conan_remote=conan_remote,
+        conan_verbosity=conan_verbosity,
+        timings_file=timings_file,
     )
     try:
         b.build(
@@ -477,6 +503,93 @@ def pushoverview(
             click.get_current_context().exit(1)
 
 
+def _echo_merge_result(result, preview=False):
+    """Shows how merging a recipe went or, as a preview, how it would go."""
+    if result.skipped_reason:
+        click.secho(f"{result.recipe}: skipped ({result.skipped_reason})", fg="yellow")
+        return
+    if result.conflicts:
+        outcome = "merge would have conflicts" if preview else "conflicts"
+        click.secho(f"{result.recipe}: {outcome}", fg="red")
+        for c in result.conflicts:
+            click.echo(f"  {c.path}: {c.reason}")
+    else:
+        outcome = "merge would be clean" if preview else "clean merge"
+        click.secho(f"{result.recipe}: {outcome}", fg="green")
+    for action, paths in (
+        (("would add" if preview else "added"), result.added),
+        (("would remove" if preview else "removed"), result.removed),
+        (("would merge" if preview else "merged"), result.merged),
+    ):
+        for path in paths:
+            click.echo(f"  {action}: {path}")
+    for folder in result.removed_folders:
+        click.secho(
+            f"  WARNING: upstream removed the {folder} folder this recipe tracks",
+            fg="yellow",
+        )
+    for local_only in result.local_only:
+        unused = " (not used by conandata.yml)" if local_only.used is False else ""
+        click.echo(f"  not in upstream: {local_only.path}{unused}")
+    for path in result.missing_patches:
+        click.secho(
+            f"  WARNING: conandata.yml uses {path}, which doesn't exist", fg="yellow"
+        )
+    for dropped in result.dropped_versions:
+        click.secho(
+            f"  WARNING: upstream dropped {dropped.version}, still used by"
+            f" {', '.join(dropped.used_by)}: keep it in conandata.yml,"
+            " along with any files it needs (e.g. patches)",
+            fg="yellow",
+        )
+    if result.uncommitted:
+        click.secho(
+            "  WARNING: uncommitted changes, --merge will need --force", fg="yellow"
+        )
+
+
+def _preview_conandiff_merge(build_info, group, target, branch):
+    preview = conandiff_mod.run_conanmerge_preview(
+        build_info.repo_root, groups=group, targets=target, branch=branch
+    )
+    if not preview.diffs:
+        click.secho("No upstream changes found for the selected recipes.", fg="green")
+    for file_diff in preview.diffs:
+        click.secho(
+            f"\n{file_diff.recipe}: {file_diff.path} ({file_diff.status})",
+            fg="yellow",
+        )
+        if file_diff.diff:
+            click.echo(file_diff.diff)
+    for result in preview.results:
+        _echo_merge_result(result, preview=True)
+
+
+def _update_conandiff_manifest(build_info, group, target, branch, merge_report):
+    updated = conandiff_mod.run_update_manifest(
+        build_info.repo_root,
+        groups=group,
+        targets=target,
+        branch=branch,
+        merge_report=merge_report,
+    )
+    for name in updated:
+        click.secho(f"{name}: manifest sha updated", fg="green")
+    for result in merge_report.results if merge_report else []:
+        if result.conflicts:
+            click.secho(
+                f"{result.recipe}: manifest sha NOT updated, resolve the conflicts"
+                f" then run: aswfdocker conandiff --target {result.recipe}"
+                " --update-manifest",
+                fg="yellow",
+            )
+        elif not result.clean:
+            click.secho(
+                f"{result.recipe}: manifest sha NOT updated, recipe not merged",
+                fg="yellow",
+            )
+
+
 @cli.command()
 @click.option(
     "--group",
@@ -510,7 +623,8 @@ def pushoverview(
     "update_manifest",
     is_flag=True,
     default=False,
-    help="Record the latest upstream SHA in the manifest for the selected recipes.",
+    help="Record the latest upstream SHA in the manifest for the selected recipes."
+    " With --merge, only for those which merged without conflicts.",
 )
 @click.option(
     "--force",
@@ -524,7 +638,7 @@ def pushoverview(
     is_flag=True,
     default=False,
     help="With --merge, print the upstream file diff (tracked SHA vs current "
-    "upstream) without merging.",
+    "upstream) and whether it would merge cleanly, without merging.",
 )
 @pass_build_info
 def conandiff(
@@ -538,21 +652,13 @@ def conandiff(
     dry_run,
 ):
     """Check for outdated vendored Conan recipes against Conan Center Index."""
-    if do_merge and dry_run:
-        preview = conandiff_mod.run_conanmerge_preview(
-            build_info.repo_root, groups=group, targets=target, branch=branch
+    if dry_run and update_manifest:
+        raise click.UsageError(
+            "--dry-run and --update-manifest can't be used together: a dry run"
+            " doesn't merge anything to record in the manifest"
         )
-        if not preview.diffs:
-            click.secho(
-                "No upstream changes found for the selected recipes.", fg="green"
-            )
-        for file_diff in preview.diffs:
-            click.secho(
-                f"\n{file_diff.recipe}: {file_diff.path} ({file_diff.status})",
-                fg="yellow",
-            )
-            if file_diff.diff:
-                click.echo(file_diff.diff)
+    if do_merge and dry_run:
+        _preview_conandiff_merge(build_info, group, target, branch)
         return
 
     merge_report = None
@@ -565,34 +671,10 @@ def conandiff(
             force=force,
         )
         for result in merge_report.results:
-            if result.skipped_reason:
-                click.secho(
-                    f"{result.recipe}: skipped ({result.skipped_reason})", fg="yellow"
-                )
-                continue
-            if result.conflicts:
-                click.secho(f"{result.recipe}: conflicts", fg="red")
-                for c in result.conflicts:
-                    click.echo(f"  {c.path}: {c.reason}")
-            else:
-                click.secho(f"{result.recipe}: clean merge", fg="green")
-            for path in result.added:
-                click.echo(f"  added: {path}")
-            for path in result.removed:
-                click.echo(f"  removed: {path}")
-            for path in result.merged:
-                click.echo(f"  merged: {path}")
+            _echo_merge_result(result)
 
     if update_manifest:
-        updated = conandiff_mod.run_update_manifest(
-            build_info.repo_root,
-            groups=group,
-            targets=target,
-            branch=branch,
-            merge_report=merge_report,
-        )
-        for name in updated:
-            click.secho(f"{name}: manifest sha updated", fg="green")
+        _update_conandiff_manifest(build_info, group, target, branch, merge_report)
 
     if do_merge or update_manifest:
         return

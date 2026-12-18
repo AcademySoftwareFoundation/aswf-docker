@@ -93,7 +93,7 @@ Contains:
 ## [aswf/ci-osl:2027-clang21.5](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang21.5)
 
 Contains:
-* osl-1.15.9.0
+* osl-1.16.2.0
 * cuda-13.1.2
 * optix-9.1.0
 * numpy-2.4.6
@@ -102,7 +102,7 @@ Contains:
 ## [aswf/ci-osl:2027-clang22.5](https://hub.docker.com/r/aswf/ci-osl/tags?page=1&name=2027-clang22.5)
 
 Contains:
-* osl-1.15.9.0
+* osl-1.16.2.0
 * cuda-13.1.2
 * optix-9.1.0
 * numpy-2.4.6

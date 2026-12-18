@@ -167,9 +167,27 @@ class TestParseBuildOrderJson(unittest.TestCase):
             ],
         )
 
+    def test_levels_are_sorted(self):
+        self.data["order"][0].reverse()
+        self.data["order"][2].reverse()
+        order = buildorder.parse_build_order_json(self.data)
+        self.assertEqual(order.levels[0], ["pkga", "pkgb"])
+        self.assertEqual(order.levels[2], ["pkgd", "pkge"])
+
     def test_flat_order(self):
         order = buildorder.parse_build_order_json(self.data)
         self.assertEqual(order.flat_order(), ["pkga", "pkgb", "pkgc", "pkgd", "pkge"])
+
+    def test_group_by_level(self):
+        order = buildorder.parse_build_order_json(self.data)
+        self.assertEqual(
+            order.group_by_level(["pkge", "pkga", "pkgd"]),
+            [["pkga"], ["pkgd", "pkge"]],
+        )
+
+    def test_group_by_level_lists_a_name_once(self):
+        order = buildorder.BuildOrder([["pkga"], ["pkga", "pkgb"]])
+        self.assertEqual(order.group_by_level(["pkga", "pkgb"]), [["pkga"], ["pkgb"]])
 
     def test_downstream_closure_from_root(self):
         order = buildorder.parse_build_order_json(self.data)
