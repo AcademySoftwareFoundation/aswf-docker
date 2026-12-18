@@ -238,11 +238,11 @@ class TestUtilsCli(unittest.TestCase):
         pkgs = result.output.split("\n")
         self.assertGreater(len(pkgs), 20)
         clang_version = list(
-            index.Index().iter_versions(constants.ImageType.PACKAGE, "openssl")
+            index.Index().iter_versions(constants.ImageType.PACKAGE, "zlib")
         )[0]
         self.assertEqual(
             pkgs[0],
-            f"common/ci-package-openssl:{clang_version}",
+            f"common/ci-package-zlib:{clang_version}",
         )
 
     def test_cli_images(self):

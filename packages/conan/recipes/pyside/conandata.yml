@@ -1,7 +1,13 @@
 sources:
+  "6.8.5":
+    url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.5-src/pyside-setup-opensource-src-6.8.5.tar.xz"
+    sha256: "a753174e8dc5e11a4ce3605b4140365e19c0febf8f1dd79159c6ac3083a867b6"
   "6.8.3":
     url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/pyside-setup-everywhere-src-6.8.3.tar.xz"
     sha256: "d2c896f7f1a6a7ea4c9f98cfe317272fd139703ddf612b86999f09e48aeef0e6"
+  "6.5.11":
+    url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.5.11-src/pyside-setup-opensource-src-6.5.11.tar.xz"
+    sha256: "aefc4f9fd723319dbdc57e42ca846d4996ce6af1b13edeb63cb4253fdf33391b"
   "6.5.6":
     url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.5.6-src/pyside-setup-opensource-src-6.5.6.tar.xz"
     sha256: "af11a872c7ed75f54cfa088bcbf46bae14bd0d9b1ec23b08168a6fc1cdfa1fc7"
@@ -11,6 +17,9 @@ sources:
   "6.5.3":
     url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.5.3-src/pyside-setup-everywhere-src-6.5.3.tar.xz"
     sha256: "6606b1634fb2981f9ca7ce2e206cc92c252401de328df4ce23f63e8c998de8d3"
+  "5.15.19":
+    url: "https://download.qt.io/official_releases/QtForPython/pyside2/PySide2-5.15.19-src/pyside-setup-opensource-src-5.15.19.tar.xz"
+    sha256: "c5640f5fc754522d4ac4b21af89d9922f7146fd32ab62d3494f58c7c7055d4c5"
   "5.15.18":
     url: "https://download.qt.io/official_releases/QtForPython/pyside2/PySide2-5.15.18-src/pyside-setup-opensource-src-5.15.18.tar.xz"
     sha256: "aa13963698991589fdec4f19735c6fd7200b7544ba521d64a69e2cea365fd98b"
@@ -24,8 +33,14 @@ sources:
     url: "https://download.qt.io/official_releases/QtForPython/pyside2/PySide2-5.12.6-src/pyside-setup-everywhere-src-5.12.6.tar.xz"
     sha256: "53379f43891a6bc72fc344f5963d77de0916344637132aae634677dfbba185d8"
 patches:
+  "6.8.5":
+    - patch_file: "patches/libpython_conan-6.8.3.diff"
+      base_path: "pyside_src"
   "6.8.3":
     - patch_file: "patches/libpython_conan-6.8.3.diff"
+      base_path: "pyside_src"
+  "6.5.11":
+    - patch_file: "patches/libpython_conan.diff"
       base_path: "pyside_src"
   "6.5.6":
     - patch_file: "patches/libpython_conan.diff"
@@ -36,6 +51,9 @@ patches:
     - patch_file: "patches/libpython_conan.diff"
       base_path: "pyside_src"
     - patch_file: "patches/pyside_pysidesignal.diff"
+      base_path: "pyside_src"
+  "5.15.19":
+    - patch_file: "patches/python_include_dir-5.15.18.diff"
       base_path: "pyside_src"
   "5.15.18":
     - patch_file: "patches/python_include_dir-5.15.18.diff"

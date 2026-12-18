@@ -7,6 +7,7 @@ description: |
 packages:
   - minizip-ng     # upcoming OTIO versions will need this, 0.18.1 does not yet
   - opentimelineio # all dependencies will be installed except opentimelineio itself
+  - pybind11       # for build_otio.sh Python bindings: temporary until the opentimelineio recipe builds them (OTIO issue #2007)
 implicit_packages:
   - numpy
   - vfxplatform

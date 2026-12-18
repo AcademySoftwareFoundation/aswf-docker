@@ -21,10 +21,10 @@ Warning: this image does *not* contain OpenImageIO itself as it is used to *buil
 ## [aswf/ci-oiio:2023.9](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2023.9)
 
 Contains:
-* qt-5.15.18
-* libjxl-0.11.1
+* qt-5.15.19
+* libjxl-0.13.0
 * libultrahdr-1.4.0
-* openjph-0.32.0
+* openjph-0.33.0
 * openimageio-2.4.17.0
 * numpy-1.23.5
 * vfxplatform-2023
@@ -32,10 +32,10 @@ Contains:
 ## [aswf/ci-oiio:2024.13](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2024.13)
 
 Contains:
-* qt-6.5.6
-* libjxl-0.11.1
+* qt-6.5.11
+* libjxl-0.13.0
 * libultrahdr-1.4.0
-* openjph-0.32.0
+* openjph-0.33.0
 * openimageio-2.5.19.1
 * numpy-1.24.3
 * vfxplatform-2024
@@ -43,10 +43,10 @@ Contains:
 ## [aswf/ci-oiio:2025.12](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2025.12)
 
 Contains:
-* qt-6.5.6
-* libjxl-0.11.1
+* qt-6.5.11
+* libjxl-0.13.0
 * libultrahdr-1.4.0
-* openjph-0.32.0
+* openjph-0.33.0
 * openimageio-3.1.6.2
 * numpy-1.26.4
 * vfxplatform-2025
@@ -54,10 +54,10 @@ Contains:
 ## [aswf/ci-oiio:2026.10](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2026.10)
 
 Contains:
-* qt-6.8.3
-* libjxl-0.11.1
-* libultrahdr-1.4.0
-* openjph-0.32.0
+* qt-6.8.5
+* libjxl-0.13.0
+* libultrahdr-2.0.2
+* openjph-0.33.0
 * openimageio-3.1.20.0
 * numpy-2.3.2
 * vfxplatform-2026
@@ -65,10 +65,10 @@ Contains:
 ## [aswf/ci-oiio:2027.5](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2027.5)
 
 Contains:
-* qt-6.8.3
-* libjxl-0.12.0
-* libultrahdr-1.4.0
-* openjph-0.32.0
+* qt-6.8.5
+* libjxl-0.13.0
+* libultrahdr-2.0.2
+* openjph-0.33.0
 * openimageio-3.2.3.0
 * numpy-2.4.6
 * vfxplatform-2027

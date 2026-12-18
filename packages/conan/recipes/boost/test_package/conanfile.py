@@ -1,7 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/boost/all/test_package/conanfile.py
 
 import os
 from conan import ConanFile
@@ -48,6 +47,8 @@ class TestPackageConan(ConanFile):
         tc.cache_variables["WITH_PROCESS"] = not self._boost_option("without_process", True)
         tc.cache_variables["WITH_STACKTRACE"] = not self.dependencies["boost"].options.without_stacktrace
         tc.cache_variables["WITH_URL"] = not self._boost_option("without_url", True)
+        tc.cache_variables["WITH_WAVE"] = not self._boost_option("without_wave", True)
+        tc.cache_variables["WITH_MATH"] = not self._boost_option("without_math", True)
         tc.generate()
 
     def build(self):

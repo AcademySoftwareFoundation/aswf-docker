@@ -6,326 +6,79 @@ sources:
   "3.2.3.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.2.3.0/OpenImageIO-3.2.3.0.tar.gz"
     sha256: "a15fa20f58fde9647392d003957041be44bce6ff94c18e32f6b87fc013cc9f38"
-  "3.2.2.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.2.2.0/OpenImageIO-3.2.2.0.tar.gz"
-    sha256: "215b467d1e68cb3e54230b30ff1977aaf79531a3c3829dd4c5945ab685590beb"
-  "3.2.1.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.2.1.1/OpenImageIO-3.2.1.1.tar.gz"
-    sha256: "518dd997d457fa198cd4aa51a0ccf2b79a45176cf2522fe3d7392580dcb7ae11"
-  "3.2.0.4":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.2.0.4-beta2/OpenImageIO-3.2.0.4-beta2.tar.gz"
-    sha256: "77ce1dcbb5f1f359f4e16f514bfae965b067105de6218fa6dbc59cef602a0591"
   "3.1.20.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.20.0/OpenImageIO-3.1.20.0.tar.gz"
     sha256: "17938e8053fbc0a510c1d70de4d25c0bbc309ae1221c85b8df228b53219a52c8"
-  "3.1.19.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.19.0/OpenImageIO-3.1.19.0.tar.gz"
-    sha256: "10b2a61db5df5e34465640abd5c889ff3dfb1d893d207428c42a3d64e5e039f6"
-  "3.1.18.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.18.1/OpenImageIO-3.1.18.1.tar.gz"
-    sha256: "a4c9f36c8d0fd6ea6bd1204981ac4a5c232027d46c485b6d1f384687c3f9d4a4"
-  "3.1.17.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.17.0/OpenImageIO-3.1.17.0.tar.gz"
-    sha256: "9cc504323ea4653f8faaddbaa6be3058c8523194a9a71e21b9d8ce94c8971575"
-  "3.1.16.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.1.16.0.tar.gz"
-    sha256: "5af7221be05bbe69d7ec4eb74b5656c6d15b8d1a332410d6af937b1df48647c0"
-  "3.1.15.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.15.0/OpenImageIO-3.1.15.0.tar.gz"
-    sha256: "2c17eb34aa9d645629caf26a1c90e14556ae558f429e1ff6f0e41fbe4c80d42e"
-  "3.1.14.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.14.1/OpenImageIO-3.1.14.1.tar.gz"
-    sha256: "747341fd98f10d82868ec7663f1f3763cf6fb9acf8a2ed81fc3f25256ef019be"
-  "3.1.13.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.13.1/OpenImageIO-3.1.13.1.tar.gz"
-    sha256: "b0d81f4f041fd72f034bd2a6c5ad9db1880008f67af101233cf3992f9e59217f"
-  "3.1.12.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.12.0/OpenImageIO-3.1.12.0.tar.gz"
-    sha256: "704511376faf32767cdcd9aa9a6d0be2b03b91f849ad9008227dc9f0e14bc265"
-  "3.1.10.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.0.15.0/OpenImageIO-3.0.15.0.tar.gz"
-    sha256: "f1c07ca0f80c0ef6cd87386d4afcb6a3cc3e42fede02ec42bbe11fd2ce70cf70"
-  "3.1.7.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.7.0/OpenImageIO-3.1.7.0.tar.gz"
-    sha256: "d9b49b568c36993f6b3849bfafd9ac3178a56ff57efd8bd2c1dd81f7ae3ee318"
   "3.1.6.2":
     url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v3.1.6.2/OpenImageIO-3.1.6.2.tar.gz"
     sha256: "a78156112c03b669827115ac34102b358569dc6d6872a45db719617eff33360b"
-  "3.0.9.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.9.1.tar.gz"
-    sha256: "bbc5db069b7d8e4e2fccf994d55a262953057745a5e398e44a2e5235a8736d1d"
-  "3.0.8.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.8.1.tar.gz"
-    sha256: "1b9b0d27e802243c1aa490b951580d10e8be645459f8080bfa0ed6f213e1082a"
-  "3.0.7.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.7.0.tar.gz"
-    sha256: "2798e398b6ffd836ba7810e8ea510902a4aabc4a373ca0523a3f0d830c5eb103"
-  "3.0.6.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.6.1.tar.gz"
-    sha256: "4d0fb92e4964f79dfaed77ac73f1a7f754c671a9f5ad29c7950c0844916ce5f5"
-  "3.0.6.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.6.0.tar.gz"
-    sha256: "670f8753d5604beb4a17e5279fb1948fa978bc72d8e0991103ddbbfea54df1b5"
-  "3.0.5.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.5.0.tar.gz"
-    sha256: "340bb14a084d94918de8d46af14e361168215430f3dd6c336b2ffb895fe9d5cb"
-  "3.0.4.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.4.0.tar.gz"
-    sha256: "dd481071d532c1ab38242011bb7af16f6ec7d915c58cada9fb78ed72b402ebc5"
-  "3.0.1.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v3.0.1.0.tar.gz"
-    sha256: "7f84c2b9c13be74c4a187fefe3844b391374ba329aa63fbbca21fa232e43c87b"
   "2.5.19.1":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.19.1.tar.gz"
-    sha256: "adb73f270f2eaae81c3c7cde311239944ae9faf6d206552da4ee12d746628b26"
-  "2.5.19.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.19.0.tar.gz"
-    sha256: "108bb43da6ba7dedf9197886ce5cc45771f1bbf62d88bcab8b080dd549cef03c"
-  "2.5.17.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.17.0.tar.gz"
-    sha256: "9cf1b98762ce5aa5f3f7cd34672549034f5716da1eba26eb5173c18aa21e6583"
-  "2.5.16.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.16.0.tar.gz"
-    sha256: "e5438e28d34a5b0a09428ed77ec310edd47c141db1b259364859110847e161e7"
-  "2.5.15.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.15.0.tar.gz"
-    sha256: "7779ef2c3d03c5ed95e13ff292de85c3f8cee301cd46baad0d2dc83c93bfe85c"
-  "2.5.14.0":
-    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.14.0.tar.gz"
-    sha256: "0e74372c658f083820872311d126867f10d59b526a856672746de7b2c772034d"
+    # ASWF: prefer the project's own release tarball to the auto-generated archive
+    url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/releases/download/v2.5.19.1/OpenImageIO-2.5.19.1.tar.gz"
+    sha256: "8e3d7473d7a42e527426c38c35187519488ea2a34e994782bd3e6504a209719f"
   "2.4.17.0":
     url: "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.4.17.0.tar.gz"
     sha256: "7fe81d8e5bce30cc4a212f020ac3cc4344e6b7c1c0842475e3a048515099c65c"
 
 patches:
   "3.2.3.0":
+    # ASWF: link compiled fmt instead of fmt-header-only, don't need OpenGL find for iv, skip the testtex test tool
     - patch_file: "patches/3.2.2.0-cmake-fmt.patch"
       patch_description: "fmt vs fmt-header-only"
       patch_type: "conan"
+    # ASWF: the command line tools use OpenEXR directly, which our shared builds don't propagate through OpenImageIO
     - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
       patch_description: "Link binaries against libdeflate"
       patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.2.2.0":
-    - patch_file: "patches/3.2.2.0-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.2.1.1":
-    - patch_file: "patches/3.2.0.5-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.2.0.4":
-    - patch_file: "patches/3.2.0.4-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
+    # ASWF: use the CMake variable and target names our Conan packages provide (LibRaw, OpenJPEG, ...)
     - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
       patch_description: "Find local builds of LibRaw, OpenJPEG"
       patch_type: "conan"
   "3.1.20.0":
+    # ASWF: link compiled fmt instead of fmt-header-only, don't need OpenGL find for iv, skip the testtex test tool
     - patch_file: "patches/3.1.19.0-cmake-fmt.patch"
       patch_description: "fmt vs fmt-header-only"
       patch_type: "conan"
+    # ASWF: the command line tools use OpenEXR directly, which our shared builds don't propagate through OpenImageIO
     - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
       patch_description: "Link binaries against libdeflate"
       patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.19.0":
-    - patch_file: "patches/3.1.19.0-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.18.1":
-    - patch_file: "patches/3.1.18.1-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.17.0":
-    - patch_file: "patches/3.1.17.0-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.16.0":
-    - patch_file: "patches/3.1.16.0-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.15.0":
-    - patch_file: "patches/3.1.13.1-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.14.1":
-    - patch_file: "patches/3.1.13.1-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.13.1":
-    - patch_file: "patches/3.1.13.1-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.13.1-utils-includes-libs.patch"
-      patch_description: "Link binaries against libdeflate"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.12.0":
-    - patch_file: "patches/3.1.10.0-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.8.1-utils-includes-libs.patch"
-      patch_description: "Missing includes and libs for binaries"
-      patch_type: "conan"
-    - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.1.10.0":
-    - patch_file: "patches/3.1.10.0-cmake-fmt.patch"
-      patch_description: "fmt vs fmt-header-only"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.8.1-utils-includes-libs.patch"
-      patch_description: "Missing includes and libs for binaries"
-      patch_type: "conan"
+    # ASWF: use the CMake variable and target names our Conan packages provide (LibRaw, OpenJPEG, ...)
     - patch_file: "patches/3.1.10.0-raw-jp2k-cmake.patch"
       patch_description: "Find local builds of LibRaw, OpenJPEG"
       patch_type: "conan"
   "3.1.6.2":
+    # ASWF: link compiled fmt instead of fmt-header-only, don't need OpenGL find for iv, skip the testtex test tool
     - patch_file: "patches/3.1.6.2-cmake-fmt.patch"
       patch_description: "fmt vs fmt-header-only"
       patch_type: "conan"
+    # ASWF: the command line tools use OpenEXR directly, which our shared builds don't propagate through OpenImageIO
     - patch_file: "patches/3.1.6.2-utils-includes-libs.patch"
       patch_description: "Link binaries against libdeflate"
       patch_type: "conan"
+    # ASWF: use the CMake variable and target names our Conan packages provide (LibRaw, OpenJPEG, ...)
     - patch_file: "patches/3.1.6.2-raw-jp2k-cmake.patch"
       patch_description: "Find local builds of LibRaw, OpenJPEG"
       patch_type: "conan"
-  "3.0.9.1":
-    - patch_file: "patches/3.0.6.1-cmake-fmt.patch"
-      patch_description: "Deal with generator expression from fmt Conan package"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.8.1-utils-includes-libs.patch"
-      patch_description: "Missing includes and libs for binaries"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.8.1-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.0.8.1":
-    - patch_file: "patches/3.0.6.1-cmake-fmt.patch"
-      patch_description: "Deal with generator expression from fmt Conan package"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.8.1-utils-includes-libs.patch"
-      patch_description: "Missing includes and libs for binaries"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.8.1-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "3.0.6.1":
-    - patch_file: "patches/3.0.6.1-cmake-fmt.patch"
-      patch_description: "Deal with generator expression from fmt Conan package"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.6.1-imath-includes.txt"
-      patch_description: "Missing includes when Imath from Conan package"
-      patch_type: "conan"
-  "3.0.5.0":
-    - patch_file: "patches/3.0.5.0-cmake-fmt.patch"
-      patch_description: "Deal with generator expression from fmt Conan package"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.5.0-imath-includes.txt"
-      patch_description: "Missing includes when Imath from Conan package"
-      patch_type: "conan"
-  "3.0.4.0":
-    - patch_file: "patches/3.0.4.0-cmake-fmt.patch"
-      patch_description: "Deal with generator expression from fmt Conan package"
-      patch_type: "conan"
-    - patch_file: "patches/3.0.4.0-imath-includes.txt"
-      patch_description: "Missing includes when Imath from Conan package"
-      patch_type: "conan"
   "2.5.19.1":
+    # ASWF: use the CMake targets of our Conan packages instead of OIIO's own find modules
     - patch_file: "patches/2.5.19.1-cmake-targets.patch"
       patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
       patch_type: "conan"
+    # ASWF: use the CMake variable and target names our Conan packages provide (LibRaw, OpenJPEG, ...)
     - patch_file: "patches/2.5.19.0-raw-jp2k-cmake.patch"
       patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "2.5.19.0":
-    - patch_file: "patches/2.5.19.0-cmake-targets.patch"
-      patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
-      patch_type: "conan"
-    - patch_file: "patches/2.5.19.0-raw-jp2k-cmake.patch"
-      patch_description: "Find local builds of LibRaw, OpenJPEG"
-      patch_type: "conan"
-  "2.5.17.0":
-    - patch_file: "patches/2.5.17.0-cmake-targets.patch"
-      patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
-      patch_type: "conan"
-  "2.5.16.0":
-    - patch_file: "patches/2.5.14.0-cmake-targets.patch"
-      patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
-      patch_type: "conan"
-  "2.5.15.0":
-    - patch_file: "patches/2.5.14.0-cmake-targets.patch"
-      patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
-      patch_type: "conan"
-  "2.5.14.0":
-    - patch_file: "patches/2.5.14.0-cmake-targets.patch"
-      patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
       patch_type: "conan"
   "2.4.17.0":
+    # ASWF: use the CMake targets of our Conan packages instead of OIIO's own find modules
     - patch_file: "patches/2.4.17.0-cmake-targets.patch"
       patch_description: "Ensure project builds correctly with Conan (don't pick up disabled dependencies from the system, fix different spelling of libraries)"
       patch_type: "conan"
+    # ASWF: use the CMake variable and target names our Conan packages provide (LibRaw, OpenJPEG, ...)
     - patch_file: "patches/2.4.17.0-raw-jp2k-cmake.patch"
       patch_description: "Find local builds of LibRaw, OpenJPEG"
       patch_type: "conan"
+    # ASWF: we build 2.4 against fmt 11
     - patch_file: "patches/2.4.17.0-fmt11-const-format.patch"
       patch_type: "conan"
       patch_description: "Fix const correctness for fmt 11"

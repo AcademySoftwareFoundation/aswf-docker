@@ -109,6 +109,7 @@ def _real_cci_github_no_network():
     gh.repo = mock.MagicMock()
     gh._commit_sha_cache = {}
     gh._blob_cache = {}
+    gh._tree_cache = {}
     return gh
 
 
@@ -252,8 +253,8 @@ class TestResolveRecipeNames(unittest.TestCase):
             conandiff._resolve_recipe_names(["not-a-real-group"], [])
 
     def test_group_and_target_combined(self):
-        names = conandiff._resolve_recipe_names(["base1"], ["zlib", "b2"])
-        self.assertEqual(sorted(names), ["b2", "zlib"])
+        names = conandiff._resolve_recipe_names(["base1"], ["zstd", "b2"])
+        self.assertEqual(sorted(names), ["b2", "zstd"])
 
 
 class TestIterFolderShas(unittest.TestCase):
@@ -747,6 +748,7 @@ class TestConandiffCli(unittest.TestCase):
 
     def test_merge_dry_run_shows_upstream_diff_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
+            _init_git_repo(tmp)
             self._init_repo(tmp)
             fake_gh = _FakeCCIGitHub()
             fake_gh.trees[("recipes/zlib/all", "OLD")] = {"conanfile.py": "base"}
@@ -770,11 +772,269 @@ class TestConandiffCli(unittest.TestCase):
             self.assertEqual(result.exit_code, 0, msg=result.output)
             self.assertIn("-B", result.output)
             self.assertIn("+B2", result.output)
+            self.assertIn("zlib: merge would have conflicts", result.output)
+            self.assertIn("  conanfile.py: merge conflict", result.output)
+            self.assertIn("uncommitted changes", result.output)
             recipe_dir = os.path.join(tmp, "packages", "conan", "recipes", "zlib")
             with open(
                 os.path.join(recipe_dir, "conanfile.py"), "r", encoding="utf-8"
             ) as f:
                 self.assertEqual(f.read(), "content\n")
+
+    def _merge_and_update_manifest(self, tmp, local, theirs):
+        """Run conandiff --merge --update-manifest on a committed zlib recipe."""
+        _init_git_repo(tmp)
+        self._init_repo(tmp)
+        recipe = os.path.join(tmp, "packages/conan/recipes/zlib/conanfile.py")
+        _write(recipe, "A\n")
+        _commit_all(tmp)
+        if local is not None:
+            _write(recipe, local)
+            _commit_all(tmp, "local change")
+        else:
+            _write(recipe, "uncommitted\n")
+        fake_gh = _FakeCCIGitHub()
+        fake_gh.trees[("recipes/zlib/all", "OLD")] = {"conanfile.py": "base"}
+        fake_gh.trees[("recipes/zlib/all", "NEWREF")] = {"conanfile.py": "theirs"}
+        fake_gh.blobs["base"] = b"A\n"
+        fake_gh.blobs["theirs"] = theirs
+        fake_gh.folder_commits[("recipes/zlib/all", "master")] = [_FakeCommit("NEW")]
+        with mock.patch.object(conandiff, "CCIGitHub", return_value=fake_gh):
+            result = CliRunner().invoke(
+                aswfdocker.cli,
+                ["-r", tmp, "conandiff", "--target", "zlib"]
+                + ["--merge", "--update-manifest"],
+            )
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        sha = conandiff.load_upstream_data(tmp)["recipes"]["zlib"]["sha"]
+        return result.output, sha
+
+    def test_merge_update_manifest_clean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, sha = self._merge_and_update_manifest(
+                tmp, "# header\n\n\n\nA\n", b"A\nB\n"
+            )
+        self.assertIn("zlib: clean merge", output)
+        self.assertIn("zlib: manifest sha updated", output)
+        self.assertNotIn("NOT updated", output)
+        self.assertEqual(sha, "NEW")
+
+    def test_merge_update_manifest_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, sha = self._merge_and_update_manifest(tmp, "local\n", b"theirs\n")
+        self.assertIn("zlib: conflicts", output)
+        self.assertIn("zlib: manifest sha NOT updated, resolve the conflicts", output)
+        self.assertIn("conandiff --target zlib --update-manifest", output)
+        self.assertEqual(sha, "OLD")
+
+    def test_merge_update_manifest_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, sha = self._merge_and_update_manifest(tmp, None, b"theirs\n")
+        self.assertIn("zlib: skipped", output)
+        self.assertIn("zlib: manifest sha NOT updated, recipe not merged", output)
+        self.assertEqual(sha, "OLD")
+
+    def test_dry_run_update_manifest_errors(self):
+        for flags in (["--merge"], []):
+            with self.subTest(flags=flags), tempfile.TemporaryDirectory() as tmp:
+                self._init_repo(tmp)
+                with mock.patch.object(conandiff, "CCIGitHub") as gh:
+                    result = CliRunner().invoke(
+                        aswfdocker.cli,
+                        ["-r", tmp, "conandiff", "--target", "zlib"]
+                        + ["--dry-run", "--update-manifest", *flags],
+                    )
+                gh.assert_not_called()
+                self.assertEqual(result.exit_code, 2, msg=result.output)
+                self.assertIn("can't be used together", result.output)
+                sha = conandiff.load_upstream_data(tmp)["recipes"]["zlib"]["sha"]
+                self.assertEqual(sha, "OLD")
+
+
+class TestDroppedVersions(unittest.TestCase):
+    """Upstream replaces 1.3 with 1.4, versions.yaml still pins 1.3."""
+
+    BASE = b'sources:\n  "1.3":\n    url: "a"\n  "1.2":\n    url: "b"\n'
+    THEIRS = b'sources:\n  "1.4":\n    url: "c"\n'
+
+    def _run(self, tmp, *flags, pinned):
+        _init_git_repo(tmp)
+        conandiff.save_upstream_data(
+            tmp, {"recipes": {"zlib": {"class": "cci", "folder": "all", "sha": "OLD"}}}
+        )
+        conandata = os.path.join(tmp, "packages/conan/recipes/zlib/conandata.yml")
+        # Merges cleanly, the header is the only local change
+        _write(conandata, b"# header\n\n\n\n" + self.BASE)
+        _commit_all(tmp)
+        fake_gh = _FakeCCIGitHub()
+        fake_gh.trees[("recipes/zlib/all", "OLD")] = {"conandata.yml": "base"}
+        fake_gh.trees[("recipes/zlib/all", "NEWREF")] = {"conandata.yml": "theirs"}
+        fake_gh.blobs["base"] = b"\n\n\n" + self.BASE
+        fake_gh.blobs["theirs"] = b"\n\n\n" + self.THEIRS
+        with (
+            mock.patch.object(conandiff, "CCIGitHub", return_value=fake_gh),
+            mock.patch.object(conandiff, "_pinned_versions", return_value=pinned),
+        ):
+            result = CliRunner().invoke(
+                aswfdocker.cli,
+                ["-r", tmp, "conandiff", "--target", "zlib", "--merge", *flags],
+            )
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        with open(conandata, "rb") as f:
+            return result.output, f.read()
+
+    def test_preview_warns_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, content = self._run(
+                tmp, "--dry-run", pinned={"1.3": ["2026", "2027"]}
+            )
+        self.assertIn("zlib: merge would be clean", output)
+        self.assertIn("  would merge: conandata.yml", output)
+        self.assertIn("upstream dropped 1.3, still used by 2026, 2027", output)
+        self.assertNotIn("uncommitted", output)
+        self.assertIn(b'"1.3"', content)
+
+    def test_merge_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, content = self._run(tmp, pinned={"1.3": ["2027"]})
+        self.assertIn("zlib: clean merge", output)
+        self.assertIn("upstream dropped 1.3, still used by 2027", output)
+        self.assertNotIn(b'"1.3"', content)
+
+    def test_unused_or_local_only_versions_not_reported(self):
+        # 1.2 is dropped but unused, 1.1 was never upstream
+        with tempfile.TemporaryDirectory() as tmp:
+            output, _ = self._run(tmp, pinned={"1.4": ["2027"], "1.1": ["2023"]})
+        self.assertNotIn("upstream dropped", output)
+
+    def test_version_moved_to_another_folder_not_reported(self):
+        fake_gh = _FakeCCIGitHub()
+        fake_gh.blobs.update(base=self.BASE, theirs=self.THEIRS, empty=b"")
+        trees = [
+            ({"conandata.yml": "base"}, {"conandata.yml": "theirs"}),
+            ({"conandata.yml": "empty"}, {"conandata.yml": "base"}),
+        ]
+        with mock.patch.object(
+            conandiff, "_pinned_versions", return_value={"1.3": ["2027"]}
+        ):
+            find = conandiff._find_dropped_versions
+            self.assertEqual(find(fake_gh, "zlib", trees), [])
+            # Whereas it's reported when the folder is removed altogether
+            dropped = find(fake_gh, "zlib", [({"conandata.yml": "base"}, {})])
+        self.assertEqual([d.version for d in dropped], ["1.3"])
+
+    def test_pinned_versions(self):
+        zlib = conandiff._pinned_versions("zlib")
+        self.assertIn("2027", [y for years in zlib.values() for y in years])
+        # Built once per clang version
+        clang = conandiff._pinned_versions("clang")
+        for used_by in clang.values():
+            for version in used_by:
+                self.assertIn("-clang", version)
+
+
+class TestLocalOnlyFiles(unittest.TestCase):
+    """Upstream replaces old.patch with new.patch, which conandata.yml uses."""
+
+    CONANDATA = 'patches:\n  "1.4":\n    - patch_file: "patches/{}"\n'
+
+    def _run(self, tmp, *flags, local_patch="new.patch"):
+        _init_git_repo(tmp)
+        conandiff.save_upstream_data(
+            tmp, {"recipes": {"zlib": {"class": "cci", "folder": "all", "sha": "OLD"}}}
+        )
+        recipe_dir = os.path.join(tmp, "packages/conan/recipes/zlib")
+        _write(
+            os.path.join(recipe_dir, "conandata.yml"),
+            self.CONANDATA.format(local_patch),
+        )
+        _write(os.path.join(recipe_dir, "patches/old.patch"), "old\n")
+        _write(os.path.join(recipe_dir, "patches/ours.patch"), "ours\n")
+        _write(os.path.join(recipe_dir, "patches/stale.patch"), "stale\n")
+        _write(os.path.join(recipe_dir, "test_v1_package/conanfile.py"), "v1\n")
+        _commit_all(tmp)
+        fake_gh = _FakeCCIGitHub()
+        fake_gh.trees[("recipes/zlib/all", "OLD")] = {
+            "conandata.yml": "data",
+            "patches/old.patch": "old",
+        }
+        fake_gh.trees[("recipes/zlib/all", "NEWREF")] = {
+            "conandata.yml": "data",
+            "patches/new.patch": "new",
+        }
+        fake_gh.blobs.update(old=b"old\n", new=b"new\n")
+        with mock.patch.object(conandiff, "CCIGitHub", return_value=fake_gh):
+            result = CliRunner().invoke(
+                aswfdocker.cli,
+                ["-r", tmp, "conandiff", "--target", "zlib", "--merge", *flags],
+            )
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        return result.output
+
+    def test_merge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = self._run(tmp)
+        self.assertIn("  removed: patches/old.patch", output)
+        self.assertIn(
+            "  not in upstream: patches/stale.patch (not used by conandata.yml)",
+            output,
+        )
+        self.assertIn("  not in upstream: test_v1_package/conanfile.py\n", output)
+        self.assertNotIn("not in upstream: patches/new.patch", output)
+        self.assertNotIn("not in upstream: patches/old.patch", output)
+        self.assertNotIn("doesn't exist", output)
+
+    def test_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = self._run(tmp, "--dry-run")
+        self.assertIn("  would remove: patches/old.patch", output)
+        self.assertIn("  not in upstream: patches/ours.patch (not used", output)
+
+    def test_patch_used_by_conandata_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = self._run(tmp, local_patch="old.patch")
+        self.assertIn(
+            "conandata.yml uses patches/old.patch, which doesn't exist", output
+        )
+        # new.patch, added by the merge, isn't used yet but is upstream's
+        self.assertNotIn("not in upstream: patches/new.patch", output)
+
+    def test_unreadable_conandata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = conandiff.RecipeMergeResult(recipe="zlib")
+            _write(os.path.join(tmp, "conandata.yml"), "<<<<<<< ours\n: [\n")
+            _write(os.path.join(tmp, "patches/a.patch"), "a\n")
+            conandiff._check_local_files(result, tmp, {"conandata.yml": "x"})
+        self.assertEqual(
+            result.local_only, [conandiff.LocalOnlyFile("patches/a.patch", None)]
+        )
+        self.assertEqual(result.missing_patches, [])
+
+    def test_removed_folder_reported_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _init_git_repo(tmp)
+            conandiff.save_upstream_data(
+                tmp,
+                {"recipes": {"zlib": {"class": "cci", "folder": "all", "sha": "OLD"}}},
+            )
+            recipe_dir = os.path.join(tmp, "packages/conan/recipes/zlib")
+            _write(os.path.join(recipe_dir, "conanfile.py"), "ours\n")
+            _write(os.path.join(recipe_dir, "test_package/conanfile.py"), "test\n")
+            _commit_all(tmp)
+            fake_gh = _FakeCCIGitHub()
+            fake_gh.trees[("recipes/zlib/all", "OLD")] = {"conanfile.py": "base"}
+            fake_gh.blobs["base"] = b"base\n"
+            with mock.patch.object(conandiff, "CCIGitHub", return_value=fake_gh):
+                output = (
+                    CliRunner()
+                    .invoke(
+                        aswfdocker.cli,
+                        ["-r", tmp, "conandiff", "--target", "zlib", "--merge"],
+                    )
+                    .output
+                )
+        self.assertIn("upstream removed the all folder this recipe tracks", output)
+        self.assertNotIn("not in upstream", output)
 
 
 if __name__ == "__main__":

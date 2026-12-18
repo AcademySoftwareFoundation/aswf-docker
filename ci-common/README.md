@@ -21,7 +21,7 @@ Contains: GCC, Clang, CMake, Ninja, ccache and all base OS libraries
 
 Contains:
 * clang-14.0.6
-* cmake-3.31.11
+* cmake-3.31.12
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
@@ -36,7 +36,7 @@ Contains:
 
 Contains:
 * clang-15.0.7
-* cmake-3.31.11
+* cmake-3.31.12
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
@@ -51,7 +51,7 @@ Contains:
 
 Contains:
 * clang-16.0.6
-* cmake-3.31.11
+* cmake-3.31.12
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
@@ -66,7 +66,7 @@ Contains:
 
 Contains:
 * clang-17.0.6
-* cmake-3.31.11
+* cmake-3.31.12
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
@@ -81,7 +81,7 @@ Contains:
 
 Contains:
 * clang-18.1.8
-* cmake-3.31.11
+* cmake-3.31.12
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
@@ -96,7 +96,7 @@ Contains:
 
 Contains:
 * clang-19.1.7
-* cmake-3.31.11
+* cmake-3.31.12
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
@@ -111,7 +111,7 @@ Contains:
 
 Contains:
 * clang-19.1.7
-* cmake-4.0.6
+* cmake-4.0.7
 * ninja-1.13.2
 * cuda-12.9.2
 * optix-8.0.0
@@ -125,8 +125,8 @@ Contains:
 ## [aswf/ci-common:2026-clang20.10](https://hub.docker.com/r/aswf/ci-common/tags?page=1&name=2026-clang20.10)
 
 Contains:
-* clang-20.1.7
-* cmake-4.0.6
+* clang-20.1.8
+* cmake-4.0.7
 * ninja-1.13.2
 * cuda-12.9.2
 * optix-8.0.0
@@ -141,7 +141,7 @@ Contains:
 
 Contains:
 * clang-21.1.8
-* cmake-4.3.3
+* cmake-4.5.1
 * ninja-1.13.2
 * cuda-13.1.2
 * optix-9.1.0
@@ -155,8 +155,8 @@ Contains:
 ## [aswf/ci-common:2027-clang22.5](https://hub.docker.com/r/aswf/ci-common/tags?page=1&name=2027-clang22.5)
 
 Contains:
-* clang-22.1.7
-* cmake-4.3.3
+* clang-22.1.8
+* cmake-4.5.1
 * ninja-1.13.2
 * cuda-13.1.2
 * optix-9.1.0

@@ -56,8 +56,12 @@ EOF
 
 fi
 
+cuda_ptx_args=()
 if [[ ${ASWF_CUDA_VERSION%%.*} -ge 13 ]]; then
     CUDA_TARGET_ARCH=sm_75
+    # OSL 1.16+ pins the PTX ISA version to match its sm_60 default, sm_75 needs PTX 6.3+
+    # (older OSL versions ignore this variable)
+    cuda_ptx_args=(-DCUDA_PTX_MIN_VERSION=63)
 else
     CUDA_TARGET_ARCH=sm_50
 fi
@@ -74,6 +78,7 @@ cmake -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
       -DOPTIX_VERSION="${ASWF_OPTIX_VERSION}" \
       -DOPTIXHOME="${ASWF_INSTALL_PREFIX}/NVIDIA-OptiX-SDK-${ASWF_OPTIX_VERSION}" \
       -DCUDA_TARGET_ARCH=${CUDA_TARGET_ARCH} \
+      "${cuda_ptx_args[@]}" \
       -DPYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
       ../.
 cmake --build . -j"$(nproc)"

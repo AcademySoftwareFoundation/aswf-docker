@@ -23,7 +23,7 @@ Warning: this image does *not* contain OpenRV itself as it is used to *build* Op
 Contains:
 * cpython-3.11.17
 * expat-2.6.4
-* qt-6.5.6
+* qt-6.5.11
 * numpy-1.24.3
 * vfxplatform-2024
 
@@ -32,7 +32,7 @@ Contains:
 Contains:
 * cpython-3.11.17
 * expat-2.6.4
-* qt-6.5.6
+* qt-6.5.11
 * numpy-1.26.4
 * vfxplatform-2025
 
@@ -40,8 +40,8 @@ Contains:
 
 Contains:
 * cpython-3.13.17
-* expat-2.7.1
-* qt-6.8.3
+* expat-2.11.0
+* qt-6.8.5
 * numpy-2.3.2
 * vfxplatform-2026
 
@@ -49,8 +49,8 @@ Contains:
 
 Contains:
 * cpython-3.13.17
-* expat-2.8.4
-* qt-6.8.3
+* expat-2.11.0
+* qt-6.8.5
 * numpy-2.4.6
 * vfxplatform-2027
 

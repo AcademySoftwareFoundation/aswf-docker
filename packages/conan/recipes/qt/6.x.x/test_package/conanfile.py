@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/9a66422e07df06d2c502501de6e00b8b1213b563/recipes/qt/6.x.x/test_package/conanfile.py
 
 import os
 import textwrap
@@ -88,3 +86,11 @@ Prefix = {path}""")
             if self.settings.os == "Macos":
                 bin_macos_path = os.path.join(self.cpp.build.bindirs[0], "test_macos_bundle.app", "Contents", "MacOS", "test_macos_bundle")
                 self.run(bin_macos_path, env="conanrun")
+
+        # Check that the directory exposed in the configuration exists and includes moc.
+        # When cross building, the tools come from the build context
+        qt = self.dependencies.build["qt"] if "qt" in self.dependencies.build else self.dependencies.host["qt"]
+        qt_tools_dir = qt.conf_info.get("user.qt:tools_directory")
+        assert os.path.isdir(qt_tools_dir)
+        moc = os.path.join(qt_tools_dir, "moc.exe" if self.settings_build.os == "Windows" else "moc")
+        assert os.path.exists(moc)

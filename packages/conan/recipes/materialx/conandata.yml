@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/383c5be6372dffa0639cad9566bb224db168b540/recipes/materialx/all/conandata.yml
 
 sources:
   "1.39.5":
@@ -12,8 +10,8 @@ sources:
     url: "https://github.com/AcademySoftwareFoundation/MaterialX/releases/download/v1.39.4/MaterialX-1.39.4.tar.gz"
     sha256: "5335565de46195031763951d7bec29a3a2fa96656d9cf3972e1408b2578f7ebe"
   "1.39.3":
-    url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.39.3.tar.gz"
-    sha256: "1f299d14c1243a4834e2363921d98465cc002b37e7f5cddb6f8747ab58fbf6d1"
+    url: "https://github.com/AcademySoftwareFoundation/MaterialX/releases/download/v1.39.3/MaterialX-1.39.3.tar.gz"
+    sha256: "a72ac8470dea1148c0258d63b5b34605cbac580e4a3f2c624c5bdf4df7204363"
   "1.39.2":
     url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.39.2.tar.gz"
     sha256: "2816ca27398f8199106606368c07b379e4751cda0c63a99c8a735a05f62f98bd"

@@ -4,6 +4,8 @@
 CI Image and Package Builder
 """
 
+import functools
+import json
 import logging
 import subprocess
 import os
@@ -14,6 +16,7 @@ import uuid
 
 from aswfdocker import (
     bake,
+    buildlog,
     buildorder,
     constants,
     aswfinfo,
@@ -44,6 +47,8 @@ class Builder:
         group_info: groupinfo.GroupInfo,
         push: bool = False,
         conan_remote: str = constants.CONAN_REMOTE_AUTO,
+        conan_verbosity: str = buildlog.CONAN_VERBOSITY_AUTO,
+        timings_file: typing.Optional[str] = None,
     ):
         self.push = push
         self.build_info = build_info
@@ -57,6 +62,9 @@ class Builder:
         # must never replay one from its layer cache.
         self.conan_nonce = uuid.uuid4().hex
         self._git_provenance_cache: typing.Optional[typing.Dict[str, str]] = None
+        self.conan_verbosity = buildlog.resolve_conan_verbosity(conan_verbosity)
+        # Where to also write the package build timings as JSON, if anywhere.
+        self.timings_file = timings_file
 
     def _git_provenance(self) -> typing.Dict[str, str]:
         if self._git_provenance_cache is None:
@@ -107,6 +115,7 @@ class Builder:
                         ),
                         "ASWF_CONAN_PUSH": "TRUE" if self.push else "",
                         "ASWF_CONAN_NONCE": self.conan_nonce,
+                        "ASWF_CONAN_VERBOSITY": self.conan_verbosity,
                         # Recorded in each built package's Conan metadata by
                         # the hook_aswf_provenance hook, for image SBOMs.
                         **self._git_provenance(),
@@ -213,13 +222,12 @@ class Builder:
 
         path = self.make_bake_jsonfile(build_missing)
         if path:
-            if self.group_info.type == constants.ImageType.IMAGE:
-                self._run(
-                    bake.bake_command(
-                        path, build_targets=[], overrides={}, progress=progress
-                    ),
-                    dry_run=dry_run,
+            if not dry_run:
+                buildlog.emit(
+                    f"Runner: {buildlog.describe_runner(buildlog.runner_info())}"
                 )
+            if self.group_info.type == constants.ImageType.IMAGE:
+                self._build_images(path, dry_run, progress)
             else:
                 self._build_conan_packages(
                     images_and_versions,
@@ -228,6 +236,41 @@ class Builder:
                     progress,
                     selection or PackageSelection(),
                 )
+
+    def _build_images(self, bake_jsonfile: str, dry_run: bool, progress: str) -> None:
+        """Builds every image target of the bake file in a single (parallel)
+        docker buildx bake call. Their output is interleaved, so the whole
+        call is one log section: the images it builds with their tags are
+        listed first, and an end banner gives its result and duration."""
+        runcmd = bake.bake_command(
+            bake_jsonfile, build_targets=[], overrides={}, progress=progress
+        )
+        if dry_run:
+            self._run(runcmd, dry_run=True)
+            return
+        with open(bake_jsonfile, encoding="utf-8") as f:
+            targets = json.load(f)["target"]
+        what = f"{' '.join(self.group_info.names)} {' '.join(self.group_info.versions)}"
+        count = f"{len(targets)} image{'' if len(targets) == 1 else 's'}"
+        buildlog.emit(f"{what}: {count} to build in parallel")
+        for name in sorted(targets):
+            buildlog.emit(f"  {name}: {', '.join(targets[name].get('tags', []))}")
+        start = buildlog.utc_now()
+        result = "FAILED"
+        try:
+            with buildlog.section(
+                f"{what}: building {count} at {buildlog.format_time(start)}"
+            ):
+                self._run(runcmd, dry_run=False)
+            result = "built"
+        finally:
+            duration = buildlog.format_duration(
+                (buildlog.utc_now() - start).total_seconds()
+            )
+            buildlog.emit(
+                f"{what}: {result} {count} "
+                f"{'in' if result == 'built' else 'after'} {duration}"
+            )
 
     def _conan_build_passes(
         self, images_and_versions: typing.Sequence[typing.Tuple[str, str]]
@@ -280,6 +323,40 @@ class Builder:
                 continue
             with_recipes.append((image, version))
 
+        timings = buildlog.BuildTimings(runner=buildlog.runner_info())
+        try:
+            self._build_conan_passes(
+                repo_root,
+                with_recipes,
+                bake_jsonfile,
+                dry_run,
+                progress,
+                selection,
+                timings,
+            )
+        finally:
+            if timings.builds:
+                self._report_timings(timings)
+
+    def _report_timings(self, timings: buildlog.BuildTimings) -> None:
+        """Logs how long each package build took, and writes it all to
+        the timings file if any."""
+        for line in timings.summary_lines():
+            buildlog.emit(line)
+        if self.timings_file:
+            timings.write_json(self.timings_file)
+            logger.info("Package build timings written to %s", self.timings_file)
+
+    def _build_conan_passes(
+        self,
+        repo_root: str,
+        with_recipes: typing.Sequence[typing.Tuple[str, str]],
+        bake_jsonfile: str,
+        dry_run: bool,
+        progress: str,
+        selection: PackageSelection,
+        timings: buildlog.BuildTimings,
+    ) -> None:
         # Per year: packages an earlier pass builds (per-clang ones excluded,
         # as each pass builds a different version of them).
         done: typing.Dict[str, typing.Set[str]] = {}
@@ -316,24 +393,120 @@ class Builder:
                 selection.force,
                 done=year_done,
             )
-            logger.info(
-                "%s: building %s; up to date: %s",
-                pass_version,
-                ", ".join(plan.to_build) or "nothing",
-                ", ".join(plan.up_to_date) or "nothing",
-            )
+            levels = self._log_build_plan(pass_version, channel, order, plan)
             year_done.update(
                 image
                 for image in plan.to_build
                 if image not in self.index.per_clang_packages
             )
+            if plan.to_build and not dry_run:
+                self._log_profile(repo_root, str(version_info.conan_profile))
             # As of Conan 2.18, parallel builds are still not supported and can result in
             # database lock failures, so we have to build sequentially.
-            for image in plan.to_build:
-                self._build_conan_package(
-                    image,
-                    versions[image],
-                    dry_run,
-                    progress,
-                    bake_jsonfile,
+            for number, image in enumerate(plan.to_build, start=1):
+                if dry_run:
+                    self._build_conan_package(
+                        image, versions[image], dry_run, progress, bake_jsonfile
+                    )
+                    continue
+                self._timed_conan_package_build(
+                    timings,
+                    f"[{number}/{len(plan.to_build)}] {pass_version}",
+                    buildlog.PackageBuild(
+                        version=pass_version,
+                        package=image,
+                        package_version=dict(members)[image],
+                        level=levels[image],
+                        start="",
+                    ),
+                    len(set(levels.values())),
+                    functools.partial(
+                        self._build_conan_package,
+                        image,
+                        versions[image],
+                        dry_run,
+                        progress,
+                        bake_jsonfile,
+                    ),
                 )
+
+    @staticmethod
+    def _log_build_plan(
+        pass_version: str,
+        channel: str,
+        order: buildorder.BuildOrder,
+        plan: buildorder.BuildPlan,
+    ) -> typing.Dict[str, int]:
+        """Logs the packages a build pass builds and finds up to date, by
+        dependency level (a level only depends on earlier ones). Returns
+        each package's level number, counting only levels with any of
+        them."""
+        grouped = order.group_by_level([*plan.to_build, *plan.up_to_date])
+        buildlog.emit(
+            f"{pass_version} ({channel}): {len(plan.to_build)} to build, "
+            f"{len(plan.up_to_date)} up to date, "
+            f"in {len(grouped)} dependency level{'' if len(grouped) == 1 else 's'}"
+        )
+        levels: typing.Dict[str, int] = {}
+        for number, names in enumerate(grouped, start=1):
+            to_build = [n for n in names if n in plan.to_build]
+            up_to_date = [n for n in names if n not in plan.to_build]
+            parts = []
+            if to_build:
+                parts.append(f"{len(to_build)} to build: {', '.join(to_build)}")
+            if up_to_date:
+                parts.append(f"{len(up_to_date)} up to date: {', '.join(up_to_date)}")
+            buildlog.emit(
+                f"{pass_version} level {number}/{len(grouped)}: {'; '.join(parts)}"
+            )
+            levels.update((n, number) for n in names)
+        return levels
+
+    def _log_profile(self, repo_root: str, profile: str) -> None:
+        """Logs a build pass's Conan profile once, when the Conan verbosity
+        is too low for `conan create` to print it for every package."""
+        if buildlog.conan_prints_profile(self.conan_verbosity):
+            return
+        path = os.path.join(
+            repo_root, "packages", "conan", "settings", "profiles", profile
+        )
+        with buildlog.section(f"Conan profile {profile}"):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    print(f.read(), end="", flush=True)
+            except OSError as e:
+                logger.warning("Can't read Conan profile %s: %s", path, e)
+
+    @staticmethod
+    def _timed_conan_package_build(
+        timings: buildlog.BuildTimings,
+        prefix: str,
+        record: buildlog.PackageBuild,
+        level_count: int,
+        build: typing.Callable[[], None],
+    ) -> None:
+        """Runs one package build between start and end banners (folded
+        into a group on GitHub Actions), recording its duration."""
+        ref = f"{record.package}/{record.package_version}"
+        start = buildlog.utc_now()
+        record.start = start.isoformat(timespec="seconds")
+        timings.builds.append(record)
+        try:
+            with buildlog.section(
+                f"{prefix}: building {ref} (level {record.level}/{level_count}) "
+                f"at {buildlog.format_time(start)}"
+            ):
+                build()
+            record.result = "built"
+        except BaseException:
+            record.result = "failed"
+            raise
+        finally:
+            end = buildlog.utc_now()
+            record.end = end.isoformat(timespec="seconds")
+            record.seconds = round((end - start).total_seconds(), 1)
+            duration = buildlog.format_duration(record.seconds)
+            if record.result == "built":
+                buildlog.emit(f"{prefix}: built {ref} in {duration}")
+            else:
+                buildlog.emit(f"{prefix}: FAILED {ref} after {duration}")

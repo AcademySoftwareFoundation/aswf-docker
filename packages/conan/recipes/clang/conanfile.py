@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/3375dfbcae9df4cee7b4eb6323b584fb60a2c8d0/recipes/llvm-core/all/conanfile.py
 
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
@@ -523,8 +521,7 @@ class ClangConan(ConanFile):
             return json.load(fp)
 
     def package(self):
-        # ASWF: license files in package specific folder
-        copy(self, "LICENSE.TXT", self._llvm_source_folder_path, self._package_folder_path / "licenses" / self.name)
+        copy(self, "LICENSE.TXT", self._llvm_source_folder_path, self._package_folder_path / "licenses")
         cmake = CMake(self)
         cmake.install()
 

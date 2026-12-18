@@ -1,13 +1,29 @@
+# Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: MIT
+
 sources:
+  "4.5.1":
+    url: "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1.tar.gz"
+    sha256: "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e"
+  "4.4.5":
+    url: "https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5.tar.gz"
+    sha256: "a0c54c88abb8078dd8eccadb717fc6bb194bf18e7d44c86309910288886e04e2"
   "4.3.3":
     url: "https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3.tar.gz"
     sha256: "cba4bb7a44edf2877bb6f059932896383babe435b3a8c3b5df48b4aa41c9bb85"
+  "4.0.7":
+    url: "https://github.com/Kitware/CMake/releases/download/v4.0.7/cmake-4.0.7.tar.gz"
+    sha256: "356921178d017782d9701aedd097b51c1e92e186e941011ea30039a2509d9417"
   "4.0.6":
     url: "https://github.com/Kitware/CMake/releases/download/v4.0.6/cmake-4.0.6.tar.gz"
     sha256: "9ebe11be8d304336d62a3e71ca36c18f0a4e40036b97c533d63cf730364b6528"
   "4.0.2":
     url: "https://github.com/Kitware/CMake/releases/download/v4.0.2/cmake-4.0.2.tar.gz"
     sha256: "1c3a82c8ca7cf12e0b17178f9d0c32f7ac773bd5651a98fcfd80fbf4977f8d48"
+  "3.31.12":
+    url: "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12.tar.gz"
+    sha256: "5f3fd5a54dfa65602bdbed64f981a72673cc19f2d304cc2955cf0dfa0cfd8272"
   "3.31.11":
     url: "https://github.com/Kitware/CMake/releases/download/v3.31.11/cmake-3.31.11.tar.gz"
     sha256: "c0a3b3f2912b2166f522d5010ffb6029d8454ee635f5ad7a3247e0be7f9a15c9"

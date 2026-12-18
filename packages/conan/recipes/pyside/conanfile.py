@@ -128,18 +128,28 @@ class PySide6Conan(ConanFile):
             for bin in binaries:
                 self.run(f"install_name_tool -add_rpath {rpath} {bin}")
 
+    def _usePythonUserBase(self, env):
+        # The build-time Python modules go in a Python user site in the build folder,
+        # never in the cpython package itself: that would make local builds depend on
+        # the state of the Conan cache (a cpython package downloaded from the remote
+        # doesn't have them). Unlike a venv, this leaves sys.prefix and the
+        # VIRTUAL_ENV-based name of PySide's build directory (see _installDir) as is.
+        # Don't unset VIRTUAL_ENV: Conan's env.vars().apply() sets unset variables to "",
+        # and PySide 5.15 would then name its install directory "3_install".
+        env.define("PYTHONUSERBASE", os.path.join(self.build_folder, "pyuserbase"))
+        env.unset("PYTHONNOUSERSITE")  # set to "", which Python treats as unset
+
     def _buildCommand(self, pythonBinPath, srcDir, qmakePath):
         # TODO Skip some modules, RemoteObjects was added by KDAB.
         # Will anyone care if these are missing?
         skipModules = ["RemoteObjects"]
 
-        self.run(f"{pythonBinPath} -m ensurepip")
-
         # see https://bugreports.qt.io/browse/PYSIDE-1385 for the version choice of wheel
         # index_url = "https://an_artifactory_url/artifactory/api/pypi/PyPI_Virtual/simple"
         index_url = "https://pypi.org/simple"
+        # --user: into the Python user site in the build folder, see _usePythonUserBase()
         self.run(
-            f"{pythonBinPath} -m pip install -qq wheel==0.34.2 packaging setuptools --index-url {index_url}"
+            f"{pythonBinPath} -m pip install -qq --user wheel==0.34.2 packaging setuptools --index-url {index_url}"
         )
 
         qmakeArg = "--qtpaths" if Version(self.version) >= "6.0" else "--qmake"
@@ -193,6 +203,7 @@ class PySide6Conan(ConanFile):
         # This is not elegant but not clear how to do it differetly.
 
         env = Environment()
+        self._usePythonUserBase(env)
         env.define("LLVM_INSTALL_DIR", llvmInfo.package_folder)
         env.define("LD_LIBRARY_PATH", pythonInfo.cpp_info.libdirs[0])
         # Something in Qt depends on md4c, freetype, libjpeg-turbo and harfbuzz. This should be fixed in Qt package.
@@ -204,12 +215,9 @@ class PySide6Conan(ConanFile):
         env.append("LD_LIBRARY_PATH", libjpegTurboInfo.cpp_info.libdirs[0],separator=':')
         harfbuzzInfo = self.dependencies["harfbuzz"]
         env.append("LD_LIBRARY_PATH", harfbuzzInfo.cpp_info.libdirs[0],separator=':')
-        # cpython's pyexpat finds our expat through an RPATH into the Conan cache folder
-        # cpython was built in, which doesn't exist when cpython was downloaded from the
-        # remote: pyexpat then loads the system libexpat, which on Rocky 9 lacks symbols
-        # from our newer expat, breaking pip ("No module named
-        # 'pip._internal.operations.install.wheel'").
-        # FIXME: temporary, until the cpython recipe finds expat without that RPATH
+        # cpython's pyexpat needs our expat, found through LD_LIBRARY_PATH: the system
+        # libexpat on Rocky 9 lacks symbols from our newer expat, breaking pip ("No module
+        # named 'pip._internal.operations.install.wheel'").
         expatInfo = self.dependencies["expat"]
         env.append("LD_LIBRARY_PATH", expatInfo.cpp_info.aggregated_components().libdirs[0],separator=':')
         env.define("CMAKE_PREFIX_PATH", f"{qtInfo.package_folder}:{llvmInfo.package_folder}")
@@ -243,6 +251,7 @@ class PySide6Conan(ConanFile):
         )
 
         env = Environment()
+        self._usePythonUserBase(env)
         env.define("LLVM_INSTALL_DIR", llvmInfo.package_folder)
         env.define("CMAKE_PREFIX_PATH", f"{qtInfo.package_folder}:{llvmInfo.package_folder}")
         env.define("CXXFLAGS", f"-I{pythonInfo.cpp_info.includedirs[0]}")
@@ -270,6 +279,7 @@ class PySide6Conan(ConanFile):
         os.environ["PATH"] += os.pathsep + qtBinPath
 
         env = Environment()
+        self._usePythonUserBase(env)
         env.define("LLVM_INSTALL_DIR", llvmInfo.package_folder)
         env.define("CMAKE_PREFIX_PATH", f"{qtInfo.package_folder}:{llvmInfo.package_folder}")
         env.define("CC", "cl.exe")  # pic up MSVC rather than clang from LLVM

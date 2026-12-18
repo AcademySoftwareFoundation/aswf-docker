@@ -12,12 +12,12 @@
     "b2": {
       "class": "cci",
       "folder": "portable",
-      "sha": "dbbc3ab7058125d87acbfa2430700c25b7430e29"
+      "sha": "bf96544dd1f7a590f2357377890bfdc032d68aac"
     },
     "boost": {
       "class": "cci",
       "folder": "all",
-      "sha": "86b110f84352662594aee31bd9d9534bc9b4d0e6"
+      "sha": "ff1a11b73aa715f4dae09d6bf87be39f8f8b635f"
     },
     "brotli": {
       "class": "system"
@@ -51,7 +51,7 @@
     "cmake": {
       "class": "cci",
       "folder": "3.x.x",
-      "sha": "3a769726d182aa06bf39521a2189fbd49bd4a2bc"
+      "sha": "29c7a4ef176458d6851d8c7d19450e94299dbd43"
     },
     "cppunit": {
       "class": "cci",
@@ -82,12 +82,12 @@
     "expat": {
       "class": "cci",
       "folder": "all",
-      "sha": "87a0ad68ed00baeb7086ea8f7814c760588231e4"
+      "sha": "bf9e68cc6316c5e6015193d31d6b5833cfed4022"
     },
     "fmt": {
       "class": "cci",
       "folder": "all",
-      "sha": "e9366a94f4b3904511ee1d3c6a58d279e8ed2d4a"
+      "sha": "fee1de9e40da6f5916973f948ebe1484a3dfd445"
     },
     "fontconfig": {
       "class": "system"
@@ -132,12 +132,12 @@
     "harfbuzz": {
       "class": "cci",
       "folder": "all",
-      "sha": "0d0b9e26a776b2738aeb6ace74d8fd1357b442bc"
+      "sha": "18da6c751aea0459e2f976a3852a0fb49b5215da"
     },
     "hdf5": {
       "class": "cci",
       "folder": "all",
-      "sha": "03fe340ae1ed913547d03326e1cecec5f6baf6dd"
+      "sha": "4d48aa119099992022cebcf24f13233810907d30"
     },
     "highway": {
       "class": "cci",
@@ -150,7 +150,7 @@
     "imath": {
       "class": "cci",
       "folder": "all",
-      "sha": "fa2dd5187dda9c99b6aaf4ebfe87ce75993a2960"
+      "sha": "9c7f1e05363690a08ac7bdf009f66df585c62c45"
     },
     "ispc": {
       "class": "unique"
@@ -158,7 +158,7 @@
     "jasper": {
       "class": "cci",
       "folder": "all",
-      "sha": "2a09be4054b440fc4cbfe505b5cb7fee24cd5c58"
+      "sha": "83307c6d8a6017e03e910738e41a807ad2fc49ed"
     },
     "jsoncpp": {
       "class": "unique"
@@ -188,7 +188,7 @@
     "libdeflate": {
       "class": "cci",
       "folder": "all",
-      "sha": "ab4f8a9abcbec0f16d6fda04984b558117affc62"
+      "sha": "98bc07978a4d0a839a430233a06ac6b4fd6e7fa5"
     },
     "libdrm": {
       "class": "system"
@@ -199,17 +199,17 @@
     "libiconv": {
       "class": "cci",
       "folder": "all",
-      "sha": "1ce15d41e0301e69706f20bf3d6d942221d8baae"
+      "sha": "769c749261cc3f85b284ed890e043087ddbf9358"
     },
     "libjpeg-turbo": {
       "class": "cci",
       "folder": "all",
-      "sha": "e0d69243d552c4b1fbdcf1f594c833882777eb93"
+      "sha": "02f44a476c552359238748685548557150a87146"
     },
     "libjxl": {
       "class": "cci",
       "folder": "all",
-      "sha": "973b68c1b11079ad6d08fa61271c792717e1cc18"
+      "sha": "d143958a210f54186167ae026e5ea00839e5c624"
     },
     "libmicrohttpd": {
       "class": "unique"
@@ -223,10 +223,15 @@
     "libraw": {
       "class": "cci",
       "folder": "all",
-      "sha": "9fdacfbd4e5524d6ef2fcced96894329aaed5eb0"
+      "sha": "97da6c01acef1f4d482fa71b156bf4008bcdc7e0"
     },
     "libsndfile": {
       "class": "system"
+    },
+    "libspng": {
+      "class": "cci",
+      "folder": "all",
+      "sha": "5c5dac85149b205c8e12f3b41b14175b762b9a15"
     },
     "libsquish": {
       "class": "system"
@@ -235,12 +240,14 @@
       "class": "system"
     },
     "libtiff": {
-      "class": "system"
+      "class": "cci",
+      "folder": "all",
+      "sha": "61eeccb758e6415750df9f6999f777b9f59b1cb1"
     },
     "libultrahdr": {
       "class": "cci",
       "folder": "all",
-      "sha": "40568eaabf0c86f5c9ef76a603655ab128aae039"
+      "sha": "6182ad188ca5ba3dac04c7f7c70bf2225dd7aee4"
     },
     "libvpx": {
       "class": "system"
@@ -261,7 +268,7 @@
     "log4cplus": {
       "class": "cci",
       "folder": "all",
-      "sha": "546f81771602f7a1d2d61b8ef50715afbd6b552d"
+      "sha": "7c7883bd492cdc07a5570e37cab18de6d05cd75b"
     },
     "lua": {
       "class": "unique"
@@ -269,7 +276,7 @@
     "lz4": {
       "class": "cci",
       "folder": "all",
-      "sha": "9e1c7b11c7b85b329fc9d6fa49c3dfb483f34caf"
+      "sha": "cbead9151f7f1dff7d1fa2ff690d5dd0c1d782cc"
     },
     "materialx": {
       "class": "cci",
@@ -279,7 +286,7 @@
     "md4c": {
       "class": "cci",
       "folder": "all",
-      "sha": "9e662511770364e8f80627724131e973510453c6"
+      "sha": "a394402b15c44c4fde5194088eb5616cf42f7db5"
     },
     "mesa": {
       "class": "unique"
@@ -287,7 +294,7 @@
     "meson": {
       "class": "cci",
       "folder": "all",
-      "sha": "b5307f9439dc46a8dcf6af91d2b0460b5cebd0c2"
+      "sha": "bb09c99e797f4a69ca2a04ee91e097a642611ef1"
     },
     "minizip-ng": {
       "class": "cci",
@@ -306,7 +313,7 @@
     "nanobind": {
       "class": "cci",
       "folder": "all",
-      "sha": "73a57187cc452b4aa91942df50e6163f5bb28262"
+      "sha": "a2ff5e014ed0efd36476ee0b92bcd6dc79555552"
     },
     "nasm": {
       "class": "system"
@@ -353,7 +360,7 @@
     "opencolorio": {
       "class": "cci",
       "folder": "all",
-      "sha": "7cb5abe6c65326016458d4d38a4a255a2cef2bd6"
+      "sha": "bf824722daadb08f3068345832286dc27e22b812"
     },
     "opencue": {
       "class": "unique"
@@ -361,7 +368,7 @@
     "openexr": {
       "class": "cci",
       "folder": "3.x",
-      "sha": "6d9dfc56d8edcf1b2fb6c35aeb864b30333d760d"
+      "sha": "c0bd0d49905923d3f45bb777a84017ea8468f02d"
     },
     "openfx": {
       "class": "cci",
@@ -379,7 +386,7 @@
     "openimageio": {
       "class": "cci",
       "folder": "all",
-      "sha": "cc51ef6979e31a36f1726784385d8a53a7b9ab66"
+      "sha": "b7420a03930831fbe9668cb4be6293fca1fac0a4"
     },
     "openjpeg": {
       "class": "system"
@@ -387,7 +394,7 @@
     "openjph": {
       "class": "cci",
       "folder": "all",
-      "sha": "61524a015a51e481cf247e250d3f966f2c12698e"
+      "sha": "cfc0931f8b743ebb75213c34edb54d5e00a6981e"
     },
     "openssl": {
       "class": "system"
@@ -436,7 +443,7 @@
     "pybind11": {
       "class": "cci",
       "folder": "all",
-      "sha": "015260e94f056dd5760faff12fb682bea5427ada"
+      "sha": "88b827db31b6b61c398c437369753585466e5921"
     },
     "pyside": {
       "class": "unique"
@@ -450,10 +457,10 @@
       "class": "cci",
       "versions": {
         "5.x.x": {
-          "sha": "fa3fd32a9a43d064226e690880587e495975f5c9"
+          "sha": "b7420a03930831fbe9668cb4be6293fca1fac0a4"
         },
         "6.x.x": {
-          "sha": "a78a4927e871b4a868c63833aa0abceb2d3b7b8c"
+          "sha": "99d4a320a93f5b25eb61d49d9b36dd62e7b4bf6e"
         }
       }
     },
@@ -522,12 +529,12 @@
     "zlib": {
       "class": "cci",
       "folder": "all",
-      "sha": "1ce15d41e0301e69706f20bf3d6d942221d8baae"
+      "sha": "a21d8b533ef56f100907a9fe61689204db1c58a5"
     },
     "zstd": {
       "class": "cci",
       "folder": "all",
-      "sha": "3cd48f71906d79a44c8447475c8e852f7998e516"
+      "sha": "830501d4a3353faabd43e27f5ab326dcebfe6db8"
     }
   }
 }

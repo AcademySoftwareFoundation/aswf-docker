@@ -21,45 +21,50 @@ Warning: this image does *not* contain OpenEXR itself as it is used to *build* O
 ## [aswf/ci-openexr:2023.9](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2023.9)
 
 Contains:
-* zstd-1.5.6
-* openjph-0.32.0
+* zstd-1.6.0
+* openjph-0.33.0
 * openexr-3.1.13
+* pybind11-2.13.6
 * numpy-1.23.5
 * vfxplatform-2023
 
 ## [aswf/ci-openexr:2024.13](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2024.13)
 
 Contains:
-* zstd-1.5.6
-* openjph-0.32.0
+* zstd-1.6.0
+* openjph-0.33.0
 * openexr-3.2.12
+* pybind11-2.13.6
 * numpy-1.24.3
 * vfxplatform-2024
 
 ## [aswf/ci-openexr:2025.12](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2025.12)
 
 Contains:
-* zstd-1.5.6
-* openjph-0.32.0
+* zstd-1.6.0
+* openjph-0.33.0
 * openexr-3.3.17
+* pybind11-2.13.6
 * numpy-1.26.4
 * vfxplatform-2025
 
 ## [aswf/ci-openexr:2026.10](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2026.10)
 
 Contains:
-* zstd-1.5.7
-* openjph-0.32.0
+* zstd-1.6.0
+* openjph-0.33.0
 * openexr-3.4.19
+* pybind11-2.13.6
 * numpy-2.3.2
 * vfxplatform-2026
 
 ## [aswf/ci-openexr:2027.5](https://hub.docker.com/r/aswf/ci-openexr/tags?page=1&name=2027.5)
 
 Contains:
-* zstd-1.5.7
-* openjph-0.32.0
+* zstd-1.6.0
+* openjph-0.33.0
 * openexr-3.5.5
+* pybind11-3.1.0
 * numpy-2.4.6
 * vfxplatform-2027
 

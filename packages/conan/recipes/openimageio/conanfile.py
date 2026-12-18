@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/9a66422e07df06d2c502501de6e00b8b1213b563/recipes/openimageio/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
@@ -135,7 +133,7 @@ class OpenImageIOConan(ConanFile):
         if self.options.with_libpng:
             self.requires("libpng/[>=1.6 <2]")
         if self.options.with_freetype:
-            self.requires("freetype/2.13.2")
+            self.requires("freetype/[>=2.13.2 <3]")
         if self.options.get_safe("with_opencolorio", True):
             self.requires("opencolorio/[>=2.3.1 <4]")
         if self.options.with_opencv:
@@ -248,7 +246,8 @@ class OpenImageIOConan(ConanFile):
         tc.variables["USE_QT"] = self.options.with_iv
         tc.variables["USE_LIBPNG"] = self.options.with_libpng
         tc.variables["USE_FREETYPE"] = self.options.with_freetype
-        tc.variables["USE_LIBWEBP"] = self.options.with_libwebp
+        tc.variables["USE_WEBP"] = self.options.with_libwebp
+        tc.variables["USE_LIBUHDR"] =  self.options.get_safe("with_libultrahdr", False)
         tc.variables["USE_OPENJPEG"] = self.options.with_openjpeg
         tc.cache_variables["USE_OPENJPH"] = self.options.get_safe("with_openjph", False)
 
@@ -328,8 +327,7 @@ class OpenImageIOConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: license files in package subdirectory
-        copy(self, "LICENSE*.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE*.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "share"))

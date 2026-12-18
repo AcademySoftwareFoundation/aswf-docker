@@ -22,10 +22,10 @@ class rawtoacesTestConan(ConanFile):
         # rawtoaces-config.cmake unconditionally emits find_dependency()
         # for every one of rawtoaces' own requires() -- including nanobind
         # -- regardless of which component we link (Conan's CMakeDeps
-        # doesn't filter this by component). nanobind's own generated cmake
-        # config does its own find_package(Python), and since tool_requires
-        # is not transitive, this package needs cpython on PATH itself too,
-        # or that Python detection finds nothing usable. Mirrors rawtoaces'
+        # doesn't filter this by component). nanobind's cmake config needs
+        # the Python found by CMakeLists.txt's find_package(Python), and
+        # since tool_requires is not transitive, this package needs cpython
+        # on PATH itself too. Mirrors rawtoaces'
         # own build_requirements().
         self.tool_requires("cpython/[>=3.0.0]")
 

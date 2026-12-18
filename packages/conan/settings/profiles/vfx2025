@@ -20,6 +20,7 @@ build_type=Release
 openssl/*: openssl/1.1.1k@{{ org }}/vfx2025_12
 gnutls/*: gnutls/3.6.16@{{ org }}/vfx2025_12
 ninja/*: ninja/1.13.2@{{ org }}/vfx2025_12
+zlib/*: zlib/1.4@{{ org }}/vfx2025_12
 # Other packages
 aces_container/*: aces_container/1.0.2@{{ org }}/vfx2025_12
 alembic/*: alembic/1.8.8@{{ org }}/vfx2025_12
@@ -46,13 +47,13 @@ glfw/*: glfw/3.4@{{ org }}/vfx2025_12
 glu/*: glu/system@{{ org }}/vfx2025_12
 glib/*: glib/2.56.4@{{ org }}/vfx2025_12
 gtest/*: gtest/1.15.2@{{ org }}/vfx2025_12
-harfbuzz/*: harfbuzz/11.0.1@{{ org }}/vfx2025_12
+harfbuzz/*: harfbuzz/15.2.0@{{ org }}/vfx2025_12
 hdf5/*: hdf5/1.14.6@{{ org }}/vfx2025_12
 highway/*: highway/1.2.0@{{ org }}/vfx2025_12
 icu/*: icu/system@{{ org }}/vfx2025_12
 imath/*: imath/3.1.12@{{ org }}/vfx2025_12
 ispc/*: ispc/1.26.0@{{ org }}/vfx2025_12
-jasper/*: jasper/4.2.5@{{ org }}/vfx2025_12
+jasper/*: jasper/4.2.9@{{ org }}/vfx2025_12
 jsoncpp/*: jsoncpp/1.9.5@{{ org }}/vfx2025_12
 lcms/*: lcms/2.17@{{ org }}/vfx2025_12
 lensfun/*: lensfun/0.3.4@{{ org }}/vfx2025_12
@@ -65,15 +66,16 @@ libdrm/*: libdrm/2.4.115@{{ org }}/vfx2025_12
 libffi/*: libffi/system@{{ org }}/vfx2025_12
 libiconv/*: libiconv/1.17@{{ org }}/vfx2025_12
 libjpeg-turbo/*: libjpeg-turbo/3.0.4@{{ org }}/vfx2025_12
-libjxl/*: libjxl/0.11.1@{{ org }}/vfx2025_12
+libjxl/*: libjxl/0.13.0@{{ org }}/vfx2025_12
 libmp3lame/*: libmp3lame/system@{{ org }}/vfx2025_12
 libmicrohttpd/*: libmicrohttpd/0.9.72@{{ org }}/vfx2025_12
 libpng/*: libpng/1.6.34@{{ org }}/vfx2025_12
-libraw/*: libraw/0.21.4@{{ org }}/vfx2025_12
+libraw/*: libraw/0.21.5b@{{ org }}/vfx2025_12
 libsndfile/*: libsndfile/system@{{ org }}/vfx2025_12
+libspng/*: libspng/0.7.4@{{ org }}/vfx2025_12
 libsquish/*: libsquish/system@{{ org }}/vfx2025_12
 libsvtav1/*: libsvtav1/system@{{ org }}/vfx2025_12
-libtiff/*: libtiff/4.0.9@{{ org }}/vfx2025_12
+libtiff/*: libtiff/4.7.2@{{ org }}/vfx2025_12
 libultrahdr/*: libultrahdr/1.4.0@{{ org }}/vfx2025_12
 libvpx/*: libvpx/system@{{ org }}/vfx2025_12
 libwebp/*: libwebp/1.5.0@{{ org }}/vfx2025_12
@@ -81,9 +83,9 @@ libxcrypt/*: libxcrypt/4.4.36@{{ org }}/vfx2025_12
 libxshmfence/*: libxshmfence/system@{{ org }}/vfx2025_12
 log4cplus/*: log4cplus/2.1.2@{{ org }}/vfx2025_12
 lua/*: lua/5.4.4@{{ org }}/vfx2025_12
-lz4/*: lz4/1.10.0@{{ org }}/vfx2025_12
+lz4/*: lz4/1.11.1@{{ org }}/vfx2025_12
 materialx/*: materialx/1.39.3@{{ org }}/vfx2025_12
-md4c/*: md4c/0.4.8@{{ org }}/vfx2025_12
+md4c/*: md4c/0.5.3@{{ org }}/vfx2025_12
 mesa/*: mesa/23.1.4@{{ org }}/vfx2025_12
 minizip-ng/*: minizip-ng/4.0.10@{{ org }}/vfx2025_12
 moonray/*: moonray/3.6.0.1@{{ org }}/vfx2025_12
@@ -106,7 +108,7 @@ opengl/*: opengl/system@{{ org }}/vfx2025_12
 openimagedenoise/*: openimagedenoise/2.3.3@{{ org }}/vfx2025_12
 openimageio/*: openimageio/3.1.6.2@{{ org }}/vfx2025_12
 openjpeg/*: openjpeg/2.4.0@{{ org }}/vfx2025_12
-openjph/*: openjph/0.32.0@{{ org }}/vfx2025_12
+openjph/*: openjph/0.33.0@{{ org }}/vfx2025_12
 opensubdiv/*: opensubdiv/3.6.1@{{ org }}/vfx2025_12
 opentimelineio/*: opentimelineio/0.17.0@{{ org }}/vfx2025_12
 openusd/*: openusd/25.05.01@{{ org }}/vfx2025_12
@@ -119,9 +121,9 @@ ptex/*: ptex/2.4.3@{{ org }}/vfx2025_12
 pugixml/*: pugixml/1.14@{{ org }}/vfx2025_12
 pulseaudio/*: pulseaudio/system@{{ org }}/vfx2025_12
 pybind11/*: pybind11/2.13.6@{{ org }}/vfx2025_12
-pyside/*: pyside/6.5.6@{{ org }}/vfx2025_12
+pyside/*: pyside/6.5.11@{{ org }}/vfx2025_12
 pystring/*: pystring/1.1.4@{{ org }}/vfx2025_12
-qt/*: qt/6.5.6@{{ org }}/vfx2025_12
+qt/*: qt/6.5.11@{{ org }}/vfx2025_12
 random123/*: random123/1.14.0@{{ org }}/vfx2025_12
 rapidjson/*: rapidjson/cci.20250205@{{ org }}/vfx2025_12
 rawtoaces/*: rawtoaces/2.1.1@{{ org }}/vfx2025_12
@@ -141,11 +143,10 @@ xorg/*: xorg/system@{{ org }}/vfx2025_12
 xorg-proto/*: xorg-proto/system@{{ org }}/vfx2025_12
 xz_utils/*: xz_utils/system@{{ org }}/vfx2025_12
 yaml-cpp/*: yaml-cpp/0.8.0@{{ org }}/vfx2025_12
-zlib/*: zlib/1.3.2@{{ org }}/vfx2025_12
-zstd/*: zstd/1.5.6@{{ org }}/vfx2025_12
+zstd/*: zstd/1.6.0@{{ org }}/vfx2025_12
 [replace_tool_requires]
 # common group packages
-cmake/*: cmake/3.31.11@{{ org }}/vfx2025_12
+cmake/*: cmake/3.31.12@{{ org }}/vfx2025_12
 ninja/*: ninja/1.13.2@{{ org }}/vfx2025_12
 # Other packages
 b2/*: b2/5.2.1@{{ org }}/vfx2025_12
@@ -159,8 +160,8 @@ meson/*: meson/1.10.2@{{ org }}/vfx2025_12
 nasm/*: nasm/system@{{ org }}/vfx2025_12
 nodejs/*: nodejs/18.20.4@system
 pkgconf/*: pkgconf/1.4.2@system
-pyside/*: pyside/6.5.6@{{ org }}/vfx2025_12
-qt/*: qt/6.5.6@{{ org }}/vfx2025_12
+pyside/*: pyside/6.5.11@{{ org }}/vfx2025_12
+qt/*: qt/6.5.11@{{ org }}/vfx2025_12
 wayland/*: wayland/1.21.0@system
 wayland-protocols/*: wayland-protocols/1.25@system
 [platform_requires]

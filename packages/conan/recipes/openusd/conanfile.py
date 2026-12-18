@@ -10,7 +10,7 @@ from conan.tools.apple import is_apple_os
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, rm, rmdir
-from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
+from conan.tools.env import Environment, VirtualBuildEnv, VirtualRunEnv
 from conan.tools.scm import Version
 
 import os
@@ -220,21 +220,29 @@ class OpenUSDConan(ConanFile):
         # ASWF: apply patches
         apply_conandata_patches(self)
 
-        if self.options.with_python:
-            # ASWF: USD requires some Python modules
-            import subprocess
-            python_info = self.dependencies["cpython"]
-            python_bin = os.path.join(
-                python_info.package_folder,
-                python_info.cpp_info.bindirs[0],
-                "python"
-            )
-            with VirtualRunEnv(self).vars().apply():
-                subprocess.check_call([python_bin, "-m", "pip", "install", "PyOpenGL", "jinja2"])
- 
-        cmake = CMake(self)
-        cmake.configure()
-        cmake.build()
+        # USD's CMake checks for (and its build may use) some Python modules. They go
+        # in a Python user site in the build folder, never in the cpython package
+        # itself: that would make local builds depend on the state of the Conan cache
+        # (a cpython package downloaded from the remote doesn't have them).
+        env = Environment()
+        env.define("PYTHONUSERBASE", os.path.join(self.build_folder, "pyuserbase"))
+        env.unset("PYTHONNOUSERSITE")
+        with env.vars(self).apply():
+            if self.options.with_python:
+                # ASWF: USD requires some Python modules
+                import subprocess
+                python_info = self.dependencies["cpython"]
+                python_bin = os.path.join(
+                    python_info.package_folder,
+                    python_info.cpp_info.bindirs[0],
+                    "python"
+                )
+                with VirtualRunEnv(self).vars().apply():
+                    subprocess.check_call([python_bin, "-m", "pip", "install", "--user", "PyOpenGL", "jinja2"])
+
+            cmake = CMake(self)
+            cmake.configure()
+            cmake.build()
 
     def package(self):
         # ASWF: license files in package subdirectory

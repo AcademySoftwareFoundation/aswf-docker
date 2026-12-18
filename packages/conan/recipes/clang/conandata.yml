@@ -1,10 +1,12 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/3375dfbcae9df4cee7b4eb6323b584fb60a2c8d0/recipes/llvm-core/all/conandata.yml
 
 sources:
+  "22.1.8":
+    "llvm":
+      url: "https://github.com/llvm/llvm-project/archive/llvmorg-22.1.8.tar.gz"
+      sha256: "ad18b70e287954c3d62bc7e0b86e7b7af2adf87bcfce21c15fe717f101d7aace"
   "22.1.7":
     "llvm":
       url: "https://github.com/llvm/llvm-project/archive/llvmorg-22.1.7.tar.gz"
@@ -32,8 +34,8 @@ sources:
       sha256: "afdab526c9b337a4eacbb401685beb98a18fb576037ecfaa93171d4c644fe791"
   "19.1.7":
     "llvm":
-      url: "https://github.com/llvm/llvm-project/archive/llvmorg-19.1.1.tar.gz"
-      sha256: "115dfd98a353d05bffdab3f80db22f159da48aca0124e8c416f437adcd54b77f"
+      url: "https://github.com/llvm/llvm-project/archive/llvmorg-19.1.7.tar.gz"
+      sha256: "59abea1c22e64933fad4de1671a61cdb934098793c7a31b333ff58dc41bff36c"
     "cmake":
       url: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/cmake-19.1.7.src.tar.xz"
       sha256: "11c5a28f90053b0c43d0dec3d0ad579347fc277199c005206b963c19aae514e3"

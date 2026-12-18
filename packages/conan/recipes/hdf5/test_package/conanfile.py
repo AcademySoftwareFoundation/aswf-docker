@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/5b17b876f2b6899f3cc8dbfb2282b361cd18a48a/recipes/hdf5/all/test_package/conanfile.py
 
 import os
 

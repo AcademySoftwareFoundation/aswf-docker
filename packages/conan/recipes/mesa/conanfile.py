@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from conan import ConanFile
+from conan.tools.env import Environment
 from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm, rmdir
 from conan.tools.gnu import PkgConfigDeps
 from conan.tools.layout import basic_layout
@@ -124,11 +125,20 @@ class MesaConan(ConanFile):
         # resolve to its own vendored copy -- installing it is the
         # standard workaround for this exact "No module named 'distutils'"
         # error, not something specific to this recipe.
+        # These modules go in a Python user site in the build folder, never in
+        # the cpython package itself: that would make local builds depend on
+        # the state of the Conan cache (a cpython package downloaded from the
+        # remote doesn't have them). Unlike PYTHONPATH, a user site processes
+        # .pth files, which setuptools' distutils shim relies on.
         python3_exe = os.path.join(self.dependencies.build["cpython"].package_folder, "bin", "python3")
-        self.run(f"{python3_exe} -m pip install --quiet mako pyyaml setuptools")
-        meson = Meson(self)
-        meson.configure()
-        meson.build()
+        env = Environment()
+        env.define("PYTHONUSERBASE", os.path.join(self.build_folder, "pyuserbase"))
+        env.unset("PYTHONNOUSERSITE")
+        with env.vars(self).apply():
+            self.run(f"{python3_exe} -m pip install --quiet --user mako pyyaml setuptools")
+            meson = Meson(self)
+            meson.configure()
+            meson.build()
 
     def package(self):
         copy(self, "docs/license.rst", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))

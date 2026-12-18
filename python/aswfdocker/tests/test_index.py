@@ -16,7 +16,7 @@ class TestIndex(unittest.TestCase):
     def test_iter_images(self):
         packages = list(self.index.iter_images(constants.ImageType.PACKAGE))
         self.assertGreater(len(packages), 15)
-        self.assertEqual(packages[0], "openssl")
+        self.assertEqual(packages[0], "zlib")
         self.assertIn("clang", packages)
 
     def test_get_versions(self):

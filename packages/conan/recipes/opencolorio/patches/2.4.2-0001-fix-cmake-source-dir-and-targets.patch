@@ -33,15 +33,6 @@ index accdecec..945c5edc 100644
                           RECOMMENDED_VERSION_REASON "Latest version tested with OCIO")
 
  ###############################################################################
-@@ -131,7 +131,7 @@
-
-     # lcms2
-     # https://github.com/mm2/Little-CMS
--    ocio_handle_dependency(  lcms2 REQUIRED ALLOW_INSTALL
-+    ocio_handle_dependency(  lcms REQUIRED ALLOW_INSTALL
-                              MIN_VERSION 2.2
-                              RECOMMENDED_VERSION 2.2
-                              RECOMMENDED_VERSION_REASON "Latest version tested with OCIO")
 diff --git share/cmake/utils/CppVersion.cmake share/cmake/utils/CppVersion.cmake
 index 175d89c2..ac93b87a 100644
 --- share/cmake/utils/CppVersion.cmake
@@ -68,16 +59,3 @@ index 7d2894da..1e6570b4 100755
          MINIZIP::minizip-ng
  )
 
-diff --git src/apps/ociobakelut/CMakeLists.txt src/apps/ociobakelut/CMakeLists.txt
-index 3d6e586b..f7069a1f 100755
---- src/apps/ociobakelut/CMakeLists.txt
-+++ src/apps/ociobakelut/CMakeLists.txt
-@@ -29,7 +29,7 @@ set_target_properties(ociobakelut
- target_link_libraries(ociobakelut 
-     PRIVATE 
-         apputils
--        lcms2::lcms2
-+        lcms::lcms
-         OpenColorIO
- )
- 

@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/5b17b876f2b6899f3cc8dbfb2282b361cd18a48a/recipes/hdf5/all/conanfile.py
 
 import glob
 import os
@@ -15,7 +13,7 @@ from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, replace_in_file, rm, rmdir, save
 from conan.tools.scm import Version
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.0"
 
 
 class Hdf5Conan(ConanFile):
@@ -54,12 +52,6 @@ class Hdf5Conan(ConanFile):
         "enable_unsupported": False
     }
 
-    @property
-    def _min_cppstd(self):
-        if Version(self.version) < "1.14.0":
-            return "98"
-        return "11"
-
     def export_sources(self):
         export_conandata_patches(self)
 
@@ -92,7 +84,7 @@ class Hdf5Conan(ConanFile):
         elif self.options.szip_support == "with_szip":
             self.requires("szip/2.1.1")
         if self.options.parallel:
-            self.requires("openmpi/4.1.0")
+            self.requires("openmpi/[>=4.1.0 <5]", transitive_headers=True, transitive_libs=True)
 
     def validate(self):
         if self.options.parallel and not self.options.enable_unsupported:
@@ -108,8 +100,8 @@ class Hdf5Conan(ConanFile):
             raise ConanInvalidConfiguration("with_zlib and with_zlibng cannot be enabled at the same time")
         if self.options.get_safe("with_zlibng") and Version(self.version) < "1.14.5":
             raise ConanInvalidConfiguration("with_zlibng=True is incompatible with versions prior to v1.14.5")
-        if self.settings.get_safe("compiler.cppstd"):
-            check_min_cppstd(self, self._min_cppstd)
+        if self.options.enable_cxx:
+            check_min_cppstd(self, "11")
 
     def validate_build(self):
         if cross_building(self) and Version(self.version) < "1.14.4.3":
@@ -117,51 +109,37 @@ class Hdf5Conan(ConanFile):
             raise ConanInvalidConfiguration("Current recipe doesn't support cross-building (yet)")
 
     def build_requirements(self):
-        if Version(self.version) >= "1.14.0":
-            self.tool_requires("cmake/[>=3.18 <4]")
+        self.tool_requires("cmake/[>=3.26]")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
-
-    def _inject_stdlib_flag(self, tc):
-        if self.settings.os in ["Linux", "FreeBSD"] and self.settings.compiler == "clang":
-            cpp_stdlib = f" -stdlib={self.settings.compiler.libcxx}".rstrip("1")  # strip 11 from stdlibc++11
-            tc.variables["CMAKE_CXX_FLAGS"] = tc.variables.get("CMAKE_CXX_FLAGS", "") + cpp_stdlib
-        return tc
 
     def generate(self):
         cmakedeps = CMakeDeps(self)
         cmakedeps.generate()
 
         tc = CMakeToolchain(self)
-        if not valid_min_cppstd(self, self._min_cppstd):
-            tc.variables["CMAKE_CXX_STANDARD"] = self._min_cppstd
-        if self.settings.get_safe("compiler.libcxx"):
-            tc = self._inject_stdlib_flag(tc)
         if self.options.szip_support == "with_libaec":
             tc.variables["USE_LIBAEC"] = True
         tc.variables["HDF5_EXTERNALLY_CONFIGURED"] = True
         tc.variables["HDF5_EXTERNAL_LIB_PREFIX"] = ""
         tc.variables["HDF5_USE_FOLDERS"] = False
         tc.variables["HDF5_NO_PACKAGES"] = True
-        tc.variables["ALLOW_UNSUPPORTED"] = False
-        if Version(self.version) >= "1.10.6":
-            tc.variables["ONLY_SHARED_LIBS"] = self.options.shared
+        tc.variables["ALLOW_UNSUPPORTED" if Version(self.version) < "2.0.0" else "HDF5_ALLOW_UNSUPPORTED"] = self.options.enable_unsupported
+        tc.variables["ONLY_SHARED_LIBS" if Version(self.version) < "2.0.0" else "HDF5_ONLY_SHARED_LIBS"] = self.options.shared
         tc.variables["BUILD_STATIC_LIBS"] = not self.options.shared
         tc.variables["BUILD_STATIC_EXECS"] = False
         tc.variables["HDF5_ENABLE_COVERAGE"] = False
         tc.variables["HDF5_ENABLE_USING_MEMCHECKER"] = False
-        if Version(self.version) >= "1.10.0":
-            tc.variables["HDF5_MEMORY_ALLOC_SANITY_CHECK"] = False
-        if Version(self.version) >= "1.10.5":
-            tc.variables["HDF5_ENABLE_PREADWRITE"] = True
+        tc.variables["HDF5_MEMORY_ALLOC_SANITY_CHECK"] = False
+        tc.variables["HDF5_ENABLE_PREADWRITE"] = True
         tc.variables["HDF5_ENABLE_DEPRECATED_SYMBOLS"] = True
         tc.variables["HDF5_BUILD_GENERATORS"] = False
         tc.variables["HDF5_ENABLE_TRACE"] = False
         if self.settings.build_type == "Debug":
             tc.variables["HDF5_ENABLE_INSTRUMENT"] = False  # Option?
         tc.variables["HDF5_ENABLE_PARALLEL"] = self.options.parallel
-        tc.variables["HDF5_ENABLE_Z_LIB_SUPPORT"] = self.options.with_zlib
+        tc.variables["HDF5_ENABLE_Z_LIB_SUPPORT" if Version(self.version) < "2.0.0" else "HDF5_ENABLE_ZLIB_SUPPORT"] = self.options.with_zlib
         tc.variables["HDF5_ENABLE_SZIP_SUPPORT"] = bool(self.options.szip_support)
         tc.variables["HDF5_ENABLE_SZIP_ENCODING"] = self.options.get_safe("szip_encoding", False)
         tc.variables["HDF5_USE_ZLIB_NG"] = self.options.get_safe("with_zlibng", False)
@@ -177,9 +155,7 @@ class Hdf5Conan(ConanFile):
         tc.variables["HDF5_BUILD_HL_LIB"] = self.options.hl
         tc.variables["HDF5_BUILD_FORTRAN"] = False
         tc.variables["HDF5_BUILD_CPP_LIB"] = self.options.enable_cxx
-        if Version(self.version) >= "1.10.0":
-            tc.variables["HDF5_BUILD_JAVA"] = False
-        tc.variables["ALLOW_UNSUPPORTED"] = self.options.enable_unsupported
+        tc.variables["HDF5_BUILD_JAVA"] = False
         tc.generate()
 
     def build(self):
@@ -243,8 +219,7 @@ class Hdf5Conan(ConanFile):
                             f"conan-official-{self.name}-variables.cmake")
 
     def package(self):
-        # ASWF: license file in packace subdir
-        copy(self, "COPYING", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "COPYING" if Version(self.version) < "2.0.0" else "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
 
         cmake = CMake(self)
         cmake.install()
@@ -275,7 +250,7 @@ class Hdf5Conan(ConanFile):
             def _config_libname(lib):
                 if self.settings.os == "Windows" and self.settings.compiler != "gcc" and not self.options.shared:
                     lib = "lib" + lib
-                if self.settings.build_type == "Debug":
+                if self.settings.build_type == "Debug" and Version(self.version) < "2.0.0":
                     debug_postfix = "_D" if self.settings.os == "Windows" else "_debug"
                     return lib + debug_postfix
                 # See config/cmake_ext_mod/HDFMacros.cmake
@@ -288,10 +263,10 @@ class Hdf5Conan(ConanFile):
             self.cpp_info.components[component_name].includedirs.append(os.path.join("include", "hdf5"))
 
             # TODO: to remove in conan v2 once cmake_find_package_* generators removed
-            # self.cpp_info.components[component_name].names["cmake_find_package"] = component
-            # self.cpp_info.components[component_name].names["cmake_find_package_multi"] = component
-            # self.cpp_info.components[component_name].build_modules["cmake_find_package"] = [self._module_targets_file_rel_path, self._module_variables_file_rel_path]
-            # self.cpp_info.components[component_name].build_modules["cmake_find_package_multi"] = [self._module_targets_file_rel_path, self._module_variables_file_rel_path]
+            self.cpp_info.components[component_name].names["cmake_find_package"] = component
+            self.cpp_info.components[component_name].names["cmake_find_package_multi"] = component
+            self.cpp_info.components[component_name].build_modules["cmake_find_package"] = [self._module_targets_file_rel_path, self._module_variables_file_rel_path]
+            self.cpp_info.components[component_name].build_modules["cmake_find_package_multi"] = [self._module_targets_file_rel_path, self._module_variables_file_rel_path]
 
         self.cpp_info.set_property("cmake_find_mode", "both")
         self.cpp_info.set_property("cmake_file_name", "HDF5")
@@ -319,5 +294,5 @@ class Hdf5Conan(ConanFile):
                 add_component("hdf5_hl_cpp", **components["hdf5_hl_cpp"])
 
         # TODO: to remove in conan v2 once cmake_find_package_* generators removed
-        # self.cpp_info.names["cmake_find_package"] = "HDF5"
-        # self.cpp_info.names["cmake_find_package_multi"] = "HDF5"
+        self.cpp_info.names["cmake_find_package"] = "HDF5"
+        self.cpp_info.names["cmake_find_package_multi"] = "HDF5"

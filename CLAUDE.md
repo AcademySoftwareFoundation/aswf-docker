@@ -171,13 +171,18 @@ uv run aswfdocker dockergen --check
 - Bumping a year's `minor_version` starts a new release: none of the previous
   release's Conan packages are reused
 - The `major_version` field maps to VFX Platform years
+- When a package with a `scripts/vfx/build_<package>.sh` script changes
+  version, review that script as well as the Conan recipe: port its
+  version-specific code and inline (heredoc) patches to the new version,
+  like the recipe's `patches/`, and check with
+  `scripts/tests/test_vfx_build_scripts.sh`
 
 ## CI/CD Workflows
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | `python.yml` | Push/PR | Pre-commit hooks: ruff format, ruff check, pytest, mypy, zizmor, jactionlint, shellcheck, dockergen --check; GitHub Actions lockfile verification |
-| `docker-builds.yml` | Push/PR | Build Docker images and Conan packages (matrix by VFX year) |
+| `docker-builds.yml` | Push/PR | Quick (~15 min) build check for 2027 and 2026: the ci-baseos-gl-conan image, then CMake, libtiff and OpenJPH with their dependencies, from source with the local Conan cache only |
 | `python-sonar.yml` | Push to main | Code quality analysis with SonarCloud |
 | `release-packages.yml` | `workflow_dispatch` from `aswfdocker release -t PACKAGE`, or `release-all.yml` | Build Conan packages from a commit + upload to Artifactory (one job per version) |
 | `release-images.yml` | `workflow_dispatch` from `aswfdocker release -t IMAGE`, or `release-all.yml` | Build images from a commit + push to Docker Hub, then publish the draft GitHub release of each (one job per version) |
@@ -231,6 +236,14 @@ uv run aswfdocker dockergen --check
      tc.variables["Python3_EXECUTABLE"] = py_exe
      # self.requires("ncurses/6.4")  # ASWF: ncurses not a Conan package in this project
      ```
+   - When vendoring a new CCI recipe (see "Building Conan Packages" in
+     `CONTRIBUTING.md`), in `package()`:
+     - Comment out code removing the package's CMake files (typically
+       `rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))`) with an
+       `# ASWF:` explanation: they help builds outside of Conan.
+     - Leave the license `copy()` to `licenses/` as upstream has it: don't add a
+       `self.name` subdirectory, the `aswf_deploy` deployer keeps each package's
+       licenses apart (some older recipes still have that change).
 4. **`versions.yaml` is a symlink** to `python/aswfdocker/data/versions.yaml`.
 5. The `migrate` and `download` CLI commands are **deprecated**.
 6. Conan packages are built inside a container and the results are stored in a

@@ -384,6 +384,11 @@ generated `.cmake` files:
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
 ```
 
+- leave the license files where the upstream recipe puts them (`licenses/` in the
+package folder): the `aswf_deploy` deployer already keeps each package's licenses
+apart when packages are deployed together into an image, so there's no need to
+add a per-package (`self.name`) directory.
+
 To help minimize changes to the standard Conan recipes, Conan `profiles` are used to
 override specific package versions in the recipes. The profiles in
 [`packages/conan/settings/profiles/`](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/packages/conan/settings/profiles/)
@@ -442,8 +447,8 @@ checked; with neither, every `cci` recipe in the manifest is checked.
 
 Before merging, `aswfdocker conandiff --merge --dry-run --target <name>` shows exactly
 what changed **upstream** — a unified diff of each affected file's content between the
-tracked SHA and the current upstream HEAD — without touching any local files or
-attempting to merge:
+tracked SHA and the current upstream HEAD — and whether it would merge cleanly into our
+copy of the recipe, without touching any local files:
 
 ```
 $ aswfdocker conandiff --merge --dry-run --target minizip-ng
@@ -455,7 +460,17 @@ minizip-ng: all/conanfile.py (modified)
      def export_sources(self):
 -        export_conandata_patches(self)
 +        export_conandata_patches(self)  # keep patches in sync
+
+minizip-ng: merge would be clean
+  would merge: conanfile.py
 ```
+
+Both `--merge` and `--merge --dry-run` also warn when upstream dropped a version from
+`conandata.yml` that `versions.yaml` still uses: a clean merge can silently remove it
+from our copy, where it needs to be kept, along with any files it needs such as patches.
+They also list the files in our copy which upstream doesn't have (removed upstream, or
+added by us), marking patches `conandata.yml` doesn't use, which can likely be deleted, and
+warn about patches `conandata.yml` uses which don't exist.
 
 Once you've reviewed what upstream actually changed, `aswfdocker conandiff --merge
 --target <name>` (no `--dry-run`) attempts a real 3-way merge of those changes into your
@@ -609,6 +624,43 @@ Images are only pushed to Docker Hub, and Conan packages only uploaded to Artifa
 
 Conan packages are built one at a time: as of Conan 2.18, concurrent builds sharing a Conan cache can fail on its SQLite database lock. Large packages such as Qt or Clang/LLVM still use every core, as CMake runs parallel compiles. Future improvements will use separate Conan caches per VFX Platform year (since we never want to share builds between years), and will incorporate any future Conan improvements around build concurrency.
 
+Lines `aswfdocker build` adds to a build log start with `>>>>`, so `grep '^>>>>'` (or
+`grep '>>>>'` in a GitHub Actions log, whose lines start with a timestamp) gives an outline of the build:
+
+```
+>>>> Runner: AMD EPYC 7763 64-Core Processor, 8 CPUs, 31.3 GiB memory, 180.2 GiB free disk
+>>>> 2027 (vfx2027_5): 2 to build, 1 up to date, in 2 dependency levels
+>>>> 2027 level 1/2: 1 to build: imath; 1 up to date: zlib
+>>>> 2027 level 2/2: 1 to build: openexr
+>>>> [1/2] 2027: building imath/3.2.3 (level 1/2) at 2026-12-13 16:02:11 UTC
+>>>> [1/2] 2027: built imath/3.2.3 in 0:01:05
+>>>> [2/2] 2027: building openexr/3.5.5 (level 2/2) at 2026-12-13 16:03:16 UTC
+>>>> [2/2] 2027: built openexr/3.5.5 in 0:03:12
+>>>> Build summary: 2 built, 0 failed, in 0:04:17
+>>>>    0:01:05  built   2027 imath/3.2.3
+>>>>    0:03:12  built   2027 openexr/3.5.5
+```
+
+A dependency level only depends on earlier levels. On GitHub Actions each package build is folded into a
+group titled by its start banner, and `--conan-verbosity` defaults to `notice` rather than Conan's default `status`:
+the build log stays short enough for the live log view to follow it, Conan's profile is logged once per year
+instead of by every package build, and compiler and build system output still shows. `--timings-file FILE`
+also writes each package build's start and end times, duration and result, and the runner's hardware, to a JSON
+file: hosted runners of the same size vary in CPU generation, so build times vary by some 30% between runs.
+
+Image builds are outlined too. All the images of an `aswfdocker build --ci-image-type IMAGE` run are built in
+parallel by a single `docker buildx bake` call, whose output interleaves them, so the outline lists the images
+with their tags, then has one start and one end banner for the whole call (one GitHub Actions group):
+
+```
+>>>> Runner: AMD EPYC 7763 64-Core Processor, 8 CPUs, 31.3 GiB memory, 180.2 GiB free disk
+>>>> common 2027: 2 images to build in parallel
+>>>>   ci-common-2027-clang21: docker.io/aswftesting/ci-common:2027-clang21, docker.io/aswftesting/ci-common:2027-clang21.5, ...
+>>>>   ci-common-2027-clang22: docker.io/aswftesting/ci-common:2027, docker.io/aswftesting/ci-common:2027-clang22, ...
+>>>> common 2027: building 2 images at 2026-12-15 16:59:53 UTC
+>>>> common 2027: built 2 images in 0:25:40
+```
+
 ### Updating versions
 
 If a version number of a package or an image needs to be updated, the `versions.yaml` file is the source of truth.
@@ -634,6 +686,12 @@ toolchain (GCC, CUDA, CMake...) to the VFX packages. Each year:
   Tags are not checked for uniqueness, and should only be applied to a single year.
 
 `--version 2027` selects all of 2027's clang versions as well, while `--version 2027-clang22` only selects that one.
+
+When updating the version of a package which has a `scripts/vfx/build_xyz.sh` script (which builds it from source in
+its `ci-xyz` image, outside of Conan), review that script too: it may need the same version-specific changes as the
+package's Conan recipe, such as CMake options or inline (heredoc) patches, which have to be ported to the new version
+just like the recipe's `patches/`. Run [test_vfx_build_scripts.sh](scripts/tests/test_vfx_build_scripts.sh) against
+the updated images to check.
 
 Until 2027, `ci-common` and `ci-baseos-gl-conan` were versioned separately from the VFX Platform year (`3` for 2023 up
 to `7` for 2027). For existing users, their 2023 to 2027 images are still also tagged with those versions
@@ -808,6 +866,14 @@ It is usually a good idea to also add this `xyz` package to the `vfxall` image s
 * Add the `xyz` version pin to each year of `versions.yaml` it should be built for, and add `xyz` to its `ci-images` (and
   image `groups`).
 * Create a new `ci-xyz/image.yaml` using an existing one as an example (e.g. `ci-oiio/image.yaml`).
+  The image holds everything the `xyz` package requires, but not `xyz` itself. This includes the requirements
+  its recipe declares with `visible=False` (e.g. `nanobind` for `openimageio`), which Conan doesn't pass on to
+  consumers: [install_conan_packages.sh](scripts/common/install_conan_packages.sh) adds them to the image's
+  `conanfile.txt` (`conan aswf-invisible-requires`), so they don't need to be listed in `image.yaml`.
+  `image.yaml` can also list a dependency which only newer versions of `xyz` need, so that they can be built in the
+  images of older VFX Platform years whose `xyz` package doesn't require it, e.g. `zstd`, `openjph` and `pybind11` in
+  `ci-openexr/image.yaml`: comment which `xyz` versions need it and for which years. The dependency must have a version
+  pinned in each of those years.
 * Create a new `scripts/vfx/build_xyz.sh` file that builds and installs `xyz` from source to test builds outside Conan.
 * Import and adapt an existing Conan recipe from [Conan Center Index](https://github.com/conan-io/conan-center-index)
   if one exists, or create one from scratch using existing recipes as examples.

@@ -25,8 +25,8 @@ Contains:
 * gtest-1.15.2
 * libxcrypt-4.4.36
 * log4cplus-2.1.2
-* qt-5.15.18
-* pyside-5.15.18
+* qt-5.15.19
+* pyside-5.15.19
 * opensubdiv-3.5.1
 * partio-1.19.0
 * alembic-1.8.8
@@ -55,8 +55,8 @@ Contains:
 * gtest-1.15.2
 * libxcrypt-4.4.36
 * log4cplus-2.1.2
-* qt-5.15.18
-* pyside-5.15.18
+* qt-5.15.19
+* pyside-5.15.19
 * opensubdiv-3.5.1
 * partio-1.19.0
 * alembic-1.8.8
@@ -85,8 +85,8 @@ Contains:
 * gtest-1.15.2
 * libxcrypt-4.4.36
 * log4cplus-2.1.2
-* qt-6.5.6
-* pyside-6.5.6
+* qt-6.5.11
+* pyside-6.5.11
 * opensubdiv-3.6.1
 * partio-1.19.0
 * alembic-1.8.8
@@ -115,8 +115,8 @@ Contains:
 * gtest-1.15.2
 * libxcrypt-4.4.36
 * log4cplus-2.1.2
-* qt-6.5.6
-* pyside-6.5.6
+* qt-6.5.11
+* pyside-6.5.11
 * opensubdiv-3.6.1
 * partio-1.19.0
 * alembic-1.8.8
@@ -145,8 +145,8 @@ Contains:
 * gtest-1.15.2
 * libxcrypt-4.4.36
 * log4cplus-2.1.2
-* qt-6.5.6
-* pyside-6.5.6
+* qt-6.5.11
+* pyside-6.5.11
 * opensubdiv-3.6.1
 * partio-1.19.0
 * alembic-1.8.8
@@ -175,8 +175,8 @@ Contains:
 * gtest-1.15.2
 * libxcrypt-4.4.36
 * log4cplus-2.1.2
-* qt-6.5.6
-* pyside-6.5.6
+* qt-6.5.11
+* pyside-6.5.11
 * opensubdiv-3.6.1
 * partio-1.19.0
 * alembic-1.8.8
@@ -205,8 +205,8 @@ Contains:
 * gtest-1.17.0
 * libxcrypt-4.4.38
 * log4cplus-2.1.2
-* qt-6.8.3
-* pyside-6.8.3
+* qt-6.8.5
+* pyside-6.8.5
 * opensubdiv-3.7.0
 * partio-1.19.0
 * alembic-1.8.10
@@ -235,8 +235,8 @@ Contains:
 * gtest-1.17.0
 * libxcrypt-4.4.38
 * log4cplus-2.1.2
-* qt-6.8.3
-* pyside-6.8.3
+* qt-6.8.5
+* pyside-6.8.5
 * opensubdiv-3.7.0
 * partio-1.19.0
 * alembic-1.8.10
@@ -265,8 +265,8 @@ Contains:
 * gtest-1.18.0
 * libxcrypt-4.5.2
 * log4cplus-2.1.2
-* qt-6.8.3
-* pyside-6.8.3
+* qt-6.8.5
+* pyside-6.8.5
 * opensubdiv-3.8.0
 * partio-1.20.0
 * alembic-1.8.11
@@ -280,7 +280,7 @@ Contains:
 * openusd-26.08
 * openvdb-14.0.0
 * materialx-1.39.5
-* osl-1.15.9.0
+* osl-1.16.2.0
 * rawtoaces-2.3.0
 * moonray-3.6.0.1
 * numpy-2.4.6
@@ -295,8 +295,8 @@ Contains:
 * gtest-1.18.0
 * libxcrypt-4.5.2
 * log4cplus-2.1.2
-* qt-6.8.3
-* pyside-6.8.3
+* qt-6.8.5
+* pyside-6.8.5
 * opensubdiv-3.8.0
 * partio-1.20.0
 * alembic-1.8.11
@@ -310,7 +310,7 @@ Contains:
 * openusd-26.08
 * openvdb-14.0.0
 * materialx-1.39.5
-* osl-1.15.9.0
+* osl-1.16.2.0
 * rawtoaces-2.3.0
 * moonray-3.6.0.1
 * numpy-2.4.6

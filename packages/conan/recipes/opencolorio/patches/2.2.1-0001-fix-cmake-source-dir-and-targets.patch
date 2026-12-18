@@ -33,15 +33,6 @@ index 5455a08..420fbd4 100644
  
  if(OCIO_BUILD_APPS)
  
-@@ -149,7 +149,7 @@ if(OCIO_BUILD_APPS)
- 
-     # lcms2
-     # https://github.com/mm2/Little-CMS
--    find_package(lcms2 2.2 REQUIRED)
-+    find_package(lcms REQUIRED)
- endif()
- 
- if(OCIO_BUILD_OPENFX)
 @@ -214,7 +214,7 @@ if(OCIO_BUILD_APPS)
          # OpenEXR
          # https://github.com/AcademySoftwareFoundation/openexr
@@ -64,16 +55,3 @@ index 175d89c..2d34a65 100644
  include(CheckCXXCompilerFlag)
  
  # As CheckCXXCompilerFlag implicitly uses CMAKE_CXX_FLAGS some custom flags could trigger unrelated
-diff --git a/src/apps/ociobakelut/CMakeLists.txt b/src/apps/ociobakelut/CMakeLists.txt
-index a50e87e..37174ea 100755
---- a/src/apps/ociobakelut/CMakeLists.txt
-+++ b/src/apps/ociobakelut/CMakeLists.txt
-@@ -28,7 +28,7 @@ set_target_properties(ociobakelut
- target_link_libraries(ociobakelut 
-     PRIVATE 
-         apputils
--        lcms2::lcms2
-+        lcms::lcms
-         OpenColorIO
- )
- 

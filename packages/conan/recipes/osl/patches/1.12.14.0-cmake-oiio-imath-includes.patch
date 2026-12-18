@@ -64,7 +64,7 @@ index d99dd79ac..bfda2778a 100644
 -include_directories (BEFORE SYSTEM "${LLVM_INCLUDES}")
 -link_directories ("${LLVM_LIB_DIR}")
 +include_directories (BEFORE SYSTEM "${LLVM_INCLUDE_DIRS}")
-+link_directories ("${LLVM_LIBBRARY_DIRS}")
++link_directories ("${LLVM_LIBRARY_DIRS}")
  # Extract and concatenate major & minor, remove wayward patches,
  # dots, and "svn" or other suffixes.
  string (REGEX REPLACE "([0-9]+)\\.([0-9]+).*" "\\1\\2" OSL_LLVM_VERSION ${LLVM_VERSION})

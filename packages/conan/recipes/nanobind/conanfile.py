@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/75b9e9922496dc0acc2499df76f8f10601042b60/recipes/nanobind/all/conanfile.py
 
 import os
 
@@ -63,8 +61,7 @@ class NanobindConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: license files in package subdirectory
-        copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         # ASWF: clients need to be able to find Python module

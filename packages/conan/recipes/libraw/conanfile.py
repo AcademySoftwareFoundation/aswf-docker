@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/1ce15d41e0301e69706f20bf3d6d942221d8baae/recipes/libraw/all/conanfile.py
 
 import os
 
@@ -98,9 +96,8 @@ class LibRawConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: separate licenses from multiple package installs
-        copy(self, pattern="LICENSE*", dst=os.path.join(self.package_folder, "licenses", self.name), src=self.source_folder)
-        copy(self, pattern="COPYRIGHT", dst=os.path.join(self.package_folder, "licenses", self.name), src=self.source_folder)
+        copy(self, pattern="LICENSE*", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
+        copy(self, pattern="COPYRIGHT", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
         cmake = CMake(self)
         cmake.install()
 

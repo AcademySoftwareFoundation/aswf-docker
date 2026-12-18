@@ -69,7 +69,9 @@ class OpenTimelineIOConan(ConanFile):
         tc.cache_variables["OTIO_INSTALL_PYTHON_MODULES"] = True             # Install OTIO pure Python modules/files
         tc.cache_variables["OTIO_INSTALL_COMMANDLINE_TOOLS"] = True          # Install OTIO command line tools
         tc.cache_variables["OTIO_FIND_IMATH"] = True                         # Let CMake find Imath
-        tc.cache_variables["OTIO_FIND_PYBIND11"] = True                      # Let CMake find pybind11
+        # Let CMake find pybind11, only required for the Python bindings: the patched
+        # CMakeLists.txt calls find_package(pybind11 REQUIRED) whenever this is ON
+        tc.cache_variables["OTIO_FIND_PYBIND11"] = self.options.with_pythonbind
         tc.cache_variables["OTIO_FIND_RAPIDJSON"] = True                     # Let CMake find RapidJSON
         tc.cache_variables["OTIO_AUTOMATIC_SUBMODULES"] = False              # Don't refresh submodules
         tc.generate()
