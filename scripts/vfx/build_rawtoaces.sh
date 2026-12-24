@@ -22,7 +22,6 @@ cd "rawtoaces-${ASWF_RAWTOACES_VERSION_DOWNLOAD}"
 
 if [[ $ASWF_RAWTOACES_VERSION == 2.1.1 ]]; then
 
-# Don't use single quotes around EOF to allow ASWF_CONAN_PYTHON_VERSION to be expanded
 cat << 'EOF' | patch -p1
 diff --git a/configure.cmake b/configure.cmake
 index d99dd79ac..bfda2778a 100644
@@ -63,10 +62,16 @@ fi
 
 mkdir build
 cd build
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
+PYTHON_VERSION=$("${PYTHON}" -c 'import platform; print(platform.python_version())')
 cmake \
      -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
      -DRTA_BUILD_PYTHON_BINDINGS="ON" \
-     -DRTA_PYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
+     -DRTA_PYTHON_VERSION="${PYTHON_VERSION}" \
+     -DPython_EXECUTABLE="${PYTHON}" \
+     -DPython3_EXECUTABLE="${PYTHON}" \
      -DRTA_ENABLE_LENSFUN="ON" \
      -DRTA_ENABLE_EIGEN="ON" \
      ..

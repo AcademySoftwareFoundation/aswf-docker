@@ -49,10 +49,16 @@ fi
 
 mkdir build
 cd build
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
+PYTHON_VERSION=$("${PYTHON}" -c 'import platform; print(platform.python_version())')
 cmake \
     -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
     -DPYTHON=ON \
-    -DIMATH_PYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
+    -DIMATH_PYTHON_VERSION="${PYTHON_VERSION}" \
+    -DPython_EXECUTABLE="${PYTHON}" \
+    -DPython3_EXECUTABLE="${PYTHON}" \
     ..
 cmake --build . -j"$(nproc)" --verbose
 cmake --install .

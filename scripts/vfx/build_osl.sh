@@ -69,6 +69,10 @@ fi
 mkdir build
 cd build
 
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
+PYTHON_VERSION=$("${PYTHON}" -c 'import platform; print(platform.python_version())')
 cmake -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
       -DBoost_USE_STATIC_LIBS=OFF \
       -DBUILD_SHARED_LIBS=ON \
@@ -79,7 +83,9 @@ cmake -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
       -DOPTIXHOME="${ASWF_INSTALL_PREFIX}/NVIDIA-OptiX-SDK-${ASWF_OPTIX_VERSION}" \
       -DCUDA_TARGET_ARCH=${CUDA_TARGET_ARCH} \
       "${cuda_ptx_args[@]}" \
-      -DPYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
+      -DPYTHON_VERSION="${PYTHON_VERSION}" \
+      -DPython_EXECUTABLE="${PYTHON}" \
+      -DPython3_EXECUTABLE="${PYTHON}" \
       ../.
 cmake --build . -j"$(nproc)"
 cmake --install .

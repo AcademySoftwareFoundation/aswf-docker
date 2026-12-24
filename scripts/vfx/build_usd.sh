@@ -70,6 +70,9 @@ fi
 mkdir build
 cd build
 
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
 # USD_EXTRA_ARGS holds any extra cmake arguments, left unquoted on purpose
 # shellcheck disable=SC2086
 cmake \
@@ -94,7 +97,7 @@ cmake \
      -DPXR_BUILD_USDVIEW=ON \
      -DPYSIDEUICBINARY="${ASWF_INSTALL_PREFIX}/bin/uic" \
      ${USD_EXTRA_ARGS} \
-     -DPython3_EXECUTABLE=/usr/local/bin/python"${ASWF_PYTHON_MAJOR_MINOR_VERSION}" \
+     -DPython3_EXECUTABLE="${PYTHON}" \
      ..
 cmake --build . -j"$(nproc)"
 cmake --install .

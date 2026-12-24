@@ -183,6 +183,10 @@ esac
 
 mkdir build
 cd build
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
+PYTHON_VERSION=$("${PYTHON}" -c 'import platform; print(platform.python_version())')
 cmake \
     -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
     -DOCIO_USE_OIIO_FOR_APPS="${OCIO_USE_OIIO}" \
@@ -190,7 +194,9 @@ cmake \
     -DOCIO_BUILD_APPS=ON \
     -DOCIO_BUILD_NUKE=OFF \
     -DOCIO_BUILD_PYTHON=ON \
-    -DOCIO_PYTHON_VERSION="${ASWF_CONAN_PYTHON_VERSION}" \
+    -DOCIO_PYTHON_VERSION="${PYTHON_VERSION}" \
+    -DPython_EXECUTABLE="${PYTHON}" \
+    -DPython3_EXECUTABLE="${PYTHON}" \
     -DOCIO_INSTALL_EXT_PACKAGES=MISSING \
     -Dpybind11_ROOT="${ASWF_INSTALL_PREFIX}" \
     -DGLEW_ROOT="${ASWF_INSTALL_PREFIX}" \
