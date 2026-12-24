@@ -366,7 +366,10 @@ class ClangConan(ConanFile):
             "LLVM_STATIC_LINK_CXX_STDLIB": self.options.static_stdlib,
             "LLVM_ENABLE_UNWIND_TABLES": self.options.unwind_tables,
             "LLVM_ENABLE_EXPENSIVE_CHECKS": self.options.expensive_checks,
-            "LLVM_ENABLE_ASSERTIONS": str(self.settings.build_type),
+            # ASWF: any build type name, "Release" included, is true to CMake and enabled assertions.
+            # Only enable them in Debug builds, like LLVM's own default.
+            # "LLVM_ENABLE_ASSERTIONS": str(self.settings.build_type),
+            "LLVM_ENABLE_ASSERTIONS": self.settings.build_type == "Debug",
             "LLVM_USE_PERF": self.options.use_perf,
             "LLVM_ENABLE_LIBEDIT": self.options.get_safe("with_libedit", False),
             "LLVM_ENABLE_Z3_SOLVER": self.options.with_z3,
@@ -413,6 +416,17 @@ class ClangConan(ConanFile):
         if Version(self.version) < 17:
             # ASWF: make sure we don't try to build 32 bit compiler-rt
             cmake_variables["COMPILER_RT_DEFAULT_TARGET_ONLY"] = "ON"
+
+        # ASWF: keep our LLVM separate from the distro's, which Mesa's drivers load into the same process:
+        # a DSO name of its own (e.g. libLLVM.so.22.1-aswf), so neither is loaded in place of the other,
+        # and a symbol version of its own, so neither resolves its symbols in the other.
+        version = Version(self.version)
+        cmake_variables["LLVM_VERSION_SUFFIX"] = "-aswf"
+        cmake_variables["LLVM_SHLIB_SYMBOL_VERSION"] = f"LLVM_{version.major}.{version.minor}_ASWF"
+        if self.settings.compiler == "gcc":
+            # ASWF: ld.so merges GNU_UNIQUE symbols by name, even with different symbol versions. The EL8
+            # distro's LLVM has some too: both would share state and abort ("Option ... already exists!").
+            tc.extra_cxxflags.append("-fno-gnu-unique")
 
         tc.cache_variables.update(cmake_variables)
         tc.generate()

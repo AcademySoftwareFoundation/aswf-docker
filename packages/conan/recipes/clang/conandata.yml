@@ -77,3 +77,37 @@ patches:
       patch_description: fix references to third party libs to match conan variables and targets
       patch_type: conan
       base_path: llvm-main/llvm
+    - patch_file: patches/clang-cpp-symbol-versioning.patch
+      patch_description: "ASWF: symbol versions for libclang-cpp, to keep it separate from the distro's LLVM"
+      patch_type: backport
+      patch_source: https://github.com/llvm/llvm-project/pull/116556
+      base_path: llvm-main
+  "18.1.8":
+    - patch_file: patches/clang-cpp-symbol-versioning.patch
+      patch_description: "ASWF: symbol versions for libclang-cpp, to keep it separate from the distro's LLVM"
+      patch_type: backport
+      patch_source: https://github.com/llvm/llvm-project/pull/116556
+      base_path: llvm-main
+  "17.0.6":
+    - patch_file: patches/clang-cpp-symbol-versioning.patch
+      patch_description: "ASWF: symbol versions for libclang-cpp, to keep it separate from the distro's LLVM"
+      patch_type: backport
+      patch_source: https://github.com/llvm/llvm-project/pull/116556
+      base_path: llvm-main
+  "16.0.6":
+    - patch_file: patches/clang-cpp-symbol-versioning.patch
+      patch_description: "ASWF: symbol versions for libclang-cpp, to keep it separate from the distro's LLVM"
+      patch_type: backport
+      patch_source: https://github.com/llvm/llvm-project/pull/116556
+      base_path: llvm-main
+  "15.0.7":
+    - patch_file: patches/clang-cpp-symbol-versioning.patch
+      patch_description: "ASWF: symbol versions for libclang-cpp, to keep it separate from the distro's LLVM"
+      patch_type: backport
+      patch_source: https://github.com/llvm/llvm-project/pull/116556
+      base_path: llvm-main
+  "14.0.6":
+    - patch_file: patches/clang-cpp-symbol-versioning.patch
+      patch_description: "ASWF: symbol versions for libclang-cpp, to keep it separate from the distro's LLVM"
+      patch_type: backport
+      patch_source: https://github.com/llvm/llvm-project/pull/116556

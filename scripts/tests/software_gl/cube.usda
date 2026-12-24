@@ -1,0 +1,22 @@
+#usda 1.0
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+(
+    defaultPrim = "World"
+    upAxis = "Y"
+)
+
+def Xform "World"
+{
+    def Cube "Cube"
+    {
+        double size = 2
+        color3f[] primvars:displayColor = [(1, 0, 0)]
+    }
+
+    def Camera "Camera"
+    {
+        double3 xformOp:translate = (0, 0, 6)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

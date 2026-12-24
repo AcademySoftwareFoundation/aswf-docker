@@ -193,6 +193,9 @@ class OpenVDBConan(ConanFile):
         if self.options.get_safe("with_zstd"):
             # ASWF: 14.0.0 can compress with Zstd (a private dependency, minimum 1.5.2)
             self.requires("zstd/[>=1.5.2 <2]")
+        if self.options.build_ax:
+            # ASWF: AX links the shared LLVM library, and its public headers include LLVM's
+            self.requires(self.conf.get("user.aswf:openvdb_clang_ref", check_type=str), transitive_headers=True, transitive_libs=True)
         if self.options.build_binaries:
             self.requires("glfw/3.4") # ASWF: build binaries to exercise additional dependencies
         if self.options.build_tests:
@@ -236,8 +239,6 @@ class OpenVDBConan(ConanFile):
         # self.tool_requires("cmake/[>=3.20]")  # ASWF: 14.0.0 requires CMake 3.24
         self.tool_requires("cmake/[>=3.24]" if Version(self.version) >= "14.0.0" else "cmake/[>=3.20]")
         if self.options.build_ax:
-            # ASWF: need clang / llvm to build AX
-            self.tool_requires(self.conf.get("user.aswf:openvdb_clang_ref", check_type=str))
             if self._settings_build.os == "Windows":
                 self.tool_requires("winflexbison/2.5.25")
             else:
@@ -312,6 +313,9 @@ class OpenVDBConan(ConanFile):
         # find_package(Zstd) the build calls, expecting a Zstd::zstd target
         tc.set_property("zstd", "cmake_file_name", "Zstd")
         tc.set_property("zstd", "cmake_target_name", "Zstd::zstd")
+        # ASWF: use LLVM's own LLVMConfig.cmake. The one Conan generates lacks variables which AX's
+        # CMakeLists.txt reads, e.g. LLVM_DEFINITIONS and LLVM_ENABLE_ASSERTIONS.
+        tc.set_property("clang", "cmake_find_mode", "none")
         tc.generate()
 
     def _patch_sources(self):
@@ -342,10 +346,7 @@ class OpenVDBConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: licenses separate per package
-        copy(self, "LICENSE",
-             dst=os.path.join(self.package_folder, "licenses", self.name),
-             src=self.source_folder)
+        copy(self, "LICENSE", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
         cmake = CMake(self)
         cmake.install()
 
@@ -373,7 +374,10 @@ class OpenVDBConan(ConanFile):
     def package_info(self):
         self.cpp_info.set_property("cmake_find_mode", "both")
         self.cpp_info.set_property("cmake_file_name", "OpenVDB")
-        self.cpp_info.set_property("cmake_target_name", "OpenVDB::openvdb")
+        # self.cpp_info.set_property("cmake_target_name", "OpenVDB::openvdb")
+        # ASWF: this target has every component, AX included, which links LLVM. With the same name
+        # as the core library's target below, everything using OpenVDB::openvdb linked LLVM too.
+        self.cpp_info.set_property("cmake_target_name", "OpenVDB::openvdb_all_do_not_use")
 
         # TODO: back to global scope in conan v2 once cmake_find_package_* generators removed
         main_component = self.cpp_info.components["openvdb-core"]
@@ -422,10 +426,7 @@ class OpenVDBConan(ConanFile):
             ax_component = self.cpp_info.components["openvdb-ax"]
             ax_component.set_property("cmake_target_name", "OpenVDB::openvdb_ax")
             ax_component.libs = ["openvdb_ax"]
-            ax_component.requires = ["openvdb-core"]
-            # ASWF: AX statically links LLVM via the clang/llvm tool_requires toolchain
-            # (user.aswf:openvdb_clang_ref), which isn't a Conan package dependency, so
-            # it has no corresponding entry here.
+            ax_component.requires = ["openvdb-core", "clang::clang"]
 
         if self.options.build_nanovdb:
             nanovdb_component = self.cpp_info.components["nanovdb"]

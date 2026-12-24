@@ -102,7 +102,7 @@ index d99dd79ac..bfda2778a 100644
          usd
          ${__VDB_IMATH_LIBS}
 -        ${OPENVDB_LIBRARY}
-+        ${OpenVDB_LIBRARIES}
++        OpenVDB::openvdb
 
      INCLUDE_DIRS
 -        ${OPENVDB_INCLUDE_DIR}

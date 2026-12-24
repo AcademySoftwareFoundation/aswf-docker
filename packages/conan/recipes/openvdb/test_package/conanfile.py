@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/47ec06eaf213b77bf96c28079434b4fe4446cc46/recipes/openvdb/all/test_package/conanfile.py
 
 from conan import ConanFile
 from conan.tools.build import can_run
@@ -30,3 +28,6 @@ class TestPackageConan(ConanFile):
         if can_run(self):
             bin_path = os.path.join(self.cpp.build.bindir, "test_package")
             self.run(bin_path, env="conanrun")
+            # ASWF: only built if the package has OpenVDB AX
+            if self.dependencies["openvdb"].options.build_ax:
+                self.run(os.path.join(self.cpp.build.bindir, "test_ax"), env="conanrun")
