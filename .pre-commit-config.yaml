@@ -42,3 +42,10 @@ repos:
         types: [shell]
         # Vendored Conan recipes keep upstream's scripts as they are
         exclude: ^packages/conan/recipes/
+      - id: check-merge-conflict
+        name: Check for merge conflict markers
+        # Always, not just during a git merge: aswfdocker conandiff --merge
+        # leaves conflict markers in recipe files outside of any git merge
+        entry: uv run check-merge-conflict --assume-in-merge
+        language: system
+        types: [text]

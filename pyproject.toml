@@ -63,6 +63,7 @@ dev = [
   "zizmor",
   "jactionlint",
   "shellcheck-py",
+  "pre-commit-hooks",
 ]
 
 [project.scripts]

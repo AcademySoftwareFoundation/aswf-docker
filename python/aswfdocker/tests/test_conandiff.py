@@ -652,44 +652,77 @@ class TestRunUpdateManifest(unittest.TestCase):
             new_data = conandiff.load_upstream_data(tmp)
             self.assertEqual(new_data["recipes"]["zlib"]["sha"], "BRAND_NEW")
 
-    def test_with_merge_report_only_bumps_clean(self):
+    def test_with_merge_report_records_merged_commit(self):
+        """Merged recipes, conflicts or not, are recorded at the upstream
+        commit they were merged from; skipped ones and folders removed
+        upstream keep their SHA."""
         with tempfile.TemporaryDirectory() as tmp:
             data = {
                 "recipes": {
                     "zlib": {"class": "cci", "folder": "all", "sha": "OLD_ZLIB"},
                     "b2": {"class": "cci", "folder": "all", "sha": "OLD_B2"},
+                    "lz4": {"class": "cci", "folder": "all", "sha": "OLD_LZ4"},
+                    "onetbb": {
+                        "class": "cci",
+                        "versions": {
+                            "2020.x": {"sha": "OLD_TBB2020"},
+                            "all": {"sha": "OLD_TBB"},
+                        },
+                    },
                 }
             }
             conandiff.save_upstream_data(tmp, data)
             fake_gh = _FakeCCIGitHub()
-            fake_gh.folder_commits[("recipes/zlib/all", "master")] = [
-                _FakeCommit("NEW_ZLIB")
-            ]
-            fake_gh.folder_commits[("recipes/b2/all", "master")] = [
-                _FakeCommit("NEW_B2")
+            for name in ("zlib", "b2", "lz4", "onetbb"):
+                fake_gh.folder_commits[(f"recipes/{name}/all", "MERGED")] = [
+                    _FakeCommit(f"MERGED_{name.upper()}")
+                ]
+                fake_gh.folder_commits[(f"recipes/{name}/all", "master")] = [
+                    _FakeCommit("NEWER")
+                ]
+            fake_gh.folder_commits[("recipes/onetbb/2020.x", "MERGED")] = [
+                _FakeCommit("DELETED_TBB2020")
             ]
 
             merge_report = conandiff.ConanMergeReport(
                 results=[
-                    conandiff.RecipeMergeResult(recipe="zlib"),
+                    conandiff.RecipeMergeResult(recipe="zlib", merged_ref_sha="MERGED"),
                     conandiff.RecipeMergeResult(
                         recipe="b2",
+                        merged_ref_sha="MERGED",
                         conflicts=[
                             conandiff.MergeConflict(
                                 "b2", "conanfile.py", "merge conflict"
                             )
                         ],
                     ),
+                    conandiff.RecipeMergeResult(
+                        recipe="lz4", skipped_reason="uncommitted changes"
+                    ),
+                    conandiff.RecipeMergeResult(
+                        recipe="onetbb",
+                        merged_ref_sha="MERGED",
+                        removed_folders=["2020.x"],
+                    ),
                 ]
             )
             with mock.patch.object(conandiff, "CCIGitHub", return_value=fake_gh):
                 updated = conandiff.run_update_manifest(
-                    tmp, targets=["zlib", "b2"], merge_report=merge_report
+                    tmp,
+                    targets=["zlib", "b2", "lz4", "onetbb"],
+                    merge_report=merge_report,
                 )
-            self.assertEqual(updated, ["zlib"])
-            new_data = conandiff.load_upstream_data(tmp)
-            self.assertEqual(new_data["recipes"]["zlib"]["sha"], "NEW_ZLIB")
-            self.assertEqual(new_data["recipes"]["b2"]["sha"], "OLD_B2")
+            self.assertEqual(updated, ["b2", "onetbb", "zlib"])
+            recipes = conandiff.load_upstream_data(tmp)["recipes"]
+            self.assertEqual(recipes["zlib"]["sha"], "MERGED_ZLIB")
+            self.assertEqual(recipes["b2"]["sha"], "MERGED_B2")
+            self.assertEqual(recipes["lz4"]["sha"], "OLD_LZ4")
+            self.assertEqual(
+                recipes["onetbb"]["versions"]["all"]["sha"], "MERGED_ONETBB"
+            )
+            self.assertEqual(
+                recipes["onetbb"]["versions"]["2020.x"]["sha"], "OLD_TBB2020"
+            )
 
     def test_unscoped_raises(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -781,8 +814,9 @@ class TestConandiffCli(unittest.TestCase):
             ) as f:
                 self.assertEqual(f.read(), "content\n")
 
-    def _merge_and_update_manifest(self, tmp, local, theirs):
-        """Run conandiff --merge --update-manifest on a committed zlib recipe."""
+    def _merge_and_update_manifest(self, tmp, local, theirs, flags=()):
+        """Run conandiff --merge (which updates the manifest by default) on a
+        committed zlib recipe."""
         _init_git_repo(tmp)
         self._init_repo(tmp)
         recipe = os.path.join(tmp, "packages/conan/recipes/zlib/conanfile.py")
@@ -798,33 +832,45 @@ class TestConandiffCli(unittest.TestCase):
         fake_gh.trees[("recipes/zlib/all", "NEWREF")] = {"conanfile.py": "theirs"}
         fake_gh.blobs["base"] = b"A\n"
         fake_gh.blobs["theirs"] = theirs
-        fake_gh.folder_commits[("recipes/zlib/all", "master")] = [_FakeCommit("NEW")]
+        # The commit merged from is recorded, not a newer one upstream has
+        # gained since
+        fake_gh.folder_commits[("recipes/zlib/all", "NEWREF")] = [_FakeCommit("NEW")]
+        fake_gh.folder_commits[("recipes/zlib/all", "master")] = [_FakeCommit("NEWER")]
         with mock.patch.object(conandiff, "CCIGitHub", return_value=fake_gh):
             result = CliRunner().invoke(
                 aswfdocker.cli,
-                ["-r", tmp, "conandiff", "--target", "zlib"]
-                + ["--merge", "--update-manifest"],
+                ["-r", tmp, "conandiff", "--target", "zlib", "--merge", *flags],
             )
         self.assertEqual(result.exit_code, 0, msg=result.output)
         sha = conandiff.load_upstream_data(tmp)["recipes"]["zlib"]["sha"]
         return result.output, sha
 
     def test_merge_update_manifest_clean(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            output, sha = self._merge_and_update_manifest(
-                tmp, "# header\n\n\n\nA\n", b"A\nB\n"
-            )
-        self.assertIn("zlib: clean merge", output)
-        self.assertIn("zlib: manifest sha updated", output)
-        self.assertNotIn("NOT updated", output)
-        self.assertEqual(sha, "NEW")
+        for flags in ((), ("--update-manifest",)):
+            with self.subTest(flags=flags), tempfile.TemporaryDirectory() as tmp:
+                output, sha = self._merge_and_update_manifest(
+                    tmp, "# header\n\n\n\nA\n", b"A\nB\n", flags
+                )
+                self.assertIn("zlib: clean merge", output)
+                self.assertIn("zlib: manifest sha updated", output)
+                self.assertNotIn("NOT updated", output)
+                self.assertEqual(sha, "NEW")
 
     def test_merge_update_manifest_conflicts(self):
         with tempfile.TemporaryDirectory() as tmp:
             output, sha = self._merge_and_update_manifest(tmp, "local\n", b"theirs\n")
         self.assertIn("zlib: conflicts", output)
-        self.assertIn("zlib: manifest sha NOT updated, resolve the conflicts", output)
-        self.assertIn("conandiff --target zlib --update-manifest", output)
+        self.assertIn("zlib: manifest sha updated", output)
+        self.assertIn("zlib: resolve the merge conflicts before committing", output)
+        self.assertEqual(sha, "NEW")
+
+    def test_merge_no_update_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, sha = self._merge_and_update_manifest(
+                tmp, "# header\n\n\n\nA\n", b"A\nB\n", ("--no-update-manifest",)
+            )
+        self.assertIn("zlib: clean merge", output)
+        self.assertNotIn("manifest sha", output)
         self.assertEqual(sha, "OLD")
 
     def test_merge_update_manifest_skipped(self):
