@@ -9,15 +9,19 @@ import json
 import logging
 import subprocess
 import os
+import re
 import sys
 import tempfile
 import typing
 import uuid
 
+import yaml
+
 from aswfdocker import (
     bake,
     buildlog,
     buildorder,
+    conancache,
     constants,
     aswfinfo,
     utils,
@@ -26,6 +30,10 @@ from aswfdocker import (
 )
 
 logger = logging.getLogger(__name__)
+
+# The UTC time of an image's last --force-rebuild, see
+# ASWF_IMAGE_REBUILD_GENERATION in ci-image-dockerfile.jinja2.
+REBUILD_GENERATION_LABEL = "io.aswf.docker.rebuild-generation"
 
 
 class PackageSelection(typing.NamedTuple):
@@ -49,6 +57,8 @@ class Builder:
         conan_remote: str = constants.CONAN_REMOTE_AUTO,
         conan_verbosity: str = buildlog.CONAN_VERBOSITY_AUTO,
         timings_file: typing.Optional[str] = None,
+        rebuild_images: bool = False,
+        reinstall_packages: bool = False,
     ):
         self.push = push
         self.build_info = build_info
@@ -65,6 +75,20 @@ class Builder:
         self.conan_verbosity = buildlog.resolve_conan_verbosity(conan_verbosity)
         # Where to also write the package build timings as JSON, if anywhere.
         self.timings_file = timings_file
+        # Image builds: see ASWF_IMAGE_REBUILD_GENERATION and
+        # ASWF_CONAN_CACHE_STATE in ci-image-dockerfile.jinja2.
+        self.forced_rebuild_generation = (
+            buildlog.utc_now().strftime("%Y%m%dT%H%M%SZ") if rebuild_images else ""
+        )
+        # Whether to reuse each image's rebuild generation from its local
+        # image's label, set by build(); otherwise it's empty unless forced.
+        self.read_rebuild_generations = False
+        # External base images (e.g. nvidia/cuda:...) of the images a
+        # --force-rebuild rebuilds, which _build_images() pulls first.
+        self.base_images_to_pull: typing.Set[str] = set()
+        self.reinstall_packages = reinstall_packages
+        # {release: state} from conancache.cache_states(), set by build().
+        self.conan_cache_states: typing.Dict[str, str] = {}
 
     def _git_provenance(self) -> typing.Dict[str, str]:
         if self._git_provenance_cache is None:
@@ -121,8 +145,14 @@ class Builder:
                         **self._git_provenance(),
                     }
                 )
+            else:
+                generation = self._rebuild_generation(tags, version)
+                args["ASWF_IMAGE_REBUILD_GENERATION"] = generation
+                args["ASWF_CONAN_CACHE_STATE"] = self.conan_cache_states.get(
+                    version_info.release, ""
+                )
             args.update(version_info.all_package_versions)
-            target_dict = {
+            target_dict: typing.Dict[str, typing.Any] = {
                 "context": ".",
                 "dockerfile": docker_file,
                 "args": args,
@@ -133,6 +163,11 @@ class Builder:
                 "tags": tags,
                 "output": ["type=registry,push=true" if self.push else "type=docker"],
             }
+            if args.get("ASWF_IMAGE_REBUILD_GENERATION"):
+                # Where later builds find it, see _rebuild_generation().
+                target_dict["labels"][REBUILD_GENERATION_LABEL] = args[
+                    "ASWF_IMAGE_REBUILD_GENERATION"
+                ]
             # Artifactory downloads are anonymous: only package uploads need
             # the credentials.
             if self.group_info.type == constants.ImageType.PACKAGE and self.push:
@@ -140,6 +175,16 @@ class Builder:
                     "id=conan_login_username,env=CONAN_LOGIN_USERNAME",
                     "id=conan_password,env=CONAN_PASSWORD",
                 ]
+            # Rebuilt images also get their base image again, unless it's one
+            # of ours (e.g. ci-common), which may only exist locally. Pulled
+            # into the local image store rather than with bake's "pull": BuildKit
+            # keys a base image resolved from the registry differently from the
+            # same image in the local store, so normal builds (which use the
+            # local store) would never reuse the layers of the rebuild.
+            if self.forced_rebuild_generation:
+                base = _external_base(utils.get_git_top_level(), image, args)
+                if base:
+                    self.base_images_to_pull.add(base)
             # Docker Desktop on Apple Silicon defaults to linux/arm64; pin amd64 to match CI.
             if sys.platform == "darwin":
                 target_dict["platforms"] = ["linux/amd64"]
@@ -220,22 +265,110 @@ class Builder:
         if not images_and_versions:
             return
 
-        path = self.make_bake_jsonfile(build_missing)
-        if path:
-            if not dry_run:
+        if self.group_info.type == constants.ImageType.IMAGE:
+            self._set_conan_cache_states(dry_run, progress)
+            # Like the Conan cache state: GitHub Actions runners have no
+            # cached layers to reuse.
+            self.read_rebuild_generations = not (dry_run or utils.on_github_actions())
+            if self.forced_rebuild_generation:
                 buildlog.emit(
-                    f"Runner: {buildlog.describe_runner(buildlog.runner_info())}"
+                    f"Rebuilding every step of the images: rebuild generation "
+                    f"{self.forced_rebuild_generation}"
                 )
-            if self.group_info.type == constants.ImageType.IMAGE:
-                self._build_images(path, dry_run, progress)
-            else:
-                self._build_conan_packages(
-                    images_and_versions,
-                    path,
-                    dry_run,
-                    progress,
-                    selection or PackageSelection(),
-                )
+        path = self.make_bake_jsonfile(build_missing)
+        if not path:
+            return
+        if dry_run:
+            self._build_group(path, images_and_versions, True, progress, selection)
+            return
+        # Start and end lines, so it's clear from the tail of a log whether
+        # the whole build is over
+        kind = (
+            "images"
+            if self.group_info.type == constants.ImageType.IMAGE
+            else "packages"
+        )
+        what = (
+            f"{kind} {' '.join(self.group_info.names)} "
+            f"{' '.join(self.group_info.versions)}"
+        )
+        start = buildlog.utc_now()
+        buildlog.emit(f"Build started at {buildlog.format_time(start)}: {what}")
+        result = "FAILED after"
+        try:
+            buildlog.emit(f"Runner: {buildlog.describe_runner(buildlog.runner_info())}")
+            self._build_group(path, images_and_versions, False, progress, selection)
+            result = "succeeded in"
+        except KeyboardInterrupt:
+            result = "INTERRUPTED after"
+            raise
+        finally:
+            end = buildlog.utc_now()
+            duration = buildlog.format_duration((end - start).total_seconds())
+            buildlog.emit(
+                f"Build finished at {buildlog.format_time(end)}: {result} {duration}"
+            )
+
+    def _rebuild_generation(self, tags: typing.Sequence[str], version: str) -> str:
+        """The image's ASWF_IMAGE_REBUILD_GENERATION: new with --force-rebuild,
+        otherwise the one its local image was built with, so builds reuse the
+        layers of the last --force-rebuild instead of replaying older ones."""
+        if self.forced_rebuild_generation:
+            return self.forced_rebuild_generation
+        if not self.read_rebuild_generations:
+            return ""
+        # The tag with the release's minor version, e.g. ci-common:2027-clang22.5
+        tag = next(
+            (t for t in tags if t.endswith(f":{version}")),
+            tags[0],
+        )
+        generation = _local_image_label(tag, REBUILD_GENERATION_LABEL)
+        logger.info("%s: rebuild generation %s", tag, generation or "none")
+        return generation
+
+    def _set_conan_cache_states(self, dry_run: bool, progress: str) -> None:
+        """Sets the ASWF_CONAN_CACHE_STATE of each release of the images."""
+        version_infos = [
+            self.index.version_info(utils.get_major_version(version))
+            for _, version in self.group_info.iter_images_versions()
+        ]
+        releases = sorted({v.release for v in version_infos})
+        if self.reinstall_packages:
+            # --force-reinstall-packages: whatever the cache holds.
+            nonce = uuid.uuid4().hex
+            self.conan_cache_states = {release: nonce for release in releases}
+        elif utils.on_github_actions():
+            # Runners start without a layer cache, so nothing can be stale.
+            self.conan_cache_states = {}
+        elif dry_run:
+            logger.debug("Would query the Conan cache state of %s", " ".join(releases))
+        else:
+            self.conan_cache_states = conancache.cache_states(
+                self.build_info.repo_root,
+                self.build_info.docker_org,
+                self.build_info.package_org,
+                version_infos,
+                progress or "plain",
+            )
+
+    def _build_group(
+        self,
+        path: str,
+        images_and_versions: typing.Sequence[typing.Tuple[str, str]],
+        dry_run: bool,
+        progress: str,
+        selection: typing.Optional[PackageSelection],
+    ) -> None:
+        if self.group_info.type == constants.ImageType.IMAGE:
+            self._build_images(path, dry_run, progress)
+        else:
+            self._build_conan_packages(
+                images_and_versions,
+                path,
+                dry_run,
+                progress,
+                selection or PackageSelection(),
+            )
 
     def _build_images(self, bake_jsonfile: str, dry_run: bool, progress: str) -> None:
         """Builds every image target of the bake file in a single (parallel)
@@ -245,6 +378,10 @@ class Builder:
         runcmd = bake.bake_command(
             bake_jsonfile, build_targets=[], overrides={}, progress=progress
         )
+        for base in sorted(self.base_images_to_pull):
+            if not dry_run:
+                buildlog.emit(f"Pulling base image {base}")
+            self._run(["docker", "pull", base], dry_run=dry_run)
         if dry_run:
             self._run(runcmd, dry_run=True)
             return
@@ -510,3 +647,40 @@ class Builder:
                 buildlog.emit(f"{prefix}: built {ref} in {duration}")
             else:
                 buildlog.emit(f"{prefix}: FAILED {ref} after {duration}")
+
+
+@functools.lru_cache(maxsize=None)
+def _docker_from(repo_root: str, image: str) -> str:
+    """The image's FROM: docker_from in its image.yaml, e.g.
+    ${ASWF_BASEOS_IMAGE}:${ASWF_CUDA_VERSION}-runtime-${ASWF_BASEOS_DISTRO}."""
+    with open(os.path.join(repo_root, image, "image.yaml"), encoding="utf-8") as f:
+        return str(yaml.safe_load(f).get("docker_from", ""))
+
+
+def _external_base(
+    repo_root: str, image: str, args: typing.Mapping[str, str]
+) -> typing.Optional[str]:
+    """The image's base image with the build args filled in, if it's someone
+    else's (e.g. nvidia/cuda:13.1.2-runtime-rockylinux9) rather than one of
+    ours, built FROM ${ASWF_ORG}/..."""
+    docker_from = _docker_from(repo_root, image)
+    if not docker_from or docker_from.startswith("${ASWF_ORG}/"):
+        return None
+    return re.sub(r"\$\{(\w+)\}", lambda m: str(args[m.group(1)]), docker_from)
+
+
+def _local_image_label(image: str, label: str) -> str:
+    """The label of a local image, empty if the image or label is missing."""
+    result = subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{json .Config.Labels}}", image],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return ""
+    try:
+        labels = json.loads(result.stdout) or {}
+    except json.JSONDecodeError:
+        return ""
+    return str(labels.get(label, ""))
