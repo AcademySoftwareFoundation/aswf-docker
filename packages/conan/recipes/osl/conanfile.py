@@ -63,7 +63,11 @@ class OpenShadingLanguageConan(ConanFile):
         self.requires("zlib/[>=1.2.11 <2]")
         self.requires("fmt/10.2.1", transitive_headers=True)
         self.requires("tsl-robin-map/1.2.1")
-        self.requires("openimageio/[>=2.5]")
+        # OSL's public headers (oslconfig.h) include OpenImageIO headers, and its
+        # API exposes OpenImageIO types (OSLQuery::Parameter::type is a TypeDesc,
+        # names are ustrings): consumers calling their methods link OpenImageIO
+        # libraries directly
+        self.requires("openimageio/[>=2.5]", transitive_headers=True, transitive_libs=True)
         self.requires("imath/3.1.9", transitive_headers=True)
         self.requires("pugixml/[>=1.8]")
         if self.options.with_partio:
