@@ -1,4 +1,7 @@
 sources:
+  "6.8.6":
+    url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.6-src/pyside-setup-opensource-src-6.8.6.tar.xz"
+    sha256: "09512d56206d094db50ebb9bb25f49c94f82fb134d983b77563d5c3ea0f0a5f3"
   "6.8.5":
     url: "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.5-src/pyside-setup-opensource-src-6.8.5.tar.xz"
     sha256: "a753174e8dc5e11a4ce3605b4140365e19c0febf8f1dd79159c6ac3083a867b6"
@@ -33,6 +36,9 @@ sources:
     url: "https://download.qt.io/official_releases/QtForPython/pyside2/PySide2-5.12.6-src/pyside-setup-everywhere-src-5.12.6.tar.xz"
     sha256: "53379f43891a6bc72fc344f5963d77de0916344637132aae634677dfbba185d8"
 patches:
+  "6.8.6":
+    - patch_file: "patches/libpython_conan-6.8.3.diff"
+      base_path: "pyside_src"
   "6.8.5":
     - patch_file: "patches/libpython_conan-6.8.3.diff"
       base_path: "pyside_src"
