@@ -54,7 +54,7 @@ Contains:
 ## [aswf/ci-oiio:2026.10](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2026.10)
 
 Contains:
-* qt-6.8.5
+* qt-6.8.6
 * libjxl-0.13.0
 * libultrahdr-2.0.2
 * openjph-0.33.0
@@ -65,7 +65,7 @@ Contains:
 ## [aswf/ci-oiio:2027.5](https://hub.docker.com/r/aswf/ci-oiio/tags?page=1&name=2027.5)
 
 Contains:
-* qt-6.8.5
+* qt-6.8.6
 * libjxl-0.13.0
 * libultrahdr-2.0.2
 * openjph-0.33.0

@@ -85,7 +85,7 @@ Contains:
 * onetbb-2020.3
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.11.17
+* cpython-3.11.18
 * freetype-2.13.2
 * gdbm-system
 * glew-2.2.0
@@ -127,7 +127,7 @@ Contains:
 * onetbb-2021.13.0
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.11.17
+* cpython-3.11.18
 * freetype-2.13.2
 * gdbm-system
 * glew-2.2.0
@@ -169,7 +169,7 @@ Contains:
 * onetbb-2022.1.0
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.13.17
+* cpython-3.13.18
 * freetype-2.13.2
 * gdbm-system
 * glew-2.2.0
@@ -180,8 +180,8 @@ Contains:
 * pybind11-2.13.6
 * libwebp-1.5.0
 * md4c-0.5.3
-* qt-6.8.5
-* pyside-6.8.5
+* qt-6.8.6
+* pyside-6.8.6
 * numpy-2.3.2
 * vfxplatform-2026
 
@@ -211,7 +211,7 @@ Contains:
 * onetbb-2023.1.0
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.13.17
+* cpython-3.13.18
 * freetype-2.14.3
 * gdbm-system
 * glew-2.3.1
@@ -222,8 +222,8 @@ Contains:
 * pybind11-3.1.0
 * libwebp-1.6.0
 * md4c-0.5.3
-* qt-6.8.5
-* pyside-6.8.5
+* qt-6.8.6
+* pyside-6.8.6
 * numpy-2.4.6
 * vfxplatform-2027
 

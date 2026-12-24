@@ -59,7 +59,7 @@ class Index:
                 )
             vi.all_package_versions.update(vi.package_versions)
             # OS-distro package_versions (bison/flex/..., and system
-            # clang/OSMesa versions) live in a side entry keyed by
+            # clang versions) live in a side entry keyed by
             # ASWF_BASEOS_DISTRO (e.g. "rockylinux8") rather than in a
             # year's own package_versions, since they're inherited by distro.
             # Fill in any that aren't already set, without overriding

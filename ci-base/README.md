@@ -81,7 +81,7 @@ Contains:
 * onetbb-2020.3
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.11.17
+* cpython-3.11.18
 * freetype-2.13.2
 * gdbm-system
 * glew-2.2.0
@@ -119,7 +119,7 @@ Contains:
 * onetbb-2021.13.0
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.11.17
+* cpython-3.11.18
 * freetype-2.13.2
 * gdbm-system
 * glew-2.2.0
@@ -157,7 +157,7 @@ Contains:
 * onetbb-2022.1.0
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.13.17
+* cpython-3.13.18
 * freetype-2.13.2
 * gdbm-system
 * glew-2.2.0
@@ -195,7 +195,7 @@ Contains:
 * onetbb-2023.1.0
 * zlib-1.4
 * zstd-1.6.0
-* cpython-3.13.17
+* cpython-3.13.18
 * freetype-2.14.3
 * gdbm-system
 * glew-2.3.1

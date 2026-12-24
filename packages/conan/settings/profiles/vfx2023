@@ -86,7 +86,6 @@ lua/*: lua/5.4.4@{{ org }}/vfx2023_9
 lz4/*: lz4/1.11.1@{{ org }}/vfx2023_9
 materialx/*: materialx/1.38.7@{{ org }}/vfx2023_9
 md4c/*: md4c/0.5.3@{{ org }}/vfx2023_9
-mesa/*: mesa/23.1.4@{{ org }}/vfx2023_9
 minizip-ng/*: minizip-ng/4.0.10@{{ org }}/vfx2023_9
 moonray/*: moonray/3.6.0.1@{{ org }}/vfx2023_9
 mpdecimal/*: mpdecimal/system@{{ org }}/vfx2023_9
@@ -182,9 +181,3 @@ user.aswf:pyside_clang_ref=clang/14.0.6@{{ org }}/vfx2023_9
 user.aswf:ispc_clang_ref=clang/15.0.7@{{ org }}/vfx2023_9
 user.aswf:openimagedenoise_clang_ref=clang/15.0.7@{{ org }}/vfx2023_9
 user.aswf:openvdb_clang_ref=clang/15.0.7@{{ org }}/vfx2023_9
-# mesa's swrast/llvmpipe driver must share one LLVM instance with
-# osl/openvdb/openimagedenoise in the same process (two different libLLVM
-# SONAMEs loaded together abort with "Option ... already exists!") -- alias
-# straight to osl's major version instead of adding a separate
-# ASWF_MESA_CLANG_MAJOR_VERSION key that could drift out of sync with it.
-user.aswf:mesa_clang_ref=clang/15.0.7@{{ org }}/vfx2023_9
