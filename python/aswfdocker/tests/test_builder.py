@@ -4,6 +4,7 @@
 Tests for the build command
 """
 
+import datetime
 import json
 import os
 import unittest
@@ -446,6 +447,8 @@ def _expected_image_target(image, major_version, image_version, tags):
         "ASWF_CONAN_HOME": constants.ASWF_CONAN_HOME,
         "ASWF_VERSION": image_version,
         "ASWF_CONAN_REMOTE_ARGS": "--no-remote",
+        "ASWF_IMAGE_REBUILD_GENERATION": "",
+        "ASWF_CONAN_CACHE_STATE": "",
         **version_info.all_package_versions,
     }
     return {
@@ -468,6 +471,176 @@ def _all_members_need_build(*args, **_kwargs):
     order = buildorder.BuildOrder([[name for name, _ in members]])
     order.need_build = {name for name, _ in members}
     return order
+
+
+class TestImageRebuild(unittest.TestCase):
+    """--force-rebuild, --force-reinstall-packages and the Conan cache state
+    of image builds."""
+
+    def setUp(self):
+        self.build_info = aswfinfo.ASWFInfo(
+            repo_uri="notauri", source_branch="testing", aswf_version="2024.123"
+        )
+
+    def _image_builder(self, names, versions, **kwargs):
+        return builder.Builder(
+            self.build_info,
+            groupinfo.GroupInfo(
+                names=names,
+                versions=versions,
+                type_=constants.ImageType.IMAGE,
+                targets=[],
+            ),
+            **kwargs,
+        )
+
+    def test_image_builds_reuse_cached_layers_by_default(self):
+        target = self._image_builder(["common"], ["2027"]).make_bake_dict(False)[
+            "target"
+        ]
+        for name, t in target.items():
+            self.assertEqual(t["args"]["ASWF_IMAGE_REBUILD_GENERATION"], "", name)
+            self.assertEqual(t["args"]["ASWF_CONAN_CACHE_STATE"], "", name)
+            self.assertNotIn(builder.REBUILD_GENERATION_LABEL, t["labels"], name)
+            self.assertNotIn("pull", t, name)
+
+    @patch.object(
+        builder.buildlog,
+        "utc_now",
+        return_value=datetime.datetime(
+            2026, 12, 23, 3, 40, 28, tzinfo=datetime.timezone.utc
+        ),
+    )
+    def test_force_rebuild_rebuilds_images_and_pulls_external_bases(self, _now):
+        b = self._image_builder(["common", "base"], ["2027"], rebuild_images=True)
+        b.read_rebuild_generations = True
+        with patch.object(builder, "_local_image_label") as mock_label:
+            targets = b.make_bake_dict(False)["target"]
+        # A forced rebuild never reuses the local image's generation.
+        mock_label.assert_not_called()
+        for name, t in targets.items():
+            self.assertEqual(
+                t["args"]["ASWF_IMAGE_REBUILD_GENERATION"], "20261223T034028Z", name
+            )
+            self.assertEqual(
+                t["labels"][builder.REBUILD_GENERATION_LABEL], "20261223T034028Z", name
+            )
+            # Base images are pulled into the local image store beforehand,
+            # never by bake (see builder.py).
+            self.assertNotIn("pull", t, name)
+        # ci-common is FROM nvidia/cuda, ci-base FROM our own ci-common, which
+        # may only exist locally.
+        args = targets[f"ci-common-2027-clang{_clangs('2027')[0]}"]["args"]
+        self.assertEqual(
+            b.base_images_to_pull,
+            {
+                f"{args['ASWF_BASEOS_IMAGE']}:{args['ASWF_CUDA_VERSION']}"
+                f"-runtime-{args['ASWF_BASEOS_DISTRO']}"
+            },
+        )
+        self.assertTrue(
+            all(i.startswith("nvidia/cuda:") for i in b.base_images_to_pull)
+        )
+
+    def test_image_builds_reuse_their_local_image_rebuild_generation(self):
+        b = self._image_builder(["common"], ["2027"])
+        b.read_rebuild_generations = True
+        clangs = list(index.Index().version_info("2027").clang_versions)
+        minor = index.Index().version_info("2027").minor_version
+        local = {
+            # Only one of the year's images was --force-rebuild.
+            f"ci-common:2027-clang{clangs[0]}.{minor}": "20261223T034028Z",
+        }
+
+        def label(image, name):
+            self.assertEqual(name, builder.REBUILD_GENERATION_LABEL)
+            return next((v for k, v in local.items() if image.endswith(k)), "")
+
+        with patch.object(
+            builder, "_local_image_label", side_effect=label
+        ) as mock_label:
+            targets = b.make_bake_dict(False)["target"]
+        # Each image's precise tag, with the release's minor version.
+        self.assertEqual(
+            sorted(c.args[0].rsplit(":", 1)[1] for c in mock_label.call_args_list),
+            sorted(f"2027-clang{c}.{minor}" for c in clangs),
+        )
+        forced = targets[f"ci-common-2027-clang{clangs[0]}"]
+        self.assertEqual(
+            forced["args"]["ASWF_IMAGE_REBUILD_GENERATION"], "20261223T034028Z"
+        )
+        # Carried forward, so the next build finds it again.
+        self.assertEqual(
+            forced["labels"][builder.REBUILD_GENERATION_LABEL], "20261223T034028Z"
+        )
+        self.assertNotIn("pull", forced)
+        for clang in clangs[1:]:
+            other = targets[f"ci-common-2027-clang{clang}"]
+            self.assertEqual(other["args"]["ASWF_IMAGE_REBUILD_GENERATION"], "")
+            self.assertNotIn(builder.REBUILD_GENERATION_LABEL, other["labels"])
+
+    @patch.object(builder, "_local_image_label", return_value="")
+    @patch.object(builder.conancache, "cache_states", return_value={})
+    def test_rebuild_generation_read_only_for_real_local_builds(
+        self, _mock_states, mock_label
+    ):
+        for github_actions, dry_run, expected in (
+            ("false", False, True),
+            ("true", False, False),
+            ("false", True, False),
+        ):
+            b = self._image_builder(["common"], ["2027"])
+            with (
+                patch.dict(os.environ, {"GITHUB_ACTIONS": github_actions}),
+                patch.object(builder.Builder, "_build_group"),
+            ):
+                b.build(dry_run=dry_run, progress="plain")
+            self.assertEqual(b.read_rebuild_generations, expected)
+            self.assertEqual(mock_label.called, expected)
+            mock_label.reset_mock()
+
+    @patch.object(builder.conancache, "cache_states")
+    def test_image_builds_get_each_release_conan_cache_state(self, mock_states):
+        mock_states.return_value = {
+            index.Index().version_info("2026").release: "state2026",
+            index.Index().version_info("2027").release: "state2027",
+        }
+        b = self._image_builder(["base"], ["2026", "2027"])
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}):
+            b._set_conan_cache_states(dry_run=False, progress="plain")
+        mock_states.assert_called_once()
+        targets = b.make_bake_dict(False)["target"]
+        self.assertEqual(
+            targets["ci-base-2026"]["args"]["ASWF_CONAN_CACHE_STATE"], "state2026"
+        )
+        self.assertEqual(
+            targets["ci-base-2027"]["args"]["ASWF_CONAN_CACHE_STATE"], "state2027"
+        )
+
+    @patch.object(builder.conancache, "cache_states")
+    def test_conan_cache_state_not_queried(self, mock_states):
+        cases = (
+            # Reinstalls whatever the cache holds.
+            ({"reinstall_packages": True}, "false", False),
+            # No layer cache to go stale on GitHub Actions runners.
+            ({}, "true", False),
+            ({}, "false", True),
+        )
+        for kwargs, github_actions, dry_run in cases:
+            b = self._image_builder(["base"], ["2026", "2027"], **kwargs)
+            with patch.dict(os.environ, {"GITHUB_ACTIONS": github_actions}):
+                b._set_conan_cache_states(dry_run=dry_run, progress="plain")
+            states = {
+                t["args"]["ASWF_CONAN_CACHE_STATE"]
+                for t in b.make_bake_dict(False)["target"].values()
+            }
+            if kwargs:
+                # One new value per run, the same for every release.
+                self.assertEqual(len(states), 1)
+                self.assertNotIn("", states)
+            else:
+                self.assertEqual(states, {""})
+        mock_states.assert_not_called()
 
 
 @patch.object(
@@ -884,6 +1057,14 @@ class TestPackageBuildLog(unittest.TestCase):
         self.assertRegex(out, rf">>>> \[1/1\] 2027: built {ref} in \d+:\d\d:\d\d\n")
         self.assertIn(">>>> Build summary: 1 built, 0 failed, in ", out)
         self.assertRegex(out, rf">>>>\s+\d+:\d\d:\d\d  built   2027 {ref}\n")
+        # The whole build is bracketed by start and end lines, the end one last
+        self.assertRegex(
+            out, r">>>> Build started at \S+ \S+ UTC: packages \S+ 2027\n>>>> Runner: "
+        )
+        self.assertRegex(
+            out,
+            r">>>> Build finished at \S+ \S+ UTC: succeeded in \d+:\d\d:\d\d\n$",
+        )
         # Locally: no GitHub Actions groups, and Conan prints the profile itself
         self.assertNotIn("::group::", out)
         self.assertNotIn("Conan profile", out)
@@ -916,6 +1097,10 @@ class TestPackageBuildLog(unittest.TestCase):
         ref = self._openexr_ref()
         self.assertIn(f">>>> [1/1] 2027: FAILED {ref} after ", result.output)
         self.assertIn(">>>> Build summary: 0 built, 1 failed, in ", result.output)
+        self.assertRegex(
+            result.output,
+            r">>>> Build finished at \S+ \S+ UTC: FAILED after \d+:\d\d:\d\d\n",
+        )
         self.assertEqual(timings["runner"]["cpu_model"], "Test CPU")
         self.assertEqual(len(timings["builds"]), 1)
         build = timings["builds"][0]
@@ -932,6 +1117,8 @@ class TestPackageBuildLog(unittest.TestCase):
         self.assertNotIn("Runner:", result.output)
         self.assertNotIn("building openexr/", result.output)
         self.assertNotIn("Build summary", result.output)
+        self.assertNotIn("Build started", result.output)
+        self.assertNotIn("Build finished", result.output)
 
 
 class TestImageBuildLog(unittest.TestCase):
@@ -952,6 +1139,7 @@ class TestImageBuildLog(unittest.TestCase):
             patch.object(
                 builder.Builder, "_run", side_effect=run_side_effect
             ) as mock_run,
+            patch.object(builder.conancache, "cache_states", return_value={}),
             patch.object(
                 builder.buildlog,
                 "runner_info",
@@ -984,6 +1172,9 @@ class TestImageBuildLog(unittest.TestCase):
         self.assertEqual(mock_run.call_count, 1)
         clangs = index.Index().version_info("2027").clang_versions
         count = f"{len(clangs)} image{'' if len(clangs) == 1 else 's'}"
+        self.assertIn(">>>> Build started at ", out)
+        self.assertIn(": images common 2027\n", out)
+        self.assertRegex(out, r">>>> Build finished at .*: succeeded in ")
         self.assertIn(f">>>> common 2027: {count} to build in parallel\n", out)
         for clang in clangs:
             self.assertRegex(
@@ -1010,9 +1201,66 @@ class TestImageBuildLog(unittest.TestCase):
         self.assertRegex(
             result.output, r">>>> common 2027: FAILED \d+ images? after \d+:\d\d:\d\d\n"
         )
+        self.assertRegex(
+            result.output,
+            r">>>> Build finished at \S+ \S+ UTC: FAILED after \d+:\d\d:\d\d\n",
+        )
+
+    def test_force_reinstall_packages_rejected_for_packages(self):
+        result = CliRunner().invoke(
+            aswfdocker.cli,
+            [
+                "build",
+                "--ci-image-type",
+                "PACKAGE",
+                "--version",
+                "2027",
+                "--target",
+                "openexr",
+                "--force-reinstall-packages",
+                "--dry-run",
+            ],
+        )
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn(
+            "--force-reinstall-packages requires --ci-image-type IMAGE", result.output
+        )
+
+    def test_image_force_options_reach_the_bake_file(self):
+        result, mock_run = self._image_build(
+            "--force-rebuild", "--force-reinstall-packages", "--dry-run"
+        )
+        self.assertEqual(result.exit_code, 0, msg=result.output)
+        bake_path = os.path.join(
+            tempfile.gettempdir(), "docker-bake-IMAGE-common-2027.json"
+        )
+        with open(bake_path, encoding="utf-8") as f:
+            targets = json.load(f)["target"]
+        for name, t in targets.items():
+            self.assertNotEqual(t["args"]["ASWF_IMAGE_REBUILD_GENERATION"], "", name)
+            self.assertNotEqual(t["args"]["ASWF_CONAN_CACHE_STATE"], "", name)
+            self.assertNotIn("pull", t, name)
+        args = next(iter(targets.values()))["args"]
+        # The base image is pulled first, then the images are built.
+        self.assertEqual(
+            mock_run.call_args_list[0].args[0],
+            [
+                "docker",
+                "pull",
+                f"{args['ASWF_BASEOS_IMAGE']}:{args['ASWF_CUDA_VERSION']}"
+                f"-runtime-{args['ASWF_BASEOS_DISTRO']}",
+            ],
+        )
+        self.assertEqual(
+            mock_run.call_args_list[-1].args[0][:3], ["docker", "buildx", "bake"]
+        )
 
     def test_image_dry_run_has_no_banners(self):
         result, mock_run = self._image_build("--dry-run")
         self.assertEqual(result.exit_code, 0, msg=result.output)
         self.assertNotIn(">>>>", result.output)
         self.assertTrue(mock_run.call_args.kwargs["dry_run"])
+
+
+def _clangs(year):
+    return list(index.Index().version_info(year).clang_versions)

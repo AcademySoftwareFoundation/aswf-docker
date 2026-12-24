@@ -139,9 +139,19 @@ def cli(ctx, repo_root, repo_uri, source_branch, verbose):
     "--force-rebuild",
     "-fr",
     is_flag=True,
-    help="PACKAGE builds only: rebuild every selected package even if Conan considers "
-    "its binary up to date (e.g. after a system library change). Image builds always "
-    "rebuild.",
+    help="PACKAGE builds: rebuild every selected package even if Conan considers its "
+    "binary up to date (e.g. after a system library change). IMAGE builds: rebuild "
+    "every step of the selected images instead of reusing cached layers, pulling "
+    "their external base image (e.g. nvidia/cuda) again; the Conan and download "
+    "caches are kept. The time of the rebuild is recorded in the images' "
+    "io.aswf.docker.rebuild-generation label, so later builds reuse its layers.",
+)
+@click.option(
+    "--force-reinstall-packages",
+    is_flag=True,
+    help="IMAGE builds only: reinstall the Conan packages of the selected images. "
+    "Without it, they're reinstalled only when the packages of the image's release "
+    "in the local Conan cache changed since the image was last built.",
 )
 @click.option(
     "--docker-org",
@@ -187,6 +197,7 @@ def build(
     target_to,
     target_from,
     force_rebuild,
+    force_reinstall_packages,
     docker_org,
     conan_verbosity,
     timings_file,
@@ -233,6 +244,12 @@ def build(
             "Conan packages and Docker images can only be uploaded to Artifactory "
             "and Docker Hub from GitHub Actions.",
         )
+    is_image = group_info.type == constants.ImageType.IMAGE
+    if force_reinstall_packages and not is_image:
+        raise click.BadOptionUsage(
+            "--force-reinstall-packages",
+            "--force-reinstall-packages requires --ci-image-type IMAGE",
+        )
     selection = None
     if group_info.type == constants.ImageType.PACKAGE:
         # Package builds compute the build order over the whole group, so the
@@ -262,6 +279,8 @@ def build(
         conan_remote=conan_remote,
         conan_verbosity=conan_verbosity,
         timings_file=timings_file,
+        rebuild_images=force_rebuild and is_image,
+        reinstall_packages=force_reinstall_packages,
     )
     try:
         b.build(
@@ -576,16 +595,14 @@ def _update_conandiff_manifest(build_info, group, target, branch, merge_report):
     for name in updated:
         click.secho(f"{name}: manifest sha updated", fg="green")
     for result in merge_report.results if merge_report else []:
-        if result.conflicts:
-            click.secho(
-                f"{result.recipe}: manifest sha NOT updated, resolve the conflicts"
-                f" then run: aswfdocker conandiff --target {result.recipe}"
-                " --update-manifest",
-                fg="yellow",
-            )
-        elif not result.clean:
+        if result.skipped_reason:
             click.secho(
                 f"{result.recipe}: manifest sha NOT updated, recipe not merged",
+                fg="yellow",
+            )
+        elif result.conflicts:
+            click.secho(
+                f"{result.recipe}: resolve the merge conflicts before committing",
                 fg="yellow",
             )
 
@@ -619,12 +636,12 @@ def _update_conandiff_manifest(build_info, group, target, branch, merge_report):
     help="Attempt a 3-way merge of upstream changes into locally-modified recipe files.",
 )
 @click.option(
-    "--update-manifest",
+    "--update-manifest/--no-update-manifest",
     "update_manifest",
-    is_flag=True,
-    default=False,
-    help="Record the latest upstream SHA in the manifest for the selected recipes."
-    " With --merge, only for those which merged without conflicts.",
+    default=None,
+    help="Record the upstream SHA in the manifest for the selected recipes: the"
+    " latest one, or with --merge (where it's the default) the one merged from,"
+    " even when the merge has conflicts to resolve.",
 )
 @click.option(
     "--force",
@@ -652,7 +669,7 @@ def conandiff(
     dry_run,
 ):
     """Check for outdated vendored Conan recipes against Conan Center Index."""
-    if dry_run and update_manifest:
+    if dry_run and update_manifest:  # explicit --update-manifest only
         raise click.UsageError(
             "--dry-run and --update-manifest can't be used together: a dry run"
             " doesn't merge anything to record in the manifest"
@@ -661,6 +678,10 @@ def conandiff(
         _preview_conandiff_merge(build_info, group, target, branch)
         return
 
+    # --merge records what it merged in the manifest unless told not to, so
+    # it can't be forgotten after resolving conflicts
+    if do_merge and update_manifest is None:
+        update_manifest = True
     merge_report = None
     if do_merge:
         merge_report = conandiff_mod.run_conanmerge(
