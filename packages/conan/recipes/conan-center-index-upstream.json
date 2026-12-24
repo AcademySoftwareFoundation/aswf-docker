@@ -288,9 +288,6 @@
       "folder": "all",
       "sha": "a394402b15c44c4fde5194088eb5616cf42f7db5"
     },
-    "mesa": {
-      "class": "unique"
-    },
     "meson": {
       "class": "cci",
       "folder": "all",

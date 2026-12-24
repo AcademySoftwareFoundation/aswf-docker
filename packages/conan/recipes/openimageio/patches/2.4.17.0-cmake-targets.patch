@@ -416,7 +416,7 @@ index ed42f1c94..82d2b9770 100644
 -                     INCLUDE_DIRS  ${OPENVDB_INCLUDES} ${TBB_INCLUDE_DIRS}
 -                     LINK_LIBRARIES  ${OPENVDB_LIBRARIES}
 +                     INCLUDE_DIRS  ${OpenVDB_INCLUDES} ${TBB_INCLUDE_DIRS}
-+                     LINK_LIBRARIES  ${OpenVDB_LIBRARIES}
++                     LINK_LIBRARIES  OpenVDB::openvdb
                                       $<TARGET_NAME_IF_EXISTS:TBB::tbb>)
  endif()
   

@@ -418,7 +418,10 @@ class OpenImageIOConan(ConanFile):
         if self.options.get_safe("with_openjph", False):
             open_image_io.requires.append("openjph::openjph")
         if self.options.with_openvdb:
-            open_image_io.requires.append("openvdb::openvdb")
+            # open_image_io.requires.append("openvdb::openvdb")
+            # ASWF: our OpenVDB package has components, and "openvdb::openvdb" means all of them, OpenVDB AX
+            # included, which links LLVM: consumers also requiring OpenVDB (e.g. OpenUSD) then linked LLVM.
+            open_image_io.requires.append("openvdb::openvdb-core")
         if self.options.with_ptex:
             open_image_io.requires.append("ptex::ptex")
         if self.options.with_libwebp:

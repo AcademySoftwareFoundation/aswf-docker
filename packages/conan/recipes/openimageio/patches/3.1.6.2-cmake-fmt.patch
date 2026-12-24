@@ -57,6 +57,6 @@ index 2a159e449..64b3ee17e 100644
 -                     INCLUDE_DIRS  ${OPENVDB_INCLUDES} ${TBB_INCLUDE_DIRS}
 -                     LINK_LIBRARIES  ${OPENVDB_LIBRARIES}
 +                     INCLUDE_DIRS  ${OpenVDB_INCLUDES} ${TBB_INCLUDE_DIRS}
-+                     LINK_LIBRARIES  ${OpenVDB_LIBRARIES}
++                     LINK_LIBRARIES  OpenVDB::openvdb
                                       $<TARGET_NAME_IF_EXISTS:TBB::tbb>)
  endif()

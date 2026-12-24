@@ -174,6 +174,7 @@ dnf install --setopt=tsflags=nodocs -y \
     lz4-devel \
     make \
     meson \
+    mesa-dri-drivers \
     mesa-libEGL-devel \
     mesa-libGL-devel \
     mesa-libGLU-devel \

@@ -68,7 +68,15 @@ class PySide6Conan(ConanFile):
         if Version(self.version) < "6.0":
             self.tool_requires("cpython/[>=3.0.0]")
             self.tool_requires("qt/[>=5.0.0]")
-        self.tool_requires(self.conf.get("user.aswf:pyside_clang_ref", check_type=str))
+        # Only the shiboken generator links libclang, the Qt bindings don't. In
+        # requirements(), packages which only use the bindings would get clang as
+        # a dependency too: OpenUSD's would conflict with OSL's clang version.
+        # By default Conan doesn't rebuild a package when one of its tools changes:
+        # full_mode makes it rebuild PySide when clang does.
+        self.tool_requires(
+            self.conf.get("user.aswf:pyside_clang_ref", check_type=str),
+            package_id_mode="full_mode",
+        )
 
     def export_sources(self):
         export_conandata_patches(self)
