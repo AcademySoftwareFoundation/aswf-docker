@@ -205,8 +205,8 @@ Contains:
 * gtest-1.17.0
 * libxcrypt-4.4.38
 * log4cplus-2.1.2
-* qt-6.8.5
-* pyside-6.8.5
+* qt-6.8.6
+* pyside-6.8.6
 * opensubdiv-3.7.0
 * partio-1.19.0
 * alembic-1.8.10
@@ -235,8 +235,8 @@ Contains:
 * gtest-1.17.0
 * libxcrypt-4.4.38
 * log4cplus-2.1.2
-* qt-6.8.5
-* pyside-6.8.5
+* qt-6.8.6
+* pyside-6.8.6
 * opensubdiv-3.7.0
 * partio-1.19.0
 * alembic-1.8.10
@@ -265,8 +265,8 @@ Contains:
 * gtest-1.18.0
 * libxcrypt-4.5.2
 * log4cplus-2.1.2
-* qt-6.8.5
-* pyside-6.8.5
+* qt-6.8.6
+* pyside-6.8.6
 * opensubdiv-3.8.0
 * partio-1.20.0
 * alembic-1.8.11
@@ -295,8 +295,8 @@ Contains:
 * gtest-1.18.0
 * libxcrypt-4.5.2
 * log4cplus-2.1.2
-* qt-6.8.5
-* pyside-6.8.5
+* qt-6.8.6
+* pyside-6.8.6
 * opensubdiv-3.8.0
 * partio-1.20.0
 * alembic-1.8.11

@@ -33,7 +33,7 @@ c-blosc/*: c-blosc/1.21.6@{{ org }}/vfx2027_5
 ceres-solver/*: ceres-solver/2.2.0@{{ org }}/vfx2027_5
 cimg/*: cimg/3.7.6@{{ org }}/vfx2027_5
 cppunit/*: cppunit/1.15.1@{{ org }}/vfx2027_5
-cpython/*: cpython/3.13.17@{{ org }}/vfx2027_5
+cpython/*: cpython/3.13.18@{{ org }}/vfx2027_5
 dbus/*: dbus/system@{{ org }}/vfx2027_5
 double-conversion/*: double-conversion/system@{{ org }}/vfx2027_5
 eigen/*: eigen/3.4.1@{{ org }}/vfx2027_5
@@ -88,7 +88,6 @@ lua/*: lua/5.4.4@{{ org }}/vfx2027_5
 lz4/*: lz4/1.11.1@{{ org }}/vfx2027_5
 materialx/*: materialx/1.39.5@{{ org }}/vfx2027_5
 md4c/*: md4c/0.5.3@{{ org }}/vfx2027_5
-mesa/*: mesa/25.0.7@{{ org }}/vfx2027_5
 minizip-ng/*: minizip-ng/4.2.1@{{ org }}/vfx2027_5
 moonray/*: moonray/3.6.0.1@{{ org }}/vfx2027_5
 mpdecimal/*: mpdecimal/system@{{ org }}/vfx2027_5
@@ -123,9 +122,9 @@ ptex/*: ptex/2.5.2@{{ org }}/vfx2027_5
 pugixml/*: pugixml/1.16@{{ org }}/vfx2027_5
 pulseaudio/*: pulseaudio/system@{{ org }}/vfx2027_5
 pybind11/*: pybind11/3.1.0@{{ org }}/vfx2027_5
-pyside/*: pyside/6.8.5@{{ org }}/vfx2027_5
+pyside/*: pyside/6.8.6@{{ org }}/vfx2027_5
 pystring/*: pystring/1.1.5@{{ org }}/vfx2027_5
-qt/*: qt/6.8.5@{{ org }}/vfx2027_5
+qt/*: qt/6.8.6@{{ org }}/vfx2027_5
 random123/*: random123/1.14.0@{{ org }}/vfx2027_5
 rapidjson/*: rapidjson/cci.20250205@{{ org }}/vfx2027_5
 rawtoaces/*: rawtoaces/2.3.0@{{ org }}/vfx2027_5
@@ -153,7 +152,7 @@ ninja/*: ninja/1.13.2@{{ org }}/vfx2027_5
 # Other packages
 b2/*: b2/5.6.1@{{ org }}/vfx2027_5
 bison/*: bison/3.7.4@system
-cpython/*: cpython/3.13.17@{{ org }}/vfx2027_5
+cpython/*: cpython/3.13.18@{{ org }}/vfx2027_5
 flex/*: flex/2.6.4@system
 gperf/*: gperf/3.1.13@system
 ispc/*: ispc/1.31.0@{{ org }}/vfx2027_5
@@ -162,8 +161,8 @@ meson/*: meson/1.12.1@{{ org }}/vfx2027_5
 nasm/*: nasm/system@{{ org }}/vfx2027_5
 nodejs/*: nodejs/18.20.8@system
 pkgconf/*: pkgconf/1.7.3@system
-pyside/*: pyside/6.8.5@{{ org }}/vfx2027_5
-qt/*: qt/6.8.5@{{ org }}/vfx2027_5
+pyside/*: pyside/6.8.6@{{ org }}/vfx2027_5
+qt/*: qt/6.8.6@{{ org }}/vfx2027_5
 wayland/*: wayland/1.21.0@system
 wayland-protocols/*: wayland-protocols/1.37.1@system
 [platform_requires]
@@ -184,9 +183,3 @@ user.aswf:pyside_clang_ref=clang/21.1.8@{{ org }}/vfx2027_5
 user.aswf:ispc_clang_ref=clang/22.1.8@{{ org }}/vfx2027_5
 user.aswf:openimagedenoise_clang_ref=clang/22.1.8@{{ org }}/vfx2027_5
 user.aswf:openvdb_clang_ref=clang/22.1.8@{{ org }}/vfx2027_5
-# mesa's swrast/llvmpipe driver must share one LLVM instance with
-# osl/openvdb/openimagedenoise in the same process (two different libLLVM
-# SONAMEs loaded together abort with "Option ... already exists!") -- alias
-# straight to osl's major version instead of adding a separate
-# ASWF_MESA_CLANG_MAJOR_VERSION key that could drift out of sync with it.
-user.aswf:mesa_clang_ref=clang/22.1.8@{{ org }}/vfx2027_5

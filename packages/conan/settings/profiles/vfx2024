@@ -31,7 +31,7 @@ c-blosc/*: c-blosc/1.21.6@{{ org }}/vfx2024_13
 ceres-solver/*: ceres-solver/2.2.0@{{ org }}/vfx2024_13
 cimg/*: cimg/3.3.2@{{ org }}/vfx2024_13
 cppunit/*: cppunit/1.15.1@{{ org }}/vfx2024_13
-cpython/*: cpython/3.11.17@{{ org }}/vfx2024_13
+cpython/*: cpython/3.11.18@{{ org }}/vfx2024_13
 dbus/*: dbus/system@{{ org }}/vfx2024_13
 double-conversion/*: double-conversion/system@{{ org }}/vfx2024_13
 eigen/*: eigen/3.4.1@{{ org }}/vfx2024_13
@@ -86,7 +86,6 @@ lua/*: lua/5.4.4@{{ org }}/vfx2024_13
 lz4/*: lz4/1.11.1@{{ org }}/vfx2024_13
 materialx/*: materialx/1.39.1@{{ org }}/vfx2024_13
 md4c/*: md4c/0.5.3@{{ org }}/vfx2024_13
-mesa/*: mesa/23.1.4@{{ org }}/vfx2024_13
 minizip-ng/*: minizip-ng/4.0.10@{{ org }}/vfx2024_13
 moonray/*: moonray/3.6.0.1@{{ org }}/vfx2024_13
 mpdecimal/*: mpdecimal/system@{{ org }}/vfx2024_13
@@ -151,7 +150,7 @@ ninja/*: ninja/1.13.2@{{ org }}/vfx2024_13
 # Other packages
 b2/*: b2/5.2.1@{{ org }}/vfx2024_13
 bison/*: bison/3.0.4@system
-cpython/*: cpython/3.11.17@{{ org }}/vfx2024_13
+cpython/*: cpython/3.11.18@{{ org }}/vfx2024_13
 flex/*: flex/2.6.1@system
 gperf/*: gperf/3.1@system
 ispc/*: ispc/1.24.0@{{ org }}/vfx2024_13
@@ -182,9 +181,3 @@ user.aswf:pyside_clang_ref=clang/16.0.6@{{ org }}/vfx2024_13
 user.aswf:ispc_clang_ref=clang/17.0.6@{{ org }}/vfx2024_13
 user.aswf:openimagedenoise_clang_ref=clang/17.0.6@{{ org }}/vfx2024_13
 user.aswf:openvdb_clang_ref=clang/17.0.6@{{ org }}/vfx2024_13
-# mesa's swrast/llvmpipe driver must share one LLVM instance with
-# osl/openvdb/openimagedenoise in the same process (two different libLLVM
-# SONAMEs loaded together abort with "Option ... already exists!") -- alias
-# straight to osl's major version instead of adding a separate
-# ASWF_MESA_CLANG_MAJOR_VERSION key that could drift out of sync with it.
-user.aswf:mesa_clang_ref=clang/17.0.6@{{ org }}/vfx2024_13

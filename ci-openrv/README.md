@@ -21,7 +21,7 @@ Warning: this image does *not* contain OpenRV itself as it is used to *build* Op
 ## [aswf/ci-openrv:2024.13](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2024.13)
 
 Contains:
-* cpython-3.11.17
+* cpython-3.11.18
 * expat-2.6.4
 * qt-6.5.11
 * numpy-1.24.3
@@ -30,7 +30,7 @@ Contains:
 ## [aswf/ci-openrv:2025.12](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2025.12)
 
 Contains:
-* cpython-3.11.17
+* cpython-3.11.18
 * expat-2.6.4
 * qt-6.5.11
 * numpy-1.26.4
@@ -39,18 +39,18 @@ Contains:
 ## [aswf/ci-openrv:2026.10](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2026.10)
 
 Contains:
-* cpython-3.13.17
+* cpython-3.13.18
 * expat-2.11.0
-* qt-6.8.5
+* qt-6.8.6
 * numpy-2.3.2
 * vfxplatform-2026
 
 ## [aswf/ci-openrv:2027.5](https://hub.docker.com/r/aswf/ci-openrv/tags?page=1&name=2027.5)
 
 Contains:
-* cpython-3.13.17
+* cpython-3.13.18
 * expat-2.11.0
-* qt-6.8.5
+* qt-6.8.6
 * numpy-2.4.6
 * vfxplatform-2027
 

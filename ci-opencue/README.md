@@ -30,7 +30,7 @@ Contains:
 ## [aswf/ci-opencue:2024.13](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2024.13)
 
 Contains:
-* cpython-3.11.17
+* cpython-3.11.18
 * opencue-1.13.8
 * numpy-1.24.3
 * vfxplatform-2024
@@ -39,7 +39,7 @@ Contains:
 ## [aswf/ci-opencue:2025.12](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2025.12)
 
 Contains:
-* cpython-3.11.17
+* cpython-3.11.18
 * opencue-1.13.8
 * numpy-1.26.4
 * vfxplatform-2025
@@ -48,7 +48,7 @@ Contains:
 ## [aswf/ci-opencue:2026.10](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2026.10)
 
 Contains:
-* cpython-3.13.17
+* cpython-3.13.18
 * opencue-1.19.1
 * numpy-2.3.2
 * vfxplatform-2026
@@ -57,7 +57,7 @@ Contains:
 ## [aswf/ci-opencue:2027.5](https://hub.docker.com/r/aswf/ci-opencue/tags?page=1&name=2027.5)
 
 Contains:
-* cpython-3.13.17
+* cpython-3.13.18
 * opencue-1.37.0
 * numpy-2.4.6
 * vfxplatform-2027

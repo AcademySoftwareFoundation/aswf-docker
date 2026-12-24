@@ -25,6 +25,15 @@ ARG ASWF_VFXPLATFORM_VERSION
 
 FROM ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION} AS ci-otio
 
+# The UTC time of the image's last `aswfdocker build --force-rebuild`, empty
+# if none. Every RUN below gets build ARGs in its environment, so a new value
+# rebuilds every step instead of replaying cached layers. It's recorded in the
+# image's io.aswf.docker.rebuild-generation label, from which later builds
+# reuse it, and with it the layers of that rebuild (see builder.py). Never
+# --no-cache/--no-cache-filter for this: they also replace the shared Conan
+# cache mount with an empty one.
+ARG ASWF_IMAGE_REBUILD_GENERATION
+
 
 ARG ASWF_ORG
 ARG ASWF_CONAN_HOME
@@ -98,6 +107,12 @@ pybind11/${ASWF_PYBIND11_VERSION}@${ASWF_PKG_ORG}/${ASWF_CONAN_CHANNEL}
 EOF
 
 ENV CONAN_HOME=${ASWF_CONAN_HOME}/.conan2
+
+# The state of the release's packages in the local Conan cache (see
+# conancache.py), or new on every --force-reinstall-packages: BuildKit never
+# looks at the contents of the Conan cache mount, so without it the RUN below
+# would replay a cached install of older packages after they were rebuilt.
+ARG ASWF_CONAN_CACHE_STATE
 
 # Conan's download cache (core.download:download_cache in
 # packages/conan/settings/global.conf) is a cache mount, keeping the
