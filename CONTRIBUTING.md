@@ -481,37 +481,75 @@ by hand. `--merge` always requires `--group`/`--target` (it refuses to run unsco
 avoid rewriting every vendored recipe's files in one shot), and it refuses to touch a
 recipe directory with uncommitted changes unless you pass `--force`.
 
-Once you're satisfied a recipe's upstream changes have been incorporated — either because
-`--merge` applied them cleanly, or because you resolved conflicts (or merged) by hand —
-run `aswfdocker conandiff --update-manifest --target <name>` to record the new tracked
-SHA. Passing `--merge --update-manifest` together only bumps the manifest for recipes that
-merged with zero conflicts; conflicting recipes keep their old tracked SHA so a later
-`conandiff` run still reports them outdated until you finish resolving them and re-run
-`--update-manifest` alone.
+`--merge` also records in the manifest the upstream commit each recipe was merged from,
+conflicts or not, so it can't be forgotten after a long merge: resolve any conflicts before
+committing (a pre-commit hook rejects files with conflict markers). Pass
+`--no-update-manifest` to leave the manifest alone. If you merge upstream changes by hand
+instead, run `aswfdocker conandiff --update-manifest --target <name>` to record the latest
+upstream SHA.
 
 ### Peeking into the Conan cache
 
-> [!NOTE]
-> The following section only applies to the `overlay2` Docker storage driver. If you switch to the `containerd` storage driver (which is the
-> default for new installations starting with Docker Engine 29.0), the on disk layout is completely different.
-
-When building a Conan package, `aswfdocker build` uses [common/packages/Dockerfile](https://github.com/AcademySoftwareFoundation/aswf-docker/blob/main/packages/common/Dockerfile) which uses a
-[Docker Cache Mount](https://docs.docker.com/build/cache/optimize/#use-cache-mounts) to store the persistent
-cache of local Conan package builds (similarly for the [ccache](https://ccache.dev/) persistent cache):
+When building a Conan package, `aswfdocker build` uses [packages/common/Dockerfile](packages/common/Dockerfile), which keeps
+the Conan cache of local package builds in a [Docker cache mount](https://docs.docker.com/build/cache/optimize/#use-cache-mounts)
+(and likewise the [ccache](https://ccache.dev/) cache):
 
 ```
-RUN --mount=type=cache,target=${ASWF_CONAN_HOME}/d \
-    --mount=type=cache,target=${CCACHE_DIR} \
-    --mount=type=bind,rw,target=${ASWF_CONAN_HOME}/.conan2,source=packages/conan/settings \
-    --mount=type=bind,rw,target=${ASWF_CONAN_HOME}/recipes,source=packages/conan/recipes \
-    conan create \
+RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=/opt/conan_home/d \
+    --mount=type=cache,id=aswf-ccache,sharing=locked,target=/tmp/ccache \
+    --mount=type=bind,rw,target=/opt/conan_home/.conan2,source=packages/conan/settings \
+    --mount=type=bind,rw,target=/opt/conan_home/recipes,source=packages/conan/recipes \
     ...
 ```
 
 By default the Conan cache lives in the `$CONAN_HOME/p` directory (where settings and profiles also live) but we relocate it to `${ASWF_CONAN_HOME}/d` by setting `core.cache:storage_path = /opt/conan_home/d` in `global.conf`
 as per [Storage Configurations](https://docs.conan.io/2/reference/config_files/global_conf.html#storage-configurations).
+The images install their Conan packages from the same cache mount.
 
-During development it can be convenient to peek into the results of a Conan package build. You can use:
+In the cache, the `b` directory holds a directory for each build of each package, named after the first 5 letters of the
+package name and a hash (not great when so many package names start with "open"...). The build log shows each package's
+folder, e.g. `Package folder /opt/conan_home/d/b/openu558ee43b2e39b/p`. Each has a `b` directory with the output of the build,
+and a `p` directory with the Conan package as installed in the images:
+
+```
+$ ls /opt/conan_home/d/b/qted742db53b77e
+b  d  p
+$ ls /opt/conan_home/d/b/qted742db53b77e/p
+bin  conaninfo.txt  conanmanifest.txt  doc  include  lib  libexec  licenses  metatypes  mkspecs  modules  phrasebooks  plugins  qml  resources  translations
+```
+
+Only build steps can access a cache mount. To look inside it, run your commands in a throwaway build which mounts it
+read-only, for instance to list the libraries each OpenImageIO build links to:
+
+```
+docker buildx build --progress plain --output type=cacheonly --build-arg STAMP=$(date +%s) - <<'EOF'
+FROM aswftesting/ci-baseos-gl-conan:2027
+ARG STAMP
+RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,readonly,target=/opt/conan_home/d \
+    cd /opt/conan_home/d/b && \
+    for lib in openi*/p/lib/libOpenImageIO.so; do echo "$lib"; readelf -d "$lib" | grep NEEDED; done
+EOF
+```
+
+- The cache mount `id` must be the one in `packages/common/Dockerfile`, otherwise you get a new, empty cache.
+- `STAMP` changes on every run, otherwise BuildKit replays the output of the previous run instead of running the
+  commands again. Don't use `--no-cache` for this: it empties the Conan cache.
+- With `sharing=locked`, the build waits for any running package build to finish.
+- `--output type=cacheonly` doesn't create an image.
+- If the last command fails, the build fails and prints its output a second time.
+- The cache holds the packages of every year, including the packages of older builds, so pick the directories from
+  the build log.
+
+Be careful when trying to modify this cache directory directly, as it is managed by
+Conan and tracked in a [SQLite](https://www.sqlite.org/) database.
+The [`conan cache`](https://docs.conan.io/2/reference/commands/cache.html) command
+should be used to explicitly manipulate the cache. `packages/common/Dockerfile` contains commented out examples of useful Conan commands you may
+want to run against the Conan cache.
+
+With the `overlay2` Docker storage driver (but not the `containerd` storage driver, the default for new installations
+starting with Docker Engine 29.0, whose on disk layout is completely different), you can also read the cache mount
+directly, as root. This retrieves the ID of the cache mount (there may be more than one, typically pick the most
+recently used):
 
 ```
 $ docker buildx du --format=json --filter Type=exec.cachemount | jq 'select(.Description | contains("conan_home")) | {ID, LastUsedAt}'
@@ -525,39 +563,8 @@ $ docker buildx du --format=json --filter Type=exec.cachemount | jq 'select(.Des
 }
 ```
 
-to retrieve the volume ID for the cache mount (there may be more than one, typically pick the most recently used),
-which is then accessible at a path similar to:
-
-```
-/var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff
-```
-
-At this level you will find hashed directories for each build of each Conan package (the first 5 letters of the package named are used for those hashed directory names,
-not great when so many package names start with "open"...) which contain unpacked source for the package. One level deeper in:
-
-```
-/var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff/b
-```
-
-you will find the build and packaging directories, and in particular for an Qt build (say):
-
-```
-$ ls /var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff/b/qted742db53b77e
-b  d  p
-```
-
-where the `b` directory contains the output of the build and the `p` directory will contain the installable Conan package:
-
-```
-$ ls /var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff/b/qted742db53b77e/p
-bin  conaninfo.txt  conanmanifest.txt  doc  include  lib  libexec  licenses  metatypes  mkspecs  modules  phrasebooks  plugins  qml  resources  translations
-```
-
-Be careful when trying to modify this cache directory directly, as it is managed by
-Conan and tracked in a [SQLite](https://www.sqlite.org/) database.
-The [`conan cache`](https://docs.conan.io/2/reference/commands/cache.html) command
-should be used to explicitly manipulate the cache. `packages/common/Dockerfile` contains commented out examples of useful Conan commands you may
-want to run against the Conan cache.
+which is then accessible at a path similar to `/var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff`, holding the
+`b` directory described above.
 
 ### Debugging CMake in Conan issues
 
@@ -628,6 +635,7 @@ Lines `aswfdocker build` adds to a build log start with `>>>>`, so `grep '^>>>>'
 `grep '>>>>'` in a GitHub Actions log, whose lines start with a timestamp) gives an outline of the build:
 
 ```
+>>>> Build started at 2026-12-13 16:02:09 UTC: packages vfx 2027
 >>>> Runner: AMD EPYC 7763 64-Core Processor, 8 CPUs, 31.3 GiB memory, 180.2 GiB free disk
 >>>> 2027 (vfx2027_5): 2 to build, 1 up to date, in 2 dependency levels
 >>>> 2027 level 1/2: 1 to build: imath; 1 up to date: zlib
@@ -639,7 +647,11 @@ Lines `aswfdocker build` adds to a build log start with `>>>>`, so `grep '^>>>>'
 >>>> Build summary: 2 built, 0 failed, in 0:04:17
 >>>>    0:01:05  built   2027 imath/3.2.3
 >>>>    0:03:12  built   2027 openexr/3.5.5
+>>>> Build finished at 2026-12-13 16:06:28 UTC: succeeded in 0:04:19
 ```
+
+The last line is always `Build finished at ...`, followed by `succeeded in`, `FAILED after` or `INTERRUPTED after`
+and the build's duration, so the tail of a log shows whether the build is over.
 
 A dependency level only depends on earlier levels. On GitHub Actions each package build is folded into a
 group titled by its start banner, and `--conan-verbosity` defaults to `notice` rather than Conan's default `status`:
@@ -653,12 +665,14 @@ parallel by a single `docker buildx bake` call, whose output interleaves them, s
 with their tags, then has one start and one end banner for the whole call (one GitHub Actions group):
 
 ```
+>>>> Build started at 2026-12-15 16:59:51 UTC: images common 2027
 >>>> Runner: AMD EPYC 7763 64-Core Processor, 8 CPUs, 31.3 GiB memory, 180.2 GiB free disk
 >>>> common 2027: 2 images to build in parallel
 >>>>   ci-common-2027-clang21: docker.io/aswftesting/ci-common:2027-clang21, docker.io/aswftesting/ci-common:2027-clang21.5, ...
 >>>>   ci-common-2027-clang22: docker.io/aswftesting/ci-common:2027, docker.io/aswftesting/ci-common:2027-clang22, ...
 >>>> common 2027: building 2 images at 2026-12-15 16:59:53 UTC
 >>>> common 2027: built 2 images in 0:25:40
+>>>> Build finished at 2026-12-15 17:25:33 UTC: succeeded in 0:25:42
 ```
 
 ### Updating versions

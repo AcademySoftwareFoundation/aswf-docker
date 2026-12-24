@@ -130,6 +130,45 @@ The `latest` tag is pointing to the current VFX Platform year images, e.g.
 `aswf/ci-openexr:latest` points to `aswf/ci-openexr:2027.4` but will be
 updated to point to the 2028 images once VFX Platform 2028 images are released.
 
+### LLVM Versions
+
+Packages which use the LLVM runtime (OSL, OpenVDB AX and ISPC) are built
+once per VFX Platform year, against a single LLVM version:
+
+| VFX Platform | LLVM version used by packages | Matching images |
+| --- | --- | --- |
+| 2023 | 15 | `2023`, `2023-clang15` |
+| 2024 | 17 | `2024`, `2024-clang17` |
+| 2025 | 18 | `2025-clang18` |
+| 2026 | 20 | `2026`, `2026-clang20` |
+| 2027 | 22 | `2027`, `2027-clang22` |
+
+Images with the year's other clang version are meant for testing compilation
+with that compiler. Software which links the LLVM runtime, including the
+packages above, is not expected to work in them. Note that the `2025` tag is the
+`2025-clang19` image: use `2025-clang18` for anything which needs the LLVM
+runtime.
+
+Known issue: `shiboken6`, PySide's binding generator, needs the clang version
+PySide was built with, usually the year's other one. It only runs in the
+`2024-clang16`, `2025-clang18`, `2026-clang19` and `2027-clang21` images. Using
+PySide itself is not affected.
+
+The LLVM libraries in `/usr/local/lib` are separate from the Linux
+distribution's, and not interchangeable with them. From the 2023.9, 2024.13,
+2025.12, 2026.10 and 2027.5 images on, they are built so that both can be loaded
+in the same process, whether their LLVM versions are the same or different (e.g.
+OSL using ours while the distribution's Mesa uses its own):
+
+- library names have an `-aswf` suffix (e.g. `libLLVM.so.22.1-aswf`), so neither
+  library is loaded in place of the other
+- the symbols of `libLLVM` and `libclang-cpp` are tagged with a version of their
+  own (e.g. `LLVM_22.1_ASWF`, where the distribution's have `LLVM_22.1`), so code
+  linked with one library doesn't call into the other
+
+Builds which find LLVM with CMake, `llvm-config` or `-lLLVM` use the right
+library without changes, but binaries built in earlier images need to be rebuilt.
+
 ## Testing Images
 
 There is another Docker Hub organization with copies of the `aswf` Docker
@@ -224,6 +263,14 @@ aswfdocker --verbose build --ci-image-type IMAGE --group vfx --version 2026 --ta
 # Or the simpler but less flexible syntax:
 aswfdocker build --ci-image-type aswftesting/ci-openexr:2026
 ```
+
+Image builds reuse the layers cached by previous builds. They reinstall the Conan packages of an
+image when the packages of its release (e.g. 2027.5) in the local Conan cache changed since,
+e.g. after rebuilding packages; `--force-reinstall-packages` reinstalls them regardless.
+`--force-rebuild` rebuilds every step of the images, pulling their external base image (e.g.
+`nvidia/cuda`) again, e.g. to pick up distro updates. It records the time of the rebuild in the
+images' `io.aswf.docker.rebuild-generation` label, from which later builds carry it forward to
+keep reusing those layers.
 
 ### Windows Considerations
 
@@ -365,40 +412,30 @@ In an X11 workstation environment, you can run an OpenGL binary inside a contain
 docker run -it --rm --gpus all -e NVIDIA_DRIVER_CAPABILITIES=all -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix aswftesting/ci-common:2026 /usr/bin/glxgears
 ```
 
-#### Software Rendering and LLVM-Based Renderers (e.g. Cycles/hdCycles)
+#### Software Rendering
 
-A process can reach Mesa's software rasterizer two different ways, and whether each one is dynamically linked against the OS distribution's LLVM (and so can conflict with this project's own LLVM) currently depends on the base image:
+Without a GPU, OpenGL renders with the Linux distribution's Mesa, using its
+llvmpipe software rasterizer:
 
-- Indirectly, via `libGL`'s `LIBGL_ALWAYS_SOFTWARE=1` fallback (typically paired with Xvfb), which loads Mesa's `swrast_dri.so` DRI driver module. On EL8 this is a real llvmpipe build linked against `libLLVM-17.so` (confirmed via `readelf -d`), shipped by the `mesa-dri-drivers` RPM -- which is *not* installed by default in this project's EL8-based images (2023-2026), only if something installs it explicitly. On EL9 (2027), the current `mesa-dri-drivers` build (25.2.7) dropped LLVM from this driver entirely -- its `swrast_dri.so` has no `libLLVM` dependency at all, so this specific path isn't currently a risk there, though that's a property of this particular point release rather than a structural guarantee.
-- Directly, by linking or `dlopen`-ing classic `libOSMesa.so`, shipped by `mesa-libOSMesa` (EL8) / `mesa-compat-libOSMesa` (EL9). Unlike the DRI driver above, this one is dynamically linked against the system's LLVM on *both* EL8 and EL9 (`libLLVM-17.so` / `libLLVM.so.21.1` respectively).
+- through GLX, e.g. on a virtual X server with `xvfb-run`, which most
+  applications use (the `mesa-dri-drivers` package)
+- through OSMesa (`libOSMesa.so.8`, `mesa-libOSMesa` on EL8 and
+  `mesa-compat-libOSMesa` on EL9), for applications which render off screen
+  without an X server
 
-If the same process also loads one of this project's own LLVM-dependent packages (OSL, OpenVDB, OpenImageDenoise, or anything built on top of them, such as hdCycles/Cycles with OSL enabled), either path that *is* LLVM-linked ends up with two different `libLLVM` SONAMEs loaded into the same process, which aborts with:
-
-```
-LLVM ERROR: Option ... already exists!
-```
-
-This is a fundamental LLVM limitation (its command-line-option and pass registries are process-wide singletons), not something fixable by adjusting library search order or rpaths.
-
-To avoid it, the images also build standalone copies of both `swrast_dri.so` and `libOSMesa.so` linked against this project's own pinned LLVM (the `mesa` Conan package), installed alongside the system ones. `libOSMesa.so` is the one that matters for avoiding an actual crash; the `swrast_dri.so` copy is there for EL8 (where it's a real fix) and as a forward-compatible/performance improvement on EL9 (llvmpipe instead of the system build's non-LLVM software path) in case a future point release reintroduces LLVM there.
-
-This `mesa` package is only reached via `openusd`'s own dependency graph, it's only present in images that reach `openusd` -- `ci-openusd`, `ci-moonray`, `ci-vfxall` -- not generically in every image.
-
-For the `LIBGL_ALWAYS_SOFTWARE` path, point `LIBGL_DRIVERS_PATH` at this package's driver directory so `libGL`'s software fallback uses it instead of the system driver:
+For example, to render a USD file with Storm:
 
 ```
-docker run -it --rm -e LIBGL_ALWAYS_SOFTWARE=1 -e LIBGL_DRIVERS_PATH=/usr/local/lib/dri aswftesting/ci-openusd:2026 /usr/bin/glxinfo
+docker run -it --rm aswftesting/ci-vfxall:2027 xvfb-run -a usdrecord scene.usda scene.png
 ```
 
-For a direct classic-OSMesa consumer, make sure this package's directory comes first in `LD_LIBRARY_PATH` so the dynamic linker resolves `libOSMesa.so.8` to this copy rather than the system's:
-
-```
-docker run -it --rm -e LD_LIBRARY_PATH=/usr/local/lib aswftesting/ci-openusd:2026 your-osmesa-app
-```
-
-This only affects the software-rendering paths -- hardware GL/EGL via the NVIDIA Container Toolkit is unaffected.
-
-**Not currently covered: Zink/lavapipe.** EL9's `mesa-dri-drivers` bundles a third software path alongside `swrast`/`kms_swrast` in the same `libdril_dri.so`: `zink`, which translates OpenGL calls into Vulkan instead of rasterizing directly. `LIBGL_ALWAYS_SOFTWARE=1` does not select it -- it asks for the `swrast` driver by name -- but it can still be reached via `MESA_LOADER_DRIVER_OVERRIDE=zink`, or automatically, whenever Mesa falls back to zink because no hardware DRI driver matches the GPU (or lack thereof). On a system with no hardware Vulkan ICD, zink's calls land on `mesa-vulkan-drivers`' software Vulkan ICD, "lavapipe" (`libvulkan_lvp.so`), which -- unlike `swrast`/`kms_swrast` -- genuinely is dynamically linked against the system's LLVM (confirmed via `readelf -d`: `NEEDED libLLVM.so.21.1` on EL9). So zink-via-lavapipe can still hit the same two-`libLLVM`-SONAMEs abort described above, through a Vulkan ICD rather than a DRI module, and this project does not currently build or redirect to a replacement for it the way it does for `swrast_dri.so`/`libOSMesa.so`. Anything that might end up on zink (explicitly, or by falling back to it) should avoid doing so in the same process as this project's own LLVM-dependent packages until this is addressed.
+llvmpipe uses the distribution's LLVM, which is not the one in `/usr/local/lib`
+used by OSL, OpenVDB AX and other packages. Since the 2023.9, 2024.13, 2025.12,
+2026.10 and 2027.5 images, both LLVMs can be loaded in the same process (see
+[LLVM Versions](#llvm-versions)), e.g. by a renderer using OSL and Storm.
+`scripts/tests/test_software_gl.sh` checks this in the `ci-vfxall` images.
+Earlier images instead shipped a build of Mesa against our LLVM, in
+`/usr/local/lib`.
 
 ### Harvesting Pre-Built Binaries
 
