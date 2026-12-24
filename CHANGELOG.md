@@ -20,6 +20,18 @@ images that build that package, so they don't need to be listed in `image.yaml` 
   - ci-otio: add pybind11 for /usr/local/aswf/build_otio.sh's Python bindings
   - Fixes to /usr/local/aswf/build_XXX.sh scripts (MaterialX, OpenColorIO, OSL), tested with every year's version and the 2027 version
   - Conan package builds no longer leak pip installs or RPATHs into the shared cpython package
+  - LLVM libraries renamed with an `-aswf` suffix (e.g. `libLLVM.so.22.1` is now `libLLVM.so.22.1-aswf`, `libLLVM-22.so`
+is now `libLLVM-22-aswf.so`) and given their own symbol version, to [stop them clashing with the distro's LLVM used by Mesa](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/493)
+    - binaries which link LLVM need to be rebuilt; `libLLVM.so` is still there to link against, but builds which use `-lLLVM-22` need to change
+    - `llvm-config --version` and, from clang 18 on, `clang --version` report the suffix too (e.g. `22.1.8-aswf`)
+    - LLVM assertions, enabled by mistake, are now off
+    - known issue: `shiboken6`, PySide's binding generator, only runs in the images with the clang PySide was built with (e.g. `2027-clang21`), see [README](README.md#llvm-versions)
+  - The OpenVDB Conan package's `OpenVDB::openvdb` CMake target no longer includes OpenVDB AX (use `OpenVDB::openvdb_ax`), so OpenImageIO and OpenUSD no longer link LLVM through it
+  - Software OpenGL uses the distribution's Mesa again, which no longer clashes with our LLVM: the Mesa build (`libOSMesa`,
+`swrast_dri.so`) in `/usr/local/lib` is removed, and the 2023-2026 images install `mesa-dri-drivers`,
+fixing GLX (e.g. `xvfb-run usdrecord`) there
+    - OSMesa users get the distribution's `/usr/lib64/libOSMesa.so.8`; drop any `LIBGL_DRIVERS_PATH=/usr/local/lib/dri` setting
+  - README documents which images match the [LLVM version packages are built against](README.md#llvm-versions)
 
 - 2023.9
   - Qt and PySide 5.15.18 to 5.15.19, Qt with backported CVE fixes
@@ -27,15 +39,18 @@ images that build that package, so they don't need to be listed in `image.yaml` 
 
 - 2024.13, 2025.12
   - Qt and PySide 6.5.6 to 6.5.11, Qt with backported CVE fixes
+  - Python 3.11.17 to 3.11.18
   - CMake 3.31.12, LibRaw 0.21.5b
 
 - 2026.10
-  - Qt and PySide 6.8.3 to 6.8.5, Qt with backported CVE fixes
+  - Qt and PySide 6.8.3 to 6.8.6, Qt with backported CVE fixes
+  - Python 3.13.17 to 3.13.18
   - clang 20.1.8, CMake 4.0.7, expat 2.11.0, libdeflate 1.27, libultrahdr 2.0.2, LibRaw 0.21.5b
 
 - 2027.5
   - OSL 1.15.9.0 to [1.16.2.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/529)
-  - Qt and PySide 6.8.3 to 6.8.5, Qt with backported CVE fixes
+  - Qt and PySide 6.8.3 to 6.8.6, Qt with backported CVE fixes
+  - Python 3.13.17 to 3.13.18
   - clang 22.1.8, CMake 4.5.1, nanobind 3.1.0, pybind11 3.1.0, meson 1.12.1, b2 5.6.1, fmt 12.2.1, expat 2.11.0,
 libdeflate 1.27, libjpeg-turbo 3.2.1, LibRaw 0.22.3, libultrahdr 2.0.2
 
@@ -47,10 +62,21 @@ actions are referenced by version tag and locked to a commit SHA in `.github/wor
   - [ShellCheck](https://www.shellcheck.net/) runs on all shell scripts as a pre-commit hook, every finding fixed
     - downloads in scripts only use HTTPS (`curl --proto '=https'`), redirects included
   - [Clearer build logs](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/519): `>>>>` progress markers
-with dependency levels and timings, collapsible groups on GitHub Actions, shorter Conan output there
+with dependency levels and timings, build start and end lines, collapsible groups on GitHub Actions, shorter Conan output there
   - [docker-builds.yml](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/521) is now a quick (~15 min)
 build check of the ci-baseos-gl-conan image and a few packages for 2026 and 2027
   - `aswfdocker conandiff --merge --dry-run` previews upstream recipe merges, and warns about versions an upstream merge would drop
+  - `aswfdocker conandiff --merge` records the upstream commit it merged from in the manifest, even with conflicts to resolve
+(`--no-update-manifest` to opt out), and a pre-commit hook rejects merge conflict markers
+  - Local image builds reinstall their Conan packages when the packages of their release in the local Conan cache changed,
+instead of reusing the cached install of older packages; `aswfdocker build -t IMAGE --force-reinstall-packages` reinstalls them
+regardless, and `--force-rebuild`, previously ignored for images, rebuilds every step of the images (recording when in their
+`io.aswf.docker.rebuild-generation` label)
+  - Conan [test packages](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/268) check that more libraries
+work, not just link: OSL compiles a shader and reads its parameters back, OpenVDB AX runs an expression, PySide runs a
+QCoreApplication, plus aces_container and partio
+  - `scripts/tests/test_software_gl.sh` checks software OpenGL rendering (OSMesa, GLX with `usdrecord`) in the ci-vfxall images,
+with OSL and OpenVDB AX loaded in the same process as Mesa's LLVM
 
 # 2026-12-04
 
