@@ -393,6 +393,10 @@ class RecipeMergeResult:
     missing_patches: list = dataclasses.field(default_factory=list)
     uncommitted: bool = False  # only set by run_conanmerge_preview
     skipped_reason: str = ""
+    # The upstream commit merged from, recorded in the manifest by
+    # run_update_manifest() (even with conflicts) instead of whatever the
+    # latest upstream commit is by then
+    merged_ref_sha: str = ""
 
     @property
     def clean(self) -> bool:
@@ -567,6 +571,7 @@ def _merge_recipe(  # noqa: PLR0912, PLR0914, PLR0915 one pass over every merge 
 
     upstream_name = entry.get("upstream_name", recipe_name)
     new_ref_sha = gh.get_ref_sha(branch)
+    result.merged_ref_sha = new_ref_sha
     trees = []
     for folder, sha in iter_folder_shas(entry):
         local_path = local_path_for(repo_root, recipe_name, entry, folder)
@@ -821,21 +826,35 @@ def run_update_manifest(
     data = load_upstream_data(repo_root)
     recipes = data.get("recipes", {})
     gh = CCIGitHub()
-    clean_recipes = merge_report.clean_recipes() if merge_report is not None else None
+    # After a merge: the recipes it merged, conflicts or not (skipped ones
+    # weren't touched), each recorded at the upstream commit it merged from
+    merged = (
+        {r.recipe: r for r in merge_report.results if not r.skipped_reason}
+        if merge_report is not None
+        else None
+    )
     updated = []
     for name in sorted(names):
         entry = recipes.get(name)
         if entry is None or entry.get("class") != "cci":
             continue
-        if clean_recipes is not None and name not in clean_recipes:
-            continue
+        ref = branch
+        removed_folders: typing.Sequence[str] = ()
+        if merged is not None:
+            if name not in merged:
+                continue
+            ref = merged[name].merged_ref_sha
+            # Folders gone upstream keep their SHA: there's nothing to track
+            removed_folders = merged[name].removed_folders
         upstream_name = entry.get("upstream_name", name)
         folders = (
             list(entry["versions"].keys()) if "versions" in entry else [entry["folder"]]
         )
         for folder in folders:
+            if folder in removed_folders:
+                continue
             commit = gh.get_latest_folder_commit(
-                f"recipes/{upstream_name}/{folder}", branch
+                f"recipes/{upstream_name}/{folder}", ref
             )
             if commit is None:
                 continue
