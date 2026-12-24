@@ -35,12 +35,15 @@ fi
 
 mkdir build
 cd build
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
 # Can't enable MATERIALX_BUILD_VIEWER until we provide NanoGUI
 # Can't enable MATERIALX_BUILD_GRAPH_EDITOR until we provide ImGUI
 cmake \
     -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
     -DMATERIALX_BUILD_PYTHON=ON \
-    -DMATERIALX_PYTHON_EXECUTABLE="${ASWF_INSTALL_PREFIX}/bin/python${ASWF_PYTHON_MAJOR_MINOR_VERSION}" \
+    -DMATERIALX_PYTHON_EXECUTABLE="${PYTHON}" \
     -DMATERIALX_BUILD_VIEWER=OFF \
     -DMATERIALX_BUILD_GRAPH_EDITOR=OFF \
     -DMATERIALX_BUILD_SHARED_LIBS=ON \

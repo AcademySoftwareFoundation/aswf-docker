@@ -73,12 +73,18 @@ fi
 
 mkdir build
 cd build
+# Build the Python bindings against the Python installed in ${ASWF_INSTALL_PREFIX},
+# whatever its version
+PYTHON="${ASWF_INSTALL_PREFIX}/bin/python3"
+PYTHON_MAJOR_MINOR=$("${PYTHON}" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
 cmake -DCMAKE_INSTALL_PREFIX="${ASWF_INSTALL_PREFIX}" \
       -DOIIO_BUILD_TOOLS=ON \
       -DOIIO_BUILD_TESTS=OFF \
       -DUSE_QT=ON \
       -DVERBOSE=ON \
-      -DPYTHON_VERSION="${ASWF_PYTHON_MAJOR_MINOR_VERSION}" \
+      -DPYTHON_VERSION="${PYTHON_MAJOR_MINOR}" \
+      -DPython_EXECUTABLE="${PYTHON}" \
+      -DPython3_EXECUTABLE="${PYTHON}" \
       -DBoost_NO_BOOST_CMAKE=ON \
       -Dpybind11_ROOT="${ASWF_INSTALL_PREFIX}" \
       -DCMAKE_CXX_STANDARD="${ASWF_CXX_STANDARD}" \
