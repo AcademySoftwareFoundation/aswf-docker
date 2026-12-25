@@ -1,0 +1,12 @@
+name: "openapv"
+title: "OpenAPV CI Docker Image"
+description: |
+  Contains: Python and other OpenAPV upstream dependencies
+  Warning: this image does *not* contain OpenAPV itself as it is used to *build* OpenAPV!
+packages:
+  - openapv # all dependencies will be installed except openapv itself
+implicit_packages:
+  - numpy
+  - vfxplatform
+docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
+docker_package_version: $ASWF_VFXPLATFORM_VERSION

@@ -1,0 +1,8 @@
+# Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+sources:
+  "0.7.1":
+    url: "https://github.com/AcademySoftwareFoundation/openqmc/archive/refs/tags/v0.7.1.tar.gz"
+    sha256: "07ce1161506af09edc1db424bf829609f31d4babf28a6158ae5154fcc1bd0f29"

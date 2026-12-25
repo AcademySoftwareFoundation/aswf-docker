@@ -8,6 +8,12 @@ Work in progress towards 2023.9 2024.13 2025.12 2026.10 2027.5 images
 
 - All Releases
 
+  - New images for ASWF projects, with each project's latest release in every year, which ci-vfxall also includes:
+    - [ci-openapv](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/276) for OpenAPV 1.1.4.0
+    - [ci-openqmc](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/283) for OpenQMC 0.7.1, with oneTBB,
+glm, GoogleTest and hypothesis for its tools and tests (its tools need oneTBB 2021 or newer: 2025 and later images)
+    - [ci-openpgl](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/342) for OpenPGL 0.7.1, with oneTBB and
+OpenImageDenoise; the OpenPGL Conan package is built with its experimental image space guiding buffer and radiance caches
   - ci-common, ci-baseos-gl-conan: fix the EGL and GL pkg-config files
   - ci-common, ci-baseos-gl-conan, ci-opencue: dnf package metadata cached in a BuildKit cache mount, kept out of images
   - Conan packages updated from the upstream Conan Center Index recipes, with local cleanups applied along the way

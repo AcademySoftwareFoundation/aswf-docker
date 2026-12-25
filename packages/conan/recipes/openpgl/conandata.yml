@@ -1,0 +1,8 @@
+# Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+sources:
+  "0.7.1":
+    url: "https://github.com/OpenPathGuidingLibrary/openpgl/archive/refs/tags/v0.7.1.tar.gz"
+    sha256: "d62d24241232a526491328f341df9add274fc84ae9818470d3edb5ae6141ac63"

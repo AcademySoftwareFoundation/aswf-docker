@@ -44,12 +44,14 @@ gdbm/*: gdbm/system@{{ org }}/vfx2025_12
 giflib/*: giflib/5.1.4@{{ org }}/vfx2025_12
 glew/*: glew/2.2.0@{{ org }}/vfx2025_12
 glfw/*: glfw/3.4@{{ org }}/vfx2025_12
+glm/*: glm/1.0.3@{{ org }}/vfx2025_12
 glu/*: glu/system@{{ org }}/vfx2025_12
 glib/*: glib/2.56.4@{{ org }}/vfx2025_12
 gtest/*: gtest/1.15.2@{{ org }}/vfx2025_12
 harfbuzz/*: harfbuzz/15.2.0@{{ org }}/vfx2025_12
 hdf5/*: hdf5/1.14.6@{{ org }}/vfx2025_12
 highway/*: highway/1.2.0@{{ org }}/vfx2025_12
+hypothesis/*: hypothesis/cci.20230527@{{ org }}/vfx2025_12
 icu/*: icu/system@{{ org }}/vfx2025_12
 imath/*: imath/3.1.12@{{ org }}/vfx2025_12
 ispc/*: ispc/1.26.0@{{ org }}/vfx2025_12
@@ -97,6 +99,7 @@ nss/*: nss/3.124.0@{{ org }}/vfx2025_12
 ogg/*: ogg/system@{{ org }}/vfx2025_12
 onetbb/*: onetbb/2021.13.0@{{ org }}/vfx2025_12
 openal-soft/*: openal-soft/system@{{ org }}/vfx2025_12
+openapv/*: openapv/1.1.4.0@{{ org }}/vfx2025_12
 opencl-headers/*: opencl-headers/system@{{ org }}/vfx2025_12
 opencl-icd-loader/*: opencl-icd-loader/system@{{ org }}/vfx2025_12
 opencolorio/*: opencolorio/2.4.2@{{ org }}/vfx2025_12
@@ -108,6 +111,8 @@ openimagedenoise/*: openimagedenoise/2.3.3@{{ org }}/vfx2025_12
 openimageio/*: openimageio/3.1.6.2@{{ org }}/vfx2025_12
 openjpeg/*: openjpeg/2.4.0@{{ org }}/vfx2025_12
 openjph/*: openjph/0.33.0@{{ org }}/vfx2025_12
+openpgl/*: openpgl/0.7.1@{{ org }}/vfx2025_12
+openqmc/*: openqmc/0.7.1@{{ org }}/vfx2025_12
 opensubdiv/*: opensubdiv/3.6.1@{{ org }}/vfx2025_12
 opentimelineio/*: opentimelineio/0.17.0@{{ org }}/vfx2025_12
 openusd/*: openusd/25.05.01@{{ org }}/vfx2025_12
