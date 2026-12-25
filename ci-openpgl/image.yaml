@@ -1,0 +1,12 @@
+name: "openpgl"
+title: "OpenPGL CI Docker Image"
+description: |
+  Contains: Python and other OpenPGL upstream dependencies
+  Warning: this image does *not* contain OpenPGL itself as it is used to *build* OpenPGL!
+packages:
+  - openpgl # all dependencies will be installed except openpgl itself
+implicit_packages:
+  - numpy
+  - vfxplatform
+docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
+docker_package_version: $ASWF_VFXPLATFORM_VERSION

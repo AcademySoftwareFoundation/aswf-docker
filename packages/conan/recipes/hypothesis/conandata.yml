@@ -1,0 +1,10 @@
+# Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+sources:
+  # No releases or tags: the commit OpenQMC's tests pin, from the fork of
+  # https://github.com/wjakob/hypothesis which adds the CMake install
+  "cci.20230527":
+    url: "https://github.com/joshbainbridge/hypothesis/archive/cde392d3f38828cdb108b9cb899982e6dec237ff.tar.gz"
+    sha256: "aea2b6d11112bb856fe457c2ad5ed8882b9e5ede0572eca9d6583c92bc26366b"

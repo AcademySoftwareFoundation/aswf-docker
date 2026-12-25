@@ -1,0 +1,16 @@
+name: "openqmc"
+title: "OpenQMC CI Docker Image"
+description: |
+  Contains: Python, CUDA and other OpenQMC upstream dependencies
+  Warning: this image does *not* contain OpenQMC itself as it is used to *build* OpenQMC!
+packages:
+  - onetbb     # OpenQMC tools (OPENQMC_BUILD_TOOLS), which need oneTBB 2021+: VFX 2025 and later
+  - glm        # OpenQMC tools (OPENQMC_BUILD_TOOLS)
+  - gtest      # OpenQMC tests (OPENQMC_BUILD_TESTING)
+  - hypothesis # OpenQMC tests (OPENQMC_BUILD_TESTING)
+  - openqmc    # all dependencies will be installed except openqmc itself
+implicit_packages:
+  - numpy
+  - vfxplatform
+docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
+docker_package_version: $ASWF_VFXPLATFORM_VERSION

@@ -43,7 +43,10 @@ declare -A SCRIPTS=(
     [oiio]="oiio:ASWF_OPENIMAGEIO_VERSION"
     [opencue]="opencue:ASWF_OPENCUE_VERSION"
     [openexr]="openexr:ASWF_OPENEXR_VERSION"
+    [openapv]="openapv:ASWF_OPENAPV_VERSION"
     [openfx]="openfx:ASWF_OPENFX_VERSION"
+    [openpgl]="openpgl:ASWF_OPENPGL_VERSION"
+    [openqmc]="openqmc:ASWF_OPENQMC_VERSION"
     [openvdb]="openvdb:ASWF_OPENVDB_VERSION"
     [osl]="osl:ASWF_OSL_VERSION"
     [otio]="otio:ASWF_OPENTIMELINEIO_VERSION"
@@ -51,7 +54,7 @@ declare -A SCRIPTS=(
     [rez]="rez:ASWF_REZ_VERSION"
     [usd]="usd:ASWF_OPENUSD_VERSION"
 )
-IMAGE_ORDER=(imath openexr openfx ocio oiio opencue rez rawtoaces usd otio materialx osl openvdb)
+IMAGE_ORDER=(imath openapv openexr openfx openpgl openqmc ocio oiio opencue rez rawtoaces usd otio materialx osl openvdb)
 
 # Latest versions to test in every year: hard coded from the 2027 pins in
 # versions.yaml. Edit to try newer upstream releases.
@@ -63,7 +66,10 @@ declare -A LATEST=(
     [oiio]="3.2.3.0"
     [opencue]="1.37.0"
     [openexr]="3.5.5"
+    [openapv]="1.1.4.0"
     [openfx]="1.5.1"
+    [openpgl]="0.7.1"
+    [openqmc]="0.7.1"
     [openvdb]="14.0.0"
     [osl]="1.16.2.0"
     [otio]="0.18.1"

@@ -116,6 +116,11 @@
     "glib": {
       "class": "system"
     },
+    "glm": {
+      "class": "cci",
+      "folder": "all",
+      "sha": "f1a61747a92fc1ca914e8cbdd20a8a8e18f9b5bb"
+    },
     "glu": {
       "class": "cci",
       "folder": "all",
@@ -143,6 +148,9 @@
       "class": "cci",
       "folder": "all",
       "sha": "01ec05d8c0f6bacd7ed4d90526e3cb276c1331d3"
+    },
+    "hypothesis": {
+      "class": "unique"
     },
     "icu": {
       "class": "system"
@@ -348,6 +356,11 @@
     "openal-soft": {
       "class": "system"
     },
+    "openapv": {
+      "class": "cci",
+      "folder": "all",
+      "sha": "4d9abea2bd273dc43a6512aa380429a7334c3183"
+    },
     "opencl-headers": {
       "class": "system"
     },
@@ -392,6 +405,12 @@
       "class": "cci",
       "folder": "all",
       "sha": "cfc0931f8b743ebb75213c34edb54d5e00a6981e"
+    },
+    "openpgl": {
+      "class": "unique"
+    },
+    "openqmc": {
+      "class": "unique"
     },
     "openssl": {
       "class": "system"
