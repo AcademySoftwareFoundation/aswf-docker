@@ -58,10 +58,6 @@ class ImathConan(ConanFile):
             # when msvc is working with a C++ standard level higher
             # than the default, we need the __cplusplus macro to be correct
             tc.variables["CMAKE_CXX_FLAGS"] = "/Zc:__cplusplus"
-        # ASWF: ImathSetup.cmake forces CMAKE_INSTALL_RPATH_USE_LINK_PATH and an
-        # absolute install RPATH, which put Conan cache paths in the installed
-        # libraries; our libraries are found via the system/LD_LIBRARY_PATH instead
-        tc.cache_variables["CMAKE_SKIP_INSTALL_RPATH"] = True
         # ASWF: build the Boost.Python bindings (PyImath); the pybind11 ones
         # (PYBIND11) are still experimental upstream
         tc.variables["PYTHON"] = "ON"

@@ -1,4 +1,4 @@
-# CLAUDE.md - AI Assistant Guide for aswf-docker
+# AGENTS.md - Coding Agent Guide for aswf-docker
 
 ## Project Overview
 

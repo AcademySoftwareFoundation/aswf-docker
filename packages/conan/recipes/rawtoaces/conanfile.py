@@ -75,9 +75,6 @@ class RawtoacesConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        # Dont point rpath to internal Conan directories
-        tc.cache_variables["CMAKE_INSTALL_RPATH_USE_LINK_PATH"] = False
-        tc.cache_variables["CMAKE_INSTALL_RPATH"] = ""
         if Version(self.version) >= 2:
             tc.cache_variables["RTA_ENABLE_LENSFUN"] = True
             tc.cache_variables["RTA_ENABLE_EIGEN"] = True
