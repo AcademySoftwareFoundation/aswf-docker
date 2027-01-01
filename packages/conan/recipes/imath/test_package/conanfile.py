@@ -6,6 +6,7 @@ from conan import ConanFile
 from conan.tools.build import can_run
 from conan.tools.cmake import CMake, cmake_layout
 import os
+from aswf_python_test import test_python_import  # ASWF: Python bindings test
 
 
 class TestPackageConan(ConanFile):
@@ -18,8 +19,10 @@ class TestPackageConan(ConanFile):
 
     def requirements(self):
         self.requires(self.tested_reference_str)
-        # ASWF: this shouldn't be required but boost_python doesn't correctly encode its dependency on libpython
-        self.requires(f"cpython/{os.environ['ASWF_CPYTHON_VERSION']}@{self.user}/{self.channel}", transitive_headers=True, transitive_libs=True)
+        # ASWF: cpython (not visible from the tested package) for the Python bindings test
+        self.requires("cpython/[>=3.0.0]")
+        # ASWF: PyImath links Boost.Python, not visible from imath either
+        self.requires("boost/[>=1.80]")
 
     def build(self):
         cmake = CMake(self)
@@ -30,3 +33,6 @@ class TestPackageConan(ConanFile):
         if can_run(self):
             bin_path = os.path.join(self.cpp.build.bindirs[0], "test_package")
             self.run(bin_path, env="conanrun")
+            # ASWF: the Python bindings
+            test_python_import(self, "imath", "imath", "assert m.V3f(1, 2, 3).length() > 3")
+            test_python_import(self, "imath", "imathnumpy")

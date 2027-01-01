@@ -2,36 +2,49 @@
 
 All notable changes to this project will be documented in this file.
 
-# Unreleased
+# 2027-01-01
 
-Work in progress towards 2023.9 2024.13 2025.12 2026.10 2027.5 images
+Updated 2023.9 2024.13 2025.12 2026.10 2027.5 images
 
 - All Releases
 
-  - New images for ASWF projects, with each project's latest release in every year, which ci-vfxall also includes:
+  - New images for ASWF projects, latest version used for every year:
     - [ci-openapv](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/276) for OpenAPV 1.1.4.0
-    - [ci-openqmc](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/283) for OpenQMC 0.7.1, with oneTBB,
-glm, GoogleTest and hypothesis for its tools and tests (its tools need oneTBB 2021 or newer: 2025 and later images)
-    - [ci-openpgl](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/342) for OpenPGL 0.7.1, with oneTBB and
-OpenImageDenoise; the OpenPGL Conan package is built with its experimental image space guiding buffer and radiance caches
+    - [ci-openqmc](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/283) for OpenQMC 0.7.1
+    - [ci-openpgl](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/342) for OpenPGL 0.7.1
   - ci-common, ci-baseos-gl-conan: fix the EGL and GL pkg-config files
-  - ci-common, ci-baseos-gl-conan, ci-opencue: dnf package metadata cached in a BuildKit cache mount, kept out of images
   - Conan packages updated from the upstream Conan Center Index recipes, with local cleanups applied along the way
-  - Security and maintenance updates: libtiff 4.7.2 (built as a Conan package instead of wrapping the distro's), zlib 1.4
-(now built with the `common` group), zstd 1.6.0, lz4 1.11.1, jasper 4.2.9, libjxl 0.13.0, OpenJPH 0.33.0, HarfBuzz 15.2.0,
+    - some packages updated to their latest version for all years to pick up important security fixes: zlib 1.4 (now
+built with the `common` group), zstd 1.6.0, lz4 1.11.1, jasper 4.2.9, libjxl 0.13.0, OpenJPH 0.33.0, HarfBuzz 15.2.0,
 md4c 0.5.3, new libspng 0.7.4
+  - libtiff is now a full build (version 4.7.2) for all years instead of a wrapper around the distro version, which allows
+current OpenImageIO to build on EL 8 based images
   - Requirements a recipe declares with `visible=False` (e.g. nanobind for OpenImageIO 3.2) are now installed in the
-images that build that package, so they don't need to be listed in `image.yaml` (glew removed from ci-ocio)
-  - ci-openexr: add pybind11 so OpenEXR 3.3 and newer can be built in 2023-2024 images
-  - ci-otio: add pybind11 for /usr/local/aswf/build_otio.sh's Python bindings
-  - Fixes to /usr/local/aswf/build_XXX.sh scripts (MaterialX, OpenColorIO, OSL), tested with every year's version and the 2027 version
-  - Conan package builds no longer leak pip installs or RPATHs into the shared cpython package
+images that build that package, so they don't need to be listed in `image.yaml` (glew removed from ci-ocio). All DSOs
+required to run binaries built by a package are included in the images.
+  - All ci-openexr and ci-otio images include pybind11 to support building newer versions
+  - Fix broken Python bindings which couldn't be imported, test script `scripts/tests/test_python_bindings.sh` to avoid
+future regressions:
+    - OpenEXR 3.2-3.4 (2024-2026), rawtoaces (all years) and OpenUSD 23.08-26.03 (2023-2026) are now found in Python's
+site-packages, with no `PYTHONPATH` setting
+    - MaterialX (all years): the MaterialX package in site-packages is now complete, with its scripts in `site-packages/MaterialX/_scripts`
+    - OpenImageIO 2.5 (2024), and OSL 1.14 and 1.15 (2025-2026), build their Python bindings again
+  - [Executables and shared libraries no longer have RPATH/RUNPATH entries](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/325)
+pointing into the Conan cache of the machine which built them (only `$ORIGIN`-relative entries are kept): libraries are
+found through `LD_LIBRARY_PATH`, as before
+  - Libraries no longer link libraries they don't use (libpython, Tk, X11, OpenSSL, OpenGL)
+    - possibly breaking: software built against the images which relied on these RPATHs or extra libraries to find or
+link a library it uses must now link that library itself
+  - [OpenGL](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/540): libglvnd and the OpenGL and EGL
+headers now come from the distribution (libglvnd 1.3.4 instead of 1.7.0 built from source into `/usr/local`), and
+`/etc/ld.so.preload` no longer loads libGL and libEGL into every process
+  - CUDA: `LIBRARY_PATH` includes `/usr/local/cuda/lib64/stubs`, as in the nvidia/cuda devel images, so builds can link
+against libcuda (`-lcuda`) without an NVIDIA driver
   - LLVM libraries renamed with an `-aswf` suffix (e.g. `libLLVM.so.22.1` is now `libLLVM.so.22.1-aswf`, `libLLVM-22.so`
 is now `libLLVM-22-aswf.so`) and given their own symbol version, to [stop them clashing with the distro's LLVM used by Mesa](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/493)
     - binaries which link LLVM need to be rebuilt; `libLLVM.so` is still there to link against, but builds which use `-lLLVM-22` need to change
     - `llvm-config --version` and, from clang 18 on, `clang --version` report the suffix too (e.g. `22.1.8-aswf`)
     - LLVM assertions, enabled by mistake, are now off
-    - known issue: `shiboken6`, PySide's binding generator, only runs in the images with the clang PySide was built with (e.g. `2027-clang21`), see [README](README.md#llvm-versions)
   - The OpenVDB Conan package's `OpenVDB::openvdb` CMake target no longer includes OpenVDB AX (use `OpenVDB::openvdb_ax`), so OpenImageIO and OpenUSD no longer link LLVM through it
   - Software OpenGL uses the distribution's Mesa again, which no longer clashes with our LLVM: the Mesa build (`libOSMesa`,
 `swrast_dri.so`) in `/usr/local/lib` is removed, and the 2023-2026 images install `mesa-dri-drivers`,
@@ -42,16 +55,23 @@ fixing GLX (e.g. `xvfb-run usdrecord`) there
 - 2023.9
   - Qt and PySide 5.15.18 to 5.15.19, Qt with backported CVE fixes
   - CMake 3.31.12, LibRaw 0.21.5b
+  - zlib 1.3.2 to 1.4, zstd 1.5.6 to 1.6.0, lz4 1.10.0 to 1.11.1, jasper 4.2.5 to 4.2.9, libjxl 0.11.1 to 0.13.0, OpenJPH
+0.32.0 to 0.33.0, HarfBuzz 11.0.1 to 15.2.0, md4c 0.4.8 to 0.5.3, libtiff 4.0.9 to 4.7.2, new libspng 0.7.4
 
 - 2024.13, 2025.12
   - Qt and PySide 6.5.6 to 6.5.11, Qt with backported CVE fixes
   - Python 3.11.17 to 3.11.18
   - CMake 3.31.12, LibRaw 0.21.5b
+  - zlib 1.3.2 to 1.4, zstd 1.5.6 to 1.6.0, lz4 1.10.0 to 1.11.1, jasper 4.2.5 to 4.2.9, libjxl 0.11.1 to 0.13.0, OpenJPH
+0.32.0 to 0.33.0, HarfBuzz 11.0.1 to 15.2.0, md4c 0.4.8 to 0.5.3, libtiff 4.0.9 to 4.7.2, new libspng 0.7.4
 
 - 2026.10
   - Qt and PySide 6.8.3 to 6.8.6, Qt with backported CVE fixes
   - Python 3.13.17 to 3.13.18
   - clang 20.1.8, CMake 4.0.7, expat 2.11.0, libdeflate 1.27, libultrahdr 2.0.2, LibRaw 0.21.5b
+  - zlib 1.3.2 to 1.4, zstd 1.5.7 to 1.6.0, lz4 1.10.0 to 1.11.1, jasper 4.2.5 to 4.2.9, libjxl 0.11.1 to 0.13.0, OpenJPH
+0.32.0 to 0.33.0, HarfBuzz 11.0.1 to 15.2.0, md4c 0.5.2 to 0.5.3, libtiff 4.0.9 to 4.7.2, new libspng 0.7.4
+  - NCCL runtime and devel libraries now correctly match CUDA 12.9.2 (2.27.3)
 
 - 2027.5
   - OSL 1.15.9.0 to [1.16.2.0](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/529)
@@ -59,6 +79,9 @@ fixing GLX (e.g. `xvfb-run usdrecord`) there
   - Python 3.13.17 to 3.13.18
   - clang 22.1.8, CMake 4.5.1, nanobind 3.1.0, pybind11 3.1.0, meson 1.12.1, b2 5.6.1, fmt 12.2.1, expat 2.11.0,
 libdeflate 1.27, libjpeg-turbo 3.2.1, LibRaw 0.22.3, libultrahdr 2.0.2
+  - zlib 1.3.2 to 1.4, zstd 1.5.7 to 1.6.0, lz4 1.10.0 to 1.11.1, libjxl 0.12.0 to 0.13.0, OpenJPH 0.32.0 to 0.33.0,
+HarfBuzz 14.2.1 to 15.2.0, libtiff 4.4.0 to 4.7.2, new libspng 0.7.4
+  - NCCL runtime and devel libraries now correctly match CUDA 13.1.2 (2.29.3)
 
 - Build and release infrastructure updates
   - aswfdocker requires [Python 3.11](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/499) or newer,
@@ -78,11 +101,18 @@ build check of the ci-baseos-gl-conan image and a few packages for 2026 and 2027
 instead of reusing the cached install of older packages; `aswfdocker build -t IMAGE --force-reinstall-packages` reinstalls them
 regardless, and `--force-rebuild`, previously ignored for images, rebuilds every step of the images (recording when in their
 `io.aswf.docker.rebuild-generation` label)
-  - Conan [test packages](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/268) check that more libraries
-work, not just link: OSL compiles a shader and reads its parameters back, OpenVDB AX runs an expression, PySide runs a
-QCoreApplication, plus aces_container and partio
-  - `scripts/tests/test_software_gl.sh` checks software OpenGL rendering (OSMesa, GLX with `usdrecord`) in the ci-vfxall images,
-with OSL and OpenVDB AX loaded in the same process as Mesa's LLVM
+  - Conan [test packages](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/268):
+    - all Conan packages (except system wrappers and the dependency-only opencue and moonray packages) now have a test package
+    - more of them check that libraries work, not just link: OSL compiles a shader and reads its parameters back,
+OpenVDB AX runs an expression, PySide runs a QCoreApplication, plus aces_container and partio
+    - the test packages of packages building Python bindings check that the bindings load correctly
+  - `scripts/tests/test_software_gl.sh` checks software OpenGL rendering (OSMesa, GLX with `usdrecord`, off-screen EGL)
+in the ci-vfxall images, with OSL and OpenVDB AX loaded in the same process as Mesa's LLVM
+  - [Each VFX Platform year has a Conan cache of its own](https://github.com/AcademySoftwareFoundation/aswf-docker/issues/345)
+in local builds, so package builds for different years no longer wait for each other; all years share the ccache cache
+  - ci-common, ci-baseos-gl-conan, ci-opencue: dnf package metadata cached in a BuildKit cache mount, kept out of images
+  - [hadolint](https://github.com/hadolint/hadolint) checks Dockerfiles as a pre-commit hook, every finding fixed or
+ignored with its reason (`.hadolint.yaml`)
 
 # 2026-12-04
 

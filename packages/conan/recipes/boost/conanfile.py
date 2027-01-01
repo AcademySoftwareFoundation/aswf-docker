@@ -2098,6 +2098,13 @@ class BoostConan(ConanFile):
                             continue
                         if requirement == "iconv" and not self._with_iconv:
                             continue
+                    # ASWF: Boost.Python doesn't link libpython (Python modules get it from the
+                    # interpreter, programs embedding Python link it themselves): cpython's headers
+                    # only, so that consumers don't link libpython and cpython's own requirements
+                    # (Tk, OpenSSL, ...)
+                    if conan_requirement == "cpython":
+                        self.cpp_info.components[module].requires.append("cpython::python")
+                        continue
                     self.cpp_info.components[module].requires.append(f"{conan_requirement}::{conan_requirement}")
 
             for incomplete_component in incomplete_components:

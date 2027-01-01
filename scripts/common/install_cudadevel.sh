@@ -30,13 +30,22 @@
 
 NV_CUDA_LIB_VERSION="${ASWF_CUDA_VERSION}-1"
 IFS='.' read -r CUDA_MAJOR CUDA_MINOR _ <<< "${ASWF_CUDA_VERSION}"
-declare -A NV_NVPROF_VERSION=( [12.6.1]=12.6.68-1 [12.6.3]=12.6.80-1 [12.9.1]=12.9.79-1 [12.9.2]=12.9.79-1 )
+# Versions of individual components, as an implementation detail of each
+# CUDA version (from the upstream devel Dockerfiles linked above).
+declare -A NV_NVPROF_VERSION=( [12.6.3]=12.6.80-1 [12.9.2]=12.9.79-1 )
 ver=${NV_NVPROF_VERSION[$ASWF_CUDA_VERSION]}
 NV_NVPROF_DEV_PACKAGE=${ver:+cuda-nvprof-${CUDA_MAJOR}-${CUDA_MINOR}-${ver}}
-declare -A NV_NVML_DEV_VERSION=( [12.6.1]=12.6.68-1 [12.6.3]=12.6.77-1 [12.9.1]=12.9.79-1 [12.9.2]=12.9.79-1 [13.1.2]=13.1.115-1 )
+declare -A NV_NVML_DEV_VERSION=( [12.6.3]=12.6.77-1 [12.9.2]=12.9.79-1 [13.1.2]=13.1.115-1 )
 NV_NVML_DEV_PACKAGE=cuda-nvml-devel-${CUDA_MAJOR}-${CUDA_MINOR}-${NV_NVML_DEV_VERSION[$ASWF_CUDA_VERSION]}
-declare -A NV_LIBNCCL_DEV_PACKAGE_VERSION=( [12.6.1]=2.22.3-1 [12.6.3]=2.23.4-1 [12.9.1]=2.27.3-1 [12.9.2]=2.30.7-1 [13.1.2]=2.29.3-1)
-NV_LIBNCCL_DEV_PACKAGE=libnccl-devel-${NV_LIBNCCL_DEV_PACKAGE_VERSION[$ASWF_CUDA_VERSION]}+cuda${CUDA_MAJOR}.${CUDA_MINOR}
+# libnccl-devel only requires libnccl >= its own version, which dnf satisfies
+# with the newest libnccl in the CUDA repo, built for whatever CUDA version is
+# newest (e.g. 2.32.7-1+cuda13.5): the runtime library is pinned to the same
+# version and CUDA build as libnccl-devel. The upstream CUDA 13 images don't
+# install NCCL at all, we keep it for users who may depend on it.
+declare -A NV_LIBNCCL_PACKAGE_VERSION=( [12.6.3]=2.23.4-1 [12.9.2]=2.27.3-1 [13.1.2]=2.29.3-1 )
+NV_LIBNCCL_PACKAGE_SUFFIX=${NV_LIBNCCL_PACKAGE_VERSION[$ASWF_CUDA_VERSION]}+cuda${CUDA_MAJOR}.${CUDA_MINOR}
+NV_LIBNCCL_PACKAGE=libnccl-${NV_LIBNCCL_PACKAGE_SUFFIX}
+NV_LIBNCCL_DEV_PACKAGE=libnccl-devel-${NV_LIBNCCL_PACKAGE_SUFFIX}
 
 # Query and filter the list of packages we want to install from the cuda-libraries-devel meta package
 
@@ -73,5 +82,6 @@ dnf install -y \
     "cuda-minimal-build-${CUDA_MAJOR}-${CUDA_MINOR}-${NV_CUDA_LIB_VERSION}" \
     ${NV_NVPROF_DEV_PACKAGE} \
     "${NV_NVML_DEV_PACKAGE}" \
+    "${NV_LIBNCCL_PACKAGE}" \
     "${NV_LIBNCCL_DEV_PACKAGE}"
 # No dnf clean all: /var/cache/dnf is a BuildKit cache mount, outside the image

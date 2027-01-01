@@ -117,7 +117,7 @@ class OpenImageIOConan(ConanFile):
         self.requires("fmt/[>=10.2.1 <13]", transitive_headers=True,
                        transitive_libs=Version(self.version) >= "3.2")
         if Version(self.version) < "3.2":
-            self.requires("pybind11/[>=2.0.0]") # ASWF: OIIO now uses pybind11
+            self.requires("pybind11/[>=2.0.0]", visible=False) # ASWF: OIIO now uses pybind11, for its Python bindings only
         else:
             # ASWF: OIIO 3.2 defaults OIIO_PYTHON_BINDINGS_BACKEND to "nanobind"
             # (src/cmake/pythonutils.cmake), replacing pybind11. nanobind's Conan
@@ -173,7 +173,8 @@ class OpenImageIOConan(ConanFile):
            self.requires("opengl/system")
            self.requires("qt/6.8.3")
         if self.options.with_python: # ASWF: build Python bindings
-           self.requires("cpython/[>=3.0.0]")
+           # ASWF: not visible, see package_info()
+           self.requires("cpython/[>=3.0.0]", visible=False)
            if Version(self.version) >= "3.2":
                # ASWF: tool_requires() dependencies are not transitive, and
                # nanobind's own tool_requires(cpython) (for its build) isn't
@@ -386,7 +387,7 @@ class OpenImageIOConan(ConanFile):
             "fmt::fmt",
             "imath::imath",
             "openexr::openexr",
-            *(["pybind11::pybind11"] if Version(self.version) < "3.2" else []),
+            # *(["pybind11::pybind11"] if Version(self.version) < "3.2" else []),  # ASWF: not visible, Python bindings only
         ]
 
         if self.options.with_libjpeg == "libjpeg":
@@ -430,10 +431,21 @@ class OpenImageIOConan(ConanFile):
             open_image_io.requires.append("libultrahdr::libultrahdr")
         if self.options.get_safe("with_libjxl"):
             open_image_io.requires.extend(["libjxl::libjxl", "libjxl::jxl_threads"])
-        if self.options.with_python: # ASWF: build Python bindings
-            open_image_io.requires.append("cpython::cpython")
         if self.settings.os in ["Linux", "FreeBSD"]:
             open_image_io.system_libs.extend(["dl", "m", "pthread"])
+
+        # ASWF: the Python bindings are a module, not a library to link, so cpython is not
+        # visible to consumers, and they don't link libpython and cpython's own requirements
+        # (Tk, OpenSSL, ...). It is visible to us when another requirement makes it so
+        # (Boost, our own before 3.0 or OpenVDB's): Conan then wants a component to require
+        # it, which only needs cpython's headers (like OpenEXR::Python).
+        if self.options.with_python:
+            python_visible = any(req.direct and req.visible and req.ref.name == "cpython"
+                                 for req, _ in self.dependencies.host.items())
+            if python_visible:
+                python = self.cpp_info.components["python"]
+                python.set_property("cmake_target_name", "OpenImageIO::python")
+                python.requires = ["cpython::python"]
 
         # ASWF: iv needs Qt and OpenGL, but we don't want force consummers of OpenImageIO libraries to need Qt
         if self.options.with_iv:

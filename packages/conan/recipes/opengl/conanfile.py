@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/4622ac85d1cec8cb7a2fcc8a1796d4b73bff285e/recipes/opengl/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.system import package_manager
@@ -19,7 +17,11 @@ class SysConfigOpenGLConan(ConanFile):
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://www.opengl.org/"
     license = "MIT"
-    package_type = "shared-library"
+    # package_type = "shared-library"
+    # ASWF: not "shared-library": Conan passes the system_libs of a shared library on to
+    # every package downstream, even those that don't link it. Only the packages requiring
+    # opengl link it.
+    package_type = "unknown"
     settings = "os", "arch", "compiler", "build_type"
 
     def package_info(self):

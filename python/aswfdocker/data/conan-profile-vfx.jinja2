@@ -18,6 +18,8 @@ qt/*:compiler.cppstd=gnu20
 [options]
 # Build everything as shared libs by default
 *:shared=True
+# The numpy version bundled with cpython (pip installed)
+cpython/*:numpy_version=[[ versions.ASWF_NUMPY_VERSION ]]
 [tool_requires]
 [replace_requires]
 # common group packages

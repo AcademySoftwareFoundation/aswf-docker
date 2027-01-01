@@ -16,5 +16,7 @@ sources:
     url: "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.2.12/openexr-3.2.12.tar.gz"
     sha256: "95a6499083fd011cabfb00d1295fe5c71e1bd7ef8749cb87b057d7c2e0205188"
   "3.1.13":
+    # ASWF: not the release's openexr-v3.1.13.tar.gz: it has no top-level
+    # folder, which get(strip_root=True) refuses (same files otherwise)
     url: "https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v3.1.13.tar.gz"
     sha256: "26d265d8cf8df4dad115b066ba209118ca8832cda076ec704ce1a57f827c75c6"

@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/8ac58f85fed5418f986bd1021b4952bcd56d16e5/recipes/opensubdiv/all/conanfile.py
 
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
@@ -170,13 +168,14 @@ class OpenSubdivConan(ConanFile):
             # ASWF: https://github.com/PixarAnimationStudios/OpenSubdiv/issues/1313
             # CUDA build fails with high parallelism; limit to 1 thread.
             # Fixed upstream as of 3.8.0, so only needed below that.
-            cmake.build(cli_args=["--parallel", "1"])
+            # "--parallel 1" doesn't work: Conan adds "-- -jN" after it, which make
+            # obeys. make uses the last -j given, so this -j1 wins.
+            cmake.build(build_tool_args=["-j1"])
         else:
             cmake.build()
 
     def package(self):
-        # ASWF: license files in package subdir
-        copy(self, "LICENSE.txt", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE.txt", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))

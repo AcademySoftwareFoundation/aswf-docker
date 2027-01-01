@@ -50,6 +50,9 @@ patches:
     - patch_file: "patches/1.13.11.0-cmake-oiio-imath-includes.patch"
       patch_description: "Allow imath and oiio to be found when building inside Conan"
       patch_type: "conan"
+    - patch_file: "patches/1.13.11.0-cmake-boost-libraries.patch"
+      patch_description: "Only link the Boost libraries OSL uses, not all of Conan's Boost package"
+      patch_type: "conan"
   "1.12.14.0":
     - patch_file: "patches/1.12.14.0-serialize-cuda-build.patch"
       patch_description: "Serialize CUDA build steps to avoid race conditions"
@@ -59,4 +62,7 @@ patches:
       patch_type: "conan"
     - patch_file: "patches/1.12.14.0-cmake-oiio-imath-includes.patch"
       patch_description: "Allow imath and oiio to be found when building inside Conan"
+      patch_type: "conan"
+    - patch_file: "patches/1.12.14.0-cmake-boost-libraries.patch"
+      patch_description: "Only link the Boost libraries OSL uses, not all of Conan's Boost package"
       patch_type: "conan"

@@ -46,10 +46,12 @@ class ImathConan(ConanFile):
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
-    # ASWF: the Python bindings (PyImath) need Python and boost_python
+    # ASWF: the Python bindings (PyImath) need Python and boost_python. Not visible: only
+    # PyImath links them, and a component for it would still reach every consumer
+    # through the Imath::Imath target, which CMakeDeps also uses for the whole package
     def requirements(self):
-        self.requires("cpython/3.13.3")
-        self.requires("boost/1.88.0")
+        self.requires("cpython/3.13.3", visible=False)
+        self.requires("boost/1.88.0", visible=False)
 
     def generate(self):
         tc = CMakeToolchain(self)
@@ -58,10 +60,6 @@ class ImathConan(ConanFile):
             # when msvc is working with a C++ standard level higher
             # than the default, we need the __cplusplus macro to be correct
             tc.variables["CMAKE_CXX_FLAGS"] = "/Zc:__cplusplus"
-        # ASWF: ImathSetup.cmake forces CMAKE_INSTALL_RPATH_USE_LINK_PATH and an
-        # absolute install RPATH, which put Conan cache paths in the installed
-        # libraries; our libraries are found via the system/LD_LIBRARY_PATH instead
-        tc.cache_variables["CMAKE_SKIP_INSTALL_RPATH"] = True
         # ASWF: build the Boost.Python bindings (PyImath); the pybind11 ones
         # (PYBIND11) are still experimental upstream
         tc.variables["PYTHON"] = "ON"
@@ -125,8 +123,6 @@ class ImathConan(ConanFile):
         imath_lib.set_property("pkg_config_name", "Imath")
         imath_lib.libs = [f"Imath{suffix}"]
         imath_lib.requires = ["imath_config"]
-        # ASWF: PyImath is not a separate component, so its requirements are listed here
-        imath_lib.requires.extend(["boost::python", "cpython::cpython"])
         if self.settings.os == "Windows" and self.options.shared:
             imath_lib.defines.append("IMATH_DLL")
         elif self.settings.os in ["Linux", "FreeBSD"]:

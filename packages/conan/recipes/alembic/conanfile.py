@@ -1,8 +1,6 @@
 # Copyright (c) Contributors to the conan-center-index Project. All rights reserved.
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
-#
-# From: https://github.com/conan-io/conan-center-index/blob/cceee569179c10fa56d1fd9c3582f3371944ba59/recipes/alembic/all/conanfile.py
 
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
@@ -50,9 +48,6 @@ class AlembicConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        # ASWF: explicit dependencies, specific versions in Conan environment
-        self.requires("cpython/3.13.3")
-        self.requires("boost/1.88.0")
         self.requires("imath/[>=3.1.9 <4]", transitive_headers=True, transitive_libs=True) # ASWF: imath libs required
         if self.options.with_hdf5:
             self.requires("hdf5/1.14.3")
@@ -75,9 +70,9 @@ class AlembicConan(ConanFile):
         tc.variables["USE_HDF5"] = self.options.with_hdf5
         tc.variables["USE_TESTS"] = False
         tc.variables["ALEMBIC_BUILD_LIBS"] = True
-        tc.variables["ALEMBIC_ILMBASE_LINK_STATIC"] = False  # ASWF for -DOPENEXR_DLL, handled by OpenEXR package
+        tc.variables["ALEMBIC_ILMBASE_LINK_STATIC"] = True # for -DOPENEXR_DLL, handled by OpenEXR package
         tc.variables["ALEMBIC_SHARED_LIBS"] = self.options.shared
-        tc.variables["ALEMBIC_USING_IMATH_3"] = True # ASWF
+        tc.variables["ALEMBIC_USING_IMATH_3"] = False
         tc.variables["ALEMBIC_ILMBASE_FOUND"] = 1
         if Version(self.version) >= "1.8.4":
             tc.variables["ALEMBIC_DEBUG_WARNINGS_AS_ERRORS"] = False
@@ -92,8 +87,7 @@ class AlembicConan(ConanFile):
         cmake.build()
 
     def package(self):
-        # ASWF: separate license files per package
-        copy(self, "LICENSE.txt", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE.txt", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         # rmdir(self, os.path.join(self.package_folder, "lib", "cmake")) # ASWF: keep cmake files for outside Conan build

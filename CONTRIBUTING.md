@@ -332,6 +332,17 @@ if one really doesn't apply, for instance a variable holding a list of packages 
 on purpose, disable it on the line above the command with a
 `# shellcheck disable=SC<code>` directive, below a comment explaining why.
 
+#### Dockerfiles
+
+Before any commit, Dockerfiles are checked by [hadolint](https://github.com/hadolint/hadolint)
+(`uv run hadolint <Dockerfile>`), which also runs ShellCheck on the shell commands of `RUN`
+instructions. hadolint can't read the Jinja2 templates most Dockerfiles are generated from, but
+`aswfdocker dockergen --check` keeps the generated Dockerfiles in step with them, so a finding
+in a generated Dockerfile is fixed in its `image.yaml` or template. Rules not applying to CI
+images are ignored in [.hadolint.yaml](.hadolint.yaml). Any other finding fails; if one really
+doesn't apply to an instruction, disable it on the line above with a
+`# hadolint ignore=DL<code>` comment, below a comment explaining why.
+
 #### Copyright Notices
 
 All new source files should begin with a copyright and license stating:
@@ -495,8 +506,8 @@ the Conan cache of local package builds in a [Docker cache mount](https://docs.d
 (and likewise the [ccache](https://ccache.dev/) cache):
 
 ```
-RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=/opt/conan_home/d \
-    --mount=type=cache,id=aswf-ccache,sharing=locked,target=/tmp/ccache \
+RUN --mount=type=cache,id=aswf-conan-cache-${ASWF_VFXPLATFORM_VERSION},sharing=locked,target=/opt/conan_home/d \
+    --mount=type=cache,id=aswf-ccache,sharing=shared,target=/tmp/ccache \
     --mount=type=bind,rw,target=/opt/conan_home/.conan2,source=packages/conan/settings \
     --mount=type=bind,rw,target=/opt/conan_home/recipes,source=packages/conan/recipes \
     ...
@@ -505,6 +516,13 @@ RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=/opt/conan_home
 By default the Conan cache lives in the `$CONAN_HOME/p` directory (where settings and profiles also live) but we relocate it to `${ASWF_CONAN_HOME}/d` by setting `core.cache:storage_path = /opt/conan_home/d` in `global.conf`
 as per [Storage Configurations](https://docs.conan.io/2/reference/config_files/global_conf.html#storage-configurations).
 The images install their Conan packages from the same cache mount.
+
+Each VFX Platform year has a Conan cache of its own, e.g. `aswf-conan-cache-2027` for 2027 and its `2027-clang<N>`
+versions: Conan's SQLite database (see below) can only be used by one Conan process at a time, which `sharing=locked`
+ensures, so with a cache per year package builds of different years don't have to wait for each other. Packages are
+never shared between years anyway, each release having its own Conan channel (e.g. `vfx2027_5`). The ccache cache
+(`aswf-ccache`) is shared by all years, and by builds running at the same time (`sharing=shared`): ccache is made for
+concurrent use. Conan's download cache (`aswf-conan-downloads`), used by image builds, is also shared by all years.
 
 In the cache, the `b` directory holds a directory for each build of each package, named after the first 5 letters of the
 package name and a hash (not great when so many package names start with "open"...). The build log shows each package's
@@ -525,20 +543,21 @@ read-only, for instance to list the libraries each OpenImageIO build links to:
 docker buildx build --progress plain --output type=cacheonly --build-arg STAMP=$(date +%s) - <<'EOF'
 FROM aswftesting/ci-baseos-gl-conan:2027
 ARG STAMP
-RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,readonly,target=/opt/conan_home/d \
+RUN --mount=type=cache,id=aswf-conan-cache-2027,sharing=locked,readonly,target=/opt/conan_home/d \
     cd /opt/conan_home/d/b && \
     for lib in openi*/p/lib/libOpenImageIO.so; do echo "$lib"; readelf -d "$lib" | grep NEEDED; done
 EOF
 ```
 
-- The cache mount `id` must be the one in `packages/common/Dockerfile`, otherwise you get a new, empty cache.
+- The cache mount `id` must be the year's, `aswf-conan-cache-<year>` as in `packages/common/Dockerfile`, otherwise
+  you get a new, empty cache.
 - `STAMP` changes on every run, otherwise BuildKit replays the output of the previous run instead of running the
   commands again. Don't use `--no-cache` for this: it empties the Conan cache.
-- With `sharing=locked`, the build waits for any running package build to finish.
+- With `sharing=locked`, the build waits for any running package build of the year to finish.
 - `--output type=cacheonly` doesn't create an image.
 - If the last command fails, the build fails and prints its output a second time.
-- The cache holds the packages of every year, including the packages of older builds, so pick the directories from
-  the build log.
+- The cache holds the packages of every release of the year (e.g. 2027.4 and 2027.5), including the packages of older
+  builds, so pick the directories from the build log.
 
 Be careful when trying to modify this cache directory directly, as it is managed by
 Conan and tracked in a [SQLite](https://www.sqlite.org/) database.
@@ -548,23 +567,27 @@ want to run against the Conan cache.
 
 With the `overlay2` Docker storage driver (but not the `containerd` storage driver, the default for new installations
 starting with Docker Engine 29.0, whose on disk layout is completely different), you can also read the cache mount
-directly, as root. This retrieves the ID of the cache mount (there may be more than one, typically pick the most
-recently used):
+directly, as root. `docker buildx du` lists the cache mounts with a description ending in `with id "/<id>"`, which
+tells the years' caches apart (the rest of the description is the command of the first build step that used the
+mount, whichever it was). This lists the year and ID of each Conan cache:
 
 ```
-$ docker buildx du --format=json --filter Type=exec.cachemount | jq 'select(.Description | contains("conan_home")) | {ID, LastUsedAt}'
-{
-  "ID": "1ltu9ddgwws6cblhemncn9uzaj",
-  "LastUsedAt": "30 minutes ago"
-}
-{
-  "ID": "5u911hfw0umijdpkgrtabyivv",
-  "LastUsedAt": "3 weeks ago"
-}
+$ docker buildx du --format=json --filter 'description~=aswf-conan-cache-' | \
+    jq -r '[(.Description | capture("with id \"/aswf-conan-cache-(?<year>[0-9]+)\"").year), .ID, .LastUsedAt] | @tsv' | sort
+2026	r2kd8mvw0ynq3fyl2jc6v1hxa	2 days ago
+2027	1ltu9ddgwws6cblhemncn9uzaj	30 minutes ago
 ```
 
-which is then accessible at a path similar to `/var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff`, holding the
-`b` directory described above.
+The `SIZE` reported by `docker buildx du` can be far from the real size of a cache mount. The cache is then accessible
+at a path similar to
+`/var/lib/docker/overlay2/ltu9ddgwws6cblhemncn9uzaj/diff`, holding the `b` directory described above.
+
+To delete a year's Conan cache, for instance after its last release, use `docker buildx prune` (the `.$` matches the
+closing quote of the id, a `/` or a space can't be used in a filter):
+
+```
+docker buildx prune --filter 'description~=aswf-conan-cache-2023.$'
+```
 
 ### Debugging CMake in Conan issues
 

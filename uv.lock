@@ -43,6 +43,7 @@ dependencies = [
 [package.optional-dependencies]
 dev = [
     { name = "atomicwrites", marker = "sys_platform == 'win32'" },
+    { name = "hadolint-py" },
     { name = "jactionlint" },
     { name = "mypy" },
     { name = "pre-commit" },
@@ -71,6 +72,7 @@ requires-dist = [
     { name = "deprecated", specifier = "==1.2.14" },
     { name = "distro", marker = "sys_platform == 'linux' or sys_platform == 'linux2'", specifier = "==1.8.0" },
     { name = "fasteners", specifier = "==0.19" },
+    { name = "hadolint-py", marker = "extra == 'dev'" },
     { name = "idna", specifier = "==3.15" },
     { name = "importlib-resources", specifier = "==5.12.0" },
     { name = "jactionlint", marker = "extra == 'dev'" },
@@ -510,6 +512,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/6c/bf/a895b0b8e83d0a64d134f658e393e83998abfc22bbb8b58181ce55268706/filelock-4.3.0.tar.gz", hash = "sha256:143407310acf479e82d88068e3b9a6486f45fb410c0ed8729fe7359eaabeb6f1", size = 742199, upload-time = "2026-11-22T02:15:03.187Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/68/66/870b527908a06c7ec0e91239bd2c4d0bb22921efd4f915428b4e47d461a6/filelock-4.3.0-py3-none-any.whl", hash = "sha256:f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979", size = 244553, upload-time = "2026-11-22T02:15:01.667Z" },
+]
+
+[[package]]
+name = "hadolint-py"
+version = "2.17.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/79/506395023e5c15e0bd05d9c84cbc1d64721c2ae4572634d672a26f4b9522/hadolint_py-2.17.0.0.tar.gz", hash = "sha256:631e7c500da2907c9adcdd886f53c905ee34a85f58b1f7f3d81a47aa5d106144", size = 15925, upload-time = "2026-12-19T11:34:09.642Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/6a/a745adac29011cacde22ac1237e1a8ff6dd1034191e400e1bf0d743dc80d/hadolint_py-2.17.0.0-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:854c2cde7a7f5cae5c0d3dc6fecddd0176a91c89de70ba419d9e34eccaab2af6", size = 4989169, upload-time = "2026-12-19T11:33:56.644Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/e2/2e58cb0a210a345f8b489286dc1656cdec38bb81ad5907ec63adda1445a2/hadolint_py-2.17.0.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:d0ec98a15e9d375bb0bd7521c13ed48245531d648215351cd1c2b0bf6326001e", size = 19749054, upload-time = "2026-12-19T11:33:58.978Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/84/44b6e0e53b7948a4aa6e7e7014fcdc7d7d3cd68f6ec6a553e16ee264d11c/hadolint_py-2.17.0.0-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:071967959a1d666d53a7daf78ebcaa21f6e5133e582a1187a59153cce61bdbdf", size = 11975834, upload-time = "2026-12-19T11:34:01.903Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/e5/0580efb3d63528de79569cb98697255c11ee1ceafa36db1be0a3724f98ae/hadolint_py-2.17.0.0-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:8223927ce540133b514939fb4c1806b07067c635ca100c95faec91a0cc440e16", size = 11183919, upload-time = "2026-12-19T11:34:04.781Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/16/3d4d747ac19541b2bdcc6c6427b7dd254bd87a259844274447f79f852d81/hadolint_py-2.17.0.0-py3-none-win_amd64.whl", hash = "sha256:72712349cfcb56e6cc27db76c8912218b8b83e69930516671f7d392aa266d2ce", size = 14483541, upload-time = "2026-12-19T11:34:07.617Z" },
 ]
 
 [[package]]

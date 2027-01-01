@@ -6,7 +6,7 @@
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rmdir
+from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, replace_in_file, rmdir
 from conan.tools.scm import Version
 from conan.tools.env import Environment
 import os
@@ -75,9 +75,6 @@ class RawtoacesConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        # Dont point rpath to internal Conan directories
-        tc.cache_variables["CMAKE_INSTALL_RPATH_USE_LINK_PATH"] = False
-        tc.cache_variables["CMAKE_INSTALL_RPATH"] = ""
         if Version(self.version) >= 2:
             tc.cache_variables["RTA_ENABLE_LENSFUN"] = True
             tc.cache_variables["RTA_ENABLE_EIGEN"] = True
@@ -90,13 +87,20 @@ class RawtoacesConan(ConanFile):
 
     def build(self):
         apply_conandata_patches(self)
+        if Version(self.version) >= 2:
+            # The Python module goes to lib/ by default, where Python doesn't look:
+            # install it to site-packages instead
+            bindings = "src/cpp/bindings" if Version(self.version) >= "2.3" else "src/bindings"
+            python_version = Version(self.dependencies["cpython"].ref.version)
+            replace_in_file(self, os.path.join(self.source_folder, bindings, "CMakeLists.txt"),
+                            "LIBRARY DESTINATION ${INSTALL_LIB_DIR}",
+                            f"LIBRARY DESTINATION lib/python{python_version.major}.{python_version.minor}/site-packages")
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
 
     def package(self):
-        # ASWF: separate license files per package
-        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))

@@ -77,6 +77,9 @@ ARG ASWF_ORG
 ARG ASWF_CONAN_HOME
 ARG ASWF_PKG_ORG
 ARG ASWF_VERSION
+# The id of the year's Conan cache mount: the ARGs above FROM aren't visible
+# in the stage, and ci-common/ci-baseos-gl-conan don't get it from a package
+ARG ASWF_VFXPLATFORM_VERSION
 ARG ASWF_CONAN_PROFILE
 ARG ASWF_CONAN_CHANNEL
 ARG ASWF_CONAN_REMOTE_ARGS
@@ -301,10 +304,12 @@ ENV CONAN_HOME=${ASWF_CONAN_HOME}/.conan2
 # would replay a cached install of older packages after they were rebuilt.
 ARG ASWF_CONAN_CACHE_STATE
 
+# Packages are installed from the year's Conan cache mount, the one
+# packages/common/Dockerfile builds them in.
 # Conan's download cache (core.download:download_cache in
 # packages/conan/settings/global.conf) is a cache mount, keeping the
 # downloaded package archives out of the image.
-RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=/opt/conan_home/d \
+RUN --mount=type=cache,id=aswf-conan-cache-${ASWF_VFXPLATFORM_VERSION},sharing=locked,target=/opt/conan_home/d \
     --mount=type=cache,id=aswf-conan-downloads,sharing=locked,target=/tmp/downloads \
     --mount=type=bind,rw,target=/opt/conan_home/.conan2,source=packages/conan/settings \
     --mount=type=bind,target=/tmp/install_conan_packages.sh,source=scripts/common/install_conan_packages.sh \

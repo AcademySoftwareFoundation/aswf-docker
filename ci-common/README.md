@@ -25,7 +25,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
@@ -40,7 +39,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
@@ -55,7 +53,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
@@ -70,7 +67,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
@@ -85,7 +81,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
@@ -100,7 +95,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.6.3
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.9.1
 * dts-11
 * sonar-8.1.0.6389
@@ -115,7 +109,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.9.2
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.13.6
 * dts-14
 * sonar-8.1.0.6389
@@ -130,7 +123,6 @@ Contains:
 * ninja-1.13.2
 * cuda-12.9.2
 * optix-8.0.0
-* glvnd-1.7.0
 * ccache-4.13.6
 * dts-14
 * sonar-8.1.0.6389
@@ -145,7 +137,6 @@ Contains:
 * ninja-1.13.2
 * cuda-13.1.2
 * optix-9.1.0
-* glvnd-1.7.0
 * ccache-4.13.6
 * dts-14
 * sonar-8.1.0.6389
@@ -160,7 +151,6 @@ Contains:
 * ninja-1.13.2
 * cuda-13.1.2
 * optix-9.1.0
-* glvnd-1.7.0
 * ccache-4.13.6
 * dts-14
 * sonar-8.1.0.6389

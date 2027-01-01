@@ -16,7 +16,6 @@ ARG ASWF_CXX_STANDARD
 
 ARG ASWF_CUDA_VERSION
 ARG ASWF_OPTIX_VERSION
-ARG ASWF_GLVND_VERSION
 ARG ASWF_CCACHE_VERSION
 ARG ASWF_DTS_VERSION
 ARG ASWF_SONAR_VERSION
@@ -47,6 +46,9 @@ ARG ASWF_ORG
 ARG ASWF_CONAN_HOME
 ARG ASWF_PKG_ORG
 ARG ASWF_VERSION
+# The id of the year's Conan cache mount: the ARGs above FROM aren't visible
+# in the stage, and ci-common/ci-baseos-gl-conan don't get it from a package
+ARG ASWF_VFXPLATFORM_VERSION
 ARG ASWF_CONAN_PROFILE
 ARG ASWF_CONAN_CHANNEL
 ARG ASWF_CONAN_REMOTE_ARGS
@@ -58,7 +60,6 @@ ARG ASWF_DTS_PREFIX
 
 ARG ASWF_CUDA_VERSION
 ARG ASWF_OPTIX_VERSION
-ARG ASWF_GLVND_VERSION
 ARG ASWF_CCACHE_VERSION
 ARG ASWF_DTS_VERSION
 ARG ASWF_SONAR_VERSION
@@ -81,7 +82,6 @@ LABEL org.opencontainers.image.version="${ASWF_VERSION}"
 
 LABEL io.aswf.docker.versions.cuda="$ASWF_CUDA_VERSION"
 LABEL io.aswf.docker.versions.optix="$ASWF_OPTIX_VERSION"
-LABEL io.aswf.docker.versions.glvnd="$ASWF_GLVND_VERSION"
 LABEL io.aswf.docker.versions.ccache="$ASWF_CCACHE_VERSION"
 LABEL io.aswf.docker.versions.dts="$ASWF_DTS_VERSION"
 LABEL io.aswf.docker.versions.sonar="$ASWF_SONAR_VERSION"
@@ -102,7 +102,6 @@ ENV ASWF_DTS_PREFIX=$ASWF_DTS_PREFIX
 
 ENV ASWF_CUDA_VERSION=$ASWF_CUDA_VERSION
 ENV ASWF_OPTIX_VERSION=$ASWF_OPTIX_VERSION
-ENV ASWF_GLVND_VERSION=$ASWF_GLVND_VERSION
 ENV ASWF_CCACHE_VERSION=$ASWF_CCACHE_VERSION
 ENV ASWF_DTS_VERSION=$ASWF_DTS_VERSION
 ENV ASWF_SONAR_VERSION=$ASWF_SONAR_VERSION
@@ -113,21 +112,22 @@ ENV ASWF_CONAN_PYTHON_VERSION=$ASWF_CONAN_PYTHON_VERSION
 
 
 COPY ci-baseos-gl-conan/README.md ci-baseos-gl-conan/image.yaml ${ASWF_INSTALL_PREFIX}/aswf/
-COPY ../scripts/common/install_cudadevel.sh /tmp/
+COPY scripts/common/install_cudadevel.sh /tmp/
 
 RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
     /tmp/install_cudadevel.sh
 
-COPY ../scripts/common/install_yumpackages.sh /tmp/
+# As in the nvidia/cuda devel images: lets builds link against the
+# libcuda.so stub (-lcuda) on machines without an NVIDIA driver
+ENV LIBRARY_PATH=/usr/local/cuda/lib64/stubs
+
+COPY scripts/common/install_yumpackages.sh /tmp/
 
 RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
     /tmp/install_yumpackages.sh
 
-COPY scripts/common/install_opengl.sh /tmp/
-
 ARG ASWF_BASEOS_DISTRO
 ENV ASWF_BASEOS_DISTRO=${ASWF_BASEOS_DISTRO}
-RUN /tmp/install_opengl.sh
 
 ENV NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
 ENV NVIDIA_DRIVER_CAPABILITIES=${NVIDIA_DRIVER_CAPABILITIES:+$NVIDIA_DRIVER_CAPABILITIES,}graphics
@@ -142,10 +142,10 @@ COPY scripts/common/install_pippackages.sh /tmp/
 RUN --mount=type=cache,sharing=private,target=/root/.cache/pip \
     /tmp/install_pippackages.sh
 
-COPY ../scripts/common/install_dev_ccache.sh \
-     ../scripts/common/before_build.sh \
-     ../scripts/common/copy_new_files.sh \
-     ../scripts/common/install_dev_cmake.sh \
+COPY scripts/common/install_dev_ccache.sh \
+     scripts/common/before_build.sh \
+     scripts/common/copy_new_files.sh \
+     scripts/common/install_dev_cmake.sh \
      /tmp/
 
 ENV DOWNLOADS_DIR=/tmp/downloads \
@@ -172,7 +172,7 @@ ARG ASWF_CONAN_PYTHON_VERSION
 
 ENV ASWF_CONAN_ROOT=/opt/conan
 
-COPY ../scripts/common/install_conan.sh /tmp/
+COPY scripts/common/install_conan.sh /tmp/
 
 RUN --mount=type=cache,id=aswf-downloads,sharing=private,target=/tmp/downloads \
     /tmp/install_conan.sh
@@ -193,10 +193,12 @@ ENV CONAN_HOME=${ASWF_CONAN_HOME}/.conan2
 # would replay a cached install of older packages after they were rebuilt.
 ARG ASWF_CONAN_CACHE_STATE
 
+# Packages are installed from the year's Conan cache mount, the one
+# packages/common/Dockerfile builds them in.
 # Conan's download cache (core.download:download_cache in
 # packages/conan/settings/global.conf) is a cache mount, keeping the
 # downloaded package archives out of the image.
-RUN --mount=type=cache,id=aswf-conan-cache,sharing=locked,target=/opt/conan_home/d \
+RUN --mount=type=cache,id=aswf-conan-cache-${ASWF_VFXPLATFORM_VERSION},sharing=locked,target=/opt/conan_home/d \
     --mount=type=cache,id=aswf-conan-downloads,sharing=locked,target=/tmp/downloads \
     --mount=type=bind,rw,target=/opt/conan_home/.conan2,source=packages/conan/settings \
     --mount=type=bind,target=/tmp/install_conan_packages.sh,source=scripts/common/install_conan_packages.sh \

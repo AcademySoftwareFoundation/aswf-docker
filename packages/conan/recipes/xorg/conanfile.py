@@ -16,7 +16,10 @@ required_conan_version = ">=1.50.0"
 class SystemXorgConan(ConanFile):
     name = "xorg"
     version = "system"
-    package_type = "shared-library"
+    # Not "shared-library": Conan passes the system_libs of a shared library on to every
+    # package downstream, even those that don't link it (X11 everywhere). Only the
+    # packages requiring xorg link the X11 libraries.
+    package_type = "unknown"
     url = "https://github.com/conan-io/conan-center-index"
     license = "MIT"
     homepage = "https://www.x.org/wiki/"

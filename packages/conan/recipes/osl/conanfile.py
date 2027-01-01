@@ -6,7 +6,7 @@ from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.env import VirtualRunEnv
-from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, rm, rmdir
+from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, replace_in_file, rm, rmdir
 from conan.tools.microsoft import is_msvc, is_msvc_static_runtime
 from conan.tools.scm import Version
 from conan.errors import ConanInvalidConfiguration
@@ -70,17 +70,24 @@ class OpenShadingLanguageConan(ConanFile):
         self.requires("openimageio/[>=2.5]", transitive_headers=True, transitive_libs=True)
         self.requires("imath/3.1.9", transitive_headers=True)
         self.requires("pugixml/[>=1.8]")
+        if Version(self.version) < "1.14":
+            # OSL before 1.14 uses Boost itself (filesystem, system, thread). It used to get
+            # it through Imath's Boost, by accident, before Imath's became not visible
+            self.requires("boost/1.84.0")
         if self.options.with_partio:
             self.requires("partio/[>=1.19.0]")
         if self.options.with_python:
-            self.requires("cpython/[>=3.9]")
+            # The Python bindings are a module, not a library to link: cpython and pybind11
+            # aren't visible, so that consumers of the OSL libraries don't link libpython and
+            # cpython's own requirements (Tk, OpenSSL, ...)
+            self.requires("cpython/[>=3.9]", visible=False)
             if Version(self.version) >= "1.16":
                 # OSL 1.16 auto-selects nanobind (as OIIO >= 3.2 does) for its Python
                 # bindings: nanobind's Conan package has no CMake targets (found via
                 # `python -m nanobind --cmake_dir`), so it can't appear in package_info()
                 self.requires("nanobind/[>=2.8.0]", visible=False)
             else:
-                self.requires("pybind11/2.7")
+                self.requires("pybind11/2.7", visible=False)
         if self.options.with_qt:
             self.requires("qt/6.5.6")
 
@@ -135,6 +142,16 @@ class OpenShadingLanguageConan(ConanFile):
 
     def build(self):
         apply_conandata_patches(self)
+        if Version(self.version) >= "1.14" and Version(self.version) < "1.16":
+            # Python3 is first found without components, by find_dependency(Python3)
+            # in a Conan config file. That sets PYTHON3_FOUND, so OSL's
+            # checked_find_package() skips its own find_package(Python3 COMPONENTS
+            # Interpreter Development), and Python3_Development_FOUND is never set:
+            # oslquery's module was silently not built. A Python module only needs
+            # Development.Module, which our cpython package always provides
+            replace_in_file(self, os.path.join(self.source_folder, "src", "liboslquery", "CMakeLists.txt"),
+                            "if (USE_PYTHON AND Python3_Development_FOUND)",
+                            "if (USE_PYTHON AND Python3_Development.Module_FOUND)")
         cmake = CMake(self)
         # CMake.build() has no env= parameter (unlike self.run / CMake.ctest). Apply
         # VirtualRunEnv so cmake/configure and cmake --build child processes (oslc, …)
@@ -190,12 +207,13 @@ class OpenShadingLanguageConan(ConanFile):
             "imath::imath",
             "pugixml::pugixml",
         ]
+        if Version(self.version) < "1.14":
+            common_requires.extend(["boost::filesystem", "boost::thread"])
+            # The boost_system stub is gone in Boost 1.89.0 (header only since 1.69.0)
+            if Version(self.dependencies["boost"].ref.version) < "1.89.0":
+                common_requires.append("boost::system")
         if self.options.with_partio:
             common_requires.append("partio::partio")
-        if self.options.with_python:
-            common_requires.append("cpython::cpython")
-            if Version(self.version) < "1.16":
-                common_requires.append("pybind11::pybind11")
         if self.options.with_qt:
             # ASWF FIXME: may not need the whole thing
             common_requires.append("qt::qt")
@@ -224,3 +242,13 @@ class OpenShadingLanguageConan(ConanFile):
         testshade = self._add_component("testshade")
         testshade.libs = ["testshade"]
         testshade.requires = common_requires
+
+        # cpython isn't visible (see requirements()), unless another requirement makes it
+        # so (Boost, through OpenImageIO or OpenVDB): Conan then wants a component to
+        # require it, which only needs cpython's headers (like OpenEXR::Python)
+        if self.options.with_python:
+            python_visible = any(req.direct and req.visible and req.ref.name == "cpython"
+                                 for req, _ in self.dependencies.host.items())
+            if python_visible:
+                python = self._add_component("python")
+                python.requires = ["cpython::python"]

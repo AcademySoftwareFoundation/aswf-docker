@@ -14,6 +14,8 @@ build_type=Release
 [options]
 # Build everything as shared libs by default
 *:shared=True
+# The numpy version bundled with cpython (pip installed)
+cpython/*:numpy_version=1.23.5
 [tool_requires]
 [replace_requires]
 # common group packages

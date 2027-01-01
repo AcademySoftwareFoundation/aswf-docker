@@ -16,15 +16,15 @@ docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_OSL_C
 docker_package_version: $ASWF_VFXPLATFORM_VERSION
 docker_commands: |
   RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
-      sudo dnf -y install \
+      dnf -y install \
       java-17-openjdk.x86_64 \
       java-17-openjdk-devel.x86_64 \
       protobuf \
       protobuf-devel
   RUN export JAVA_HOME=/usr/lib/jvm/java-17-openjdk && \
-      sudo alternatives --set java java-17-openjdk.x86_64 && \
-      sudo alternatives --set javac java-17-openjdk.x86_64 && \
-      sudo alternatives --set jre_openjdk java-17-openjdk.x86_64
+      alternatives --set java java-17-openjdk.x86_64 && \
+      alternatives --set javac java-17-openjdk.x86_64 && \
+      alternatives --set jre_openjdk java-17-openjdk.x86_64
 
   # Rust from rustup rather than the distro's RPMs: see install_rust.sh
   ENV RUSTUP_HOME=/opt/rust/rustup

@@ -2,7 +2,7 @@ diff --git cmake/defaults/Packages.cmake cmake/defaults/Packages.cmake
 index d99dd79ac..bfda2778a 100644
 --- cmake/defaults/Packages.cmake
 +++ cmake/defaults/Packages.cmake
-@@ -266,6 +266,7 @@
+@@ -254,6 +254,7 @@
      # --Ptex
      if (PXR_ENABLE_PTEX_SUPPORT)
          find_package(PTex REQUIRED)
@@ -10,7 +10,7 @@ index d99dd79ac..bfda2778a 100644
          add_definitions(-DPXR_PTEX_SUPPORT_ENABLED)
      endif()
      # --OpenVDB
-@@ -300,6 +301,9 @@
+@@ -288,6 +289,9 @@
  
  if (PXR_BUILD_ALEMBIC_PLUGIN)
      find_package(Alembic REQUIRED)
@@ -83,7 +83,7 @@ index d99dd79ac..bfda2778a 100644
      PUBLIC_CLASSES
 --- pxr/imaging/hioOpenVDB/CMakeLists.txt
 +++ pxr/imaging/hioOpenVDB/CMakeLists.txt
-@@ -28,10 +28,10 @@
+@@ -28,9 +28,9 @@
          tf
          usd
          ${__VDB_IMATH_LIBS}
@@ -93,7 +93,6 @@ index d99dd79ac..bfda2778a 100644
      INCLUDE_DIRS
 -        ${OPENVDB_INCLUDE_DIR}
 +        ${OpenVDB_INCLUDE_DIR}
-         ${Boost_INCLUDE_DIRS}
 
      PUBLIC_CLASSES
 --- pxr/imaging/hdSt/CMakeLists.txt

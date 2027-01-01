@@ -78,14 +78,15 @@ RUN --mount=type=cache,target=/opt/conan_home/d \
         --deployer aswf_deploy \
         --deployer-folder /usr/local
 
-COPY ../scripts/common/before_build.sh \
-     ../scripts/common/copy_new_files.sh \
+COPY scripts/common/before_build.sh \
+     scripts/common/copy_new_files.sh \
      /tmp/
 
 ENV DOWNLOADS_DIR=/tmp/downloads \
      CCACHE_DIR=/tmp/ccache \
-     ASWF_INSTALL_PREFIX=/usr/local \
-     PYTHONPATH=${ASWF_INSTALL_PREFIX}/lib/python${ASWF_PYTHON_MAJOR_MINOR_VERSION}/site-packages:${PYTHONPATH}
+     ASWF_INSTALL_PREFIX=/usr/local
+# Its own ENV: variables set in an ENV only apply to the next instructions
+ENV PYTHONPATH=${ASWF_INSTALL_PREFIX}/lib/python${ASWF_PYTHON_MAJOR_MINOR_VERSION}/site-packages:${PYTHONPATH}
 
 #################### ci-openrv-builder ####################
 FROM ci-base-builder AS ci-openrv-builder
@@ -111,7 +112,7 @@ ENV ASWF_OPENEXR_VERSION=${ASWF_OPENEXR_VERSION}
 COPY --from=ci-package-oiio-external /. /usr/local/
 COPY --from=ci-package-ocio-external /. /usr/local/
 
-COPY ../scripts/review/build_openrv.sh \
+COPY scripts/review/build_openrv.sh \
      /tmp/
 
 # Use conan to install dependencies

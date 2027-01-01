@@ -602,7 +602,7 @@ class TestComputeBuildOrder(unittest.TestCase):
     def test_forces_fresh_run_without_resetting_cache_mounts(self):
         # A per-run nonce ARG defeats BuildKit's layer-cache replay of the
         # graph RUN. no-cache/no-cache-filter must never be used for this:
-        # they also make BuildKit replace the shared aswf-conan-cache (and
+        # they also make BuildKit replace the aswf-conan-cache-<year> (and
         # aswf-ccache) mounts with fresh empty ones.
         nonces = []
         for _ in range(2):

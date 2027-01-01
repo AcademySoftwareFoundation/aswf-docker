@@ -196,14 +196,18 @@ class OpenVDBConan(ConanFile):
         if self.options.build_ax:
             # ASWF: AX links the shared LLVM library, and its public headers include LLVM's
             self.requires(self.conf.get("user.aswf:openvdb_clang_ref", check_type=str), transitive_headers=True, transitive_libs=True)
+        # ASWF: glfw, gtest, cpython and pybind11 are only for OpenVDB's own binaries, unit
+        # tests and Python module, none of them in the OpenVDB libraries: not visible, so
+        # that consumers of the libraries don't link GL, X11, gtest, libpython and
+        # cpython's own requirements (Tk, OpenSSL, ...)
         if self.options.build_binaries:
-            self.requires("glfw/3.4") # ASWF: build binaries to exercise additional dependencies
+            self.requires("glfw/3.4", visible=False) # ASWF: build binaries to exercise additional dependencies
         if self.options.build_tests:
-            self.requires("gtest/1.17.0") # ASWF: build tests to exercise additional dependencies
+            self.requires("gtest/1.17.0", visible=False) # ASWF: build tests to exercise additional dependencies
         if self.options.build_python_module: # ASWF: build Python bindings to exercise additional dependencies
-            self.requires("cpython/[>=3.0.0]")
+            self.requires("cpython/[>=3.0.0]", visible=False)
             if Version(self.version) < "12.1.0":
-                self.requires("pybind11/[>=2.0.0]") # ASWF: Python bindings use pybind11 before 12.1.0
+                self.requires("pybind11/[>=2.0.0]", visible=False) # ASWF: Python bindings use pybind11 before 12.1.0
             else:
                 # ASWF: 12.1.0+ uses nanobind. Unlike OIIO/rawtoaces, OpenVDB's own CMake does a
                 # plain find_package(nanobind CONFIG) rather than shelling out to
@@ -411,10 +415,11 @@ class OpenVDBConan(ConanFile):
             main_component.requires.append("zstd::zstdlib")
         if self.options.use_imath_half:
             main_component.requires.append("imath::imath")
-        if self.options.build_binaries: # ASWF
-            main_component.requires.append("glfw::glfw")
-        if self.options.build_tests: # ASWF
-            main_component.requires.append("gtest::gtest")
+        # ASWF: glfw and gtest are not visible, see requirements()
+        # if self.options.build_binaries:
+        #     main_component.requires.append("glfw::glfw")
+        # if self.options.build_tests:
+        #     main_component.requires.append("gtest::gtest")
 
         main_component.set_property("cmake_target_name", "OpenVDB::openvdb")
 
@@ -448,11 +453,19 @@ class OpenVDBConan(ConanFile):
             # ASWF: the Python module is a loadable extension, not something C++ code
             # links against -- no .libs, just model its runtime deps and where it lands.
             python_component.set_property("cmake_target_name", "OpenVDB::openvdb_python")
-            python_component.requires = ["openvdb-core", "cpython::cpython"]
+            # python_component.requires = ["openvdb-core", "cpython::cpython"]
+            # ASWF: cpython and pybind11 are not visible, see requirements(). cpython is
+            # visible to us when Boost (before 13.2) makes it so: Conan then wants a
+            # component to require it, and a module only needs cpython's headers, not
+            # libpython and cpython's own requirements (like OpenEXR::Python).
+            python_component.requires = ["openvdb-core"]
+            if any(req.direct and req.visible and req.ref.name == "cpython"
+                   for req, _ in self.dependencies.host.items()):
+                python_component.requires.append("cpython::python")
             if self.options.build_ax:
                 python_component.requires.append("openvdb-ax")
-            if Version(self.version) < "12.1.0":
-                python_component.requires.append("pybind11::pybind11")
+            # if Version(self.version) < "12.1.0":
+            #     python_component.requires.append("pybind11::pybind11")
             py_version = str(self.dependencies["cpython"].ref.version)
             major_minor = ".".join(py_version.split(".")[:2])
             site_pkg_dir = os.path.join("lib", f"python{major_minor}", "site-packages")

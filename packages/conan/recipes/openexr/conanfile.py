@@ -101,6 +101,26 @@ class OpenEXRConan(ConanFile):
             replace_in_file(self, py_cmake,
                             '"${Python_LIBRARIES}"',
                             '"${Python3_LIBRARIES}"')
+        if Version(self.version) >= "3.2":
+            # ASWF: Conan sets Python3_LIBRARIES to every library of the cpython package
+            # (libpython, Tk, Tcl, ...), not just libpython. A Python module doesn't link
+            # libpython anyway (the interpreter provides it): Python3_add_library(MODULE)
+            # already links Python3::Module, which is all it needs
+            replace_in_file(self, os.path.join(self.source_folder, "src", "wrappers", "python", "CMakeLists.txt"),
+                            'PRIVATE "${Python3_LIBRARIES}" ',
+                            'PRIVATE ')
+        if Version(self.version) >= "3.2" and Version(self.version) < "3.5":
+            # ASWF: before 3.5 the module goes to <prefix>/python/OpenEXR (meant for
+            # scikit-build wheels), which isn't on sys.path: install it to site-packages
+            # like 3.5 does
+            replace_in_file(self, os.path.join(self.source_folder, "src", "wrappers", "python", "CMakeLists.txt"),
+                            'set(PYTHON_INSTALL_DIR "python/OpenEXR")',
+                            'execute_process(\n'
+                            '    COMMAND "${Python3_EXECUTABLE}" -Esc\n'
+                            '        "import sysconfig, os; print(os.path.relpath(sysconfig.get_path(\'platlib\'), sysconfig.get_path(\'data\')))"\n'
+                            '    OUTPUT_VARIABLE PYTHON_INSTALL_DIR\n'
+                            '    OUTPUT_STRIP_TRAILING_WHITESPACE\n'
+                            ')')
 
     def build(self):
         self._patch_sources()

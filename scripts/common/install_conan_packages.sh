@@ -39,9 +39,13 @@ graph_info() {
 }
 graph_info
 
-# The image's package's visible=False requirements aren't dependencies of
-# the image's conanfile.txt, so they're added to it (see
-# cmd_aswf_invisible_requires.py), e.g. nanobind for openimageio.
+# Conan doesn't pass visible=False requirements on to the image's
+# conanfile.txt, so we add the ones the image needs (see
+# cmd_aswf_invisible_requires.py):
+# - those of the package the image is for, needed to build it
+#   (e.g. nanobind for openimageio)
+# - those that are shared libraries, needed at runtime by the packages
+#   the image installs (e.g. glew for opencolorio's tools)
 invisible=$(conan aswf-invisible-requires "${graph}" --package "${image_name}")
 if [[ -n "${invisible}" ]]; then
     printf '%s\n' "${invisible}" >> "${ASWF_INSTALL_PREFIX}/conanfile.txt"

@@ -9,7 +9,7 @@ from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, rm, rmdir
+from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, rm, rmdir, save
 from conan.tools.env import Environment, VirtualBuildEnv, VirtualRunEnv
 from conan.tools.scm import Version
 
@@ -233,10 +233,18 @@ class OpenUSDConan(ConanFile):
             cmake.build()
 
     def package(self):
-        # ASWF: license files in package subdirectory
-        copy(self, "LICENSE.txt", self.source_folder, os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE.txt", self.source_folder, os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
+        if self.options.with_python and Version(self.version) < "26.08":
+            # Before 26.08 (PXR_PYTHON_INSTALL_DIR), the pxr package goes to
+            # lib/python, where Python doesn't look. Rather than move it (USD's CMake
+            # macros hard-code lib/python), a .pth file in site-packages adds lib/python
+            # to sys.path (site resolves its relative path from site-packages)
+            python_version = Version(self.dependencies["cpython"].ref.version)
+            site_packages = os.path.join(self.package_folder, "lib",
+                                         f"python{python_version.major}.{python_version.minor}", "site-packages")
+            save(self, os.path.join(site_packages, "openusd.pth"), "../../python\n")
 
         # ASWF: keep cmake for outside conan use
         # rm(self, "pxrConfig.cmake", self.package_folder)
@@ -368,14 +376,17 @@ class OpenUSDConan(ConanFile):
         # against libusd_python.so and Python includes are required throughout.
         # Since almost every component requires usd_tf, we add the dependency here.
         # Transition from boost::python to usd_python in USD 25.05
+        # ASWF: USD's libraries link libpython, so its consumers get it too (cpython::embed),
+        # but not cpython's own requirements (Tk, OpenSSL, ...) that cpython::cpython has.
+        # Boost.Python only has cpython's headers.
         if self.options.with_python:
             if Version(self.version) < "25.05":
-                self.cpp_info.components["usd_tf"].requires.append("boost::python")
+                self.cpp_info.components["usd_tf"].requires.extend(["boost::python", "cpython::embed"])
             else:
                 self.cpp_info.components["usd_boost"].libs = ["usd_boost"]
                 self.cpp_info.components["usd_tf"].requires.append("usd_python")
                 self.cpp_info.components["usd_python"].libs = ["usd_python"]
-                self.cpp_info.components["usd_python"].requires = ["usd_boost", "cpython::cpython"]
+                self.cpp_info.components["usd_python"].requires = ["usd_boost", "cpython::embed"]
 
         self.cpp_info.components["usd_trace"].libs = ["usd_trace"]
         self.cpp_info.components["usd_trace"].requires = ["usd_arch", "usd_tf", "usd_js"]
@@ -548,7 +559,7 @@ class OpenUSDConan(ConanFile):
             self.cpp_info.components["usd_usdOsl"].bindirs = [ os.path.join("plugins", "usd") ]
 
         if self.options.with_usdview: 
-            self.cpp_info.components["usd_usdview"].requires = ["cpython::cpython", "pyside::pyside"]
+            self.cpp_info.components["usd_usdview"].requires = ["cpython::embed", "pyside::pyside"]
             if self.options.shared:
                 self.cpp_info.components["usd_usdview"].requires.append("onetbb::libtbb")
 

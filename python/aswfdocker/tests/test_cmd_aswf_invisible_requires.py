@@ -49,13 +49,17 @@ def _edge(name, version, *, direct=True, visible=True, build=False, test=False):
     }
 
 
-def _node(name, version, dependencies=None, context="host"):
-    # A node's own "ref" has its revision.
-    return {
+def _node(name, version, dependencies=None, context="host", package_type=None):
+    # A node's own "ref" has its revision; its "package_type" is resolved
+    # from the "shared" option (e.g. "library" becomes "shared-library").
+    node = {
         "ref": f"{name}/{version}{_CHANNEL}#rrev",
         "context": context,
         "dependencies": dependencies or {},
     }
+    if package_type:
+        node["package_type"] = package_type
+    return node
 
 
 def _graph(nodes):
@@ -183,6 +187,99 @@ class TestInvisibleRequires(unittest.TestCase):
             self.module.invisible_requires(graph, "osl"),
             [f"nanobind/3.1.0{_CHANNEL}", f"clang/22.1.8{_CHANNEL}"],
         )
+
+    def test_adds_invisible_shared_requirement_of_deployed_package(self):
+        # ci-rawtoaces deploys opencolorio (a dependency of openimageio),
+        # whose executables link glew, a visible=False shared library. Its
+        # header-only visible=False requirement is only needed to build it.
+        graph = _graph(
+            {
+                "0": _root(
+                    {
+                        "1": _edge("rawtoaces", "2.3.0"),
+                        "2": _edge("openimageio", "3.2.3.0", direct=False),
+                        "3": _edge("opencolorio", "2.6.0", direct=False),
+                    }
+                ),
+                "1": _node(
+                    "rawtoaces", "2.3.0", {"2": _edge("openimageio", "3.2.3.0")}
+                ),
+                "2": _node(
+                    "openimageio", "3.2.3.0", {"3": _edge("opencolorio", "2.6.0")}
+                ),
+                "3": _node(
+                    "opencolorio",
+                    "2.6.0",
+                    {
+                        "4": _edge("glew", "2.3.1", visible=False),
+                        "5": _edge("pybind11", "3.1.0", visible=False),
+                    },
+                    package_type="shared-library",
+                ),
+                "4": _node("glew", "2.3.1", package_type="shared-library"),
+                "5": _node("pybind11", "3.1.0", package_type="header-library"),
+            }
+        )
+        self.assertEqual(
+            self.module.invisible_requires(graph, "rawtoaces"),
+            [f"glew/2.3.1{_CHANNEL}"],
+        )
+
+    def test_skips_invisible_static_requirement_of_deployed_package(self):
+        # Linked into the deployed package, not needed at runtime.
+        graph = _graph(
+            {
+                "0": _root({"1": _edge("osl", "1.16.2.0")}),
+                "1": _node(
+                    "osl", "1.16.2.0", {"2": _edge("fmt", "12.2.1", visible=False)}
+                ),
+                "2": _node("fmt", "12.2.1", package_type="static-library"),
+            }
+        )
+        self.assertEqual(self.module.invisible_requires(graph, "vfxall"), [])
+
+    def test_skips_package_root_doesnt_deploy(self):
+        # Only the root's host dependencies are deployed: an invisible
+        # shared requirement's own invisible shared requirement isn't added
+        # (glew is in the graph, but not a dependency of the root).
+        graph = _graph(
+            {
+                "0": _root({"1": _edge("opencolorio", "2.6.0")}),
+                "1": _node(
+                    "opencolorio",
+                    "2.6.0",
+                    {"2": _edge("glew", "2.3.1", visible=False)},
+                    package_type="shared-library",
+                ),
+                "2": _node(
+                    "glew",
+                    "2.3.1",
+                    {"3": _edge("glu", "system", visible=False)},
+                    package_type="shared-library",
+                ),
+                "3": _node("glu", "system", package_type="shared-library"),
+            }
+        )
+        self.assertEqual(
+            self.module.invisible_requires(graph, "vfxall"),
+            [f"glew/2.3.1{_CHANNEL}"],
+        )
+
+    def test_skips_build_requirements_of_root(self):
+        # The root's build requirements aren't deployed.
+        graph = _graph(
+            {
+                "0": _root({"1": _edge("cmake", "4.5.1", build=True)}),
+                "1": _node(
+                    "cmake",
+                    "4.5.1",
+                    {"2": _edge("openssl", "3.5.10", visible=False)},
+                    package_type="application",
+                ),
+                "2": _node("openssl", "3.5.10", package_type="shared-library"),
+            }
+        )
+        self.assertEqual(self.module.invisible_requires(graph, "vfxall"), [])
 
 
 if __name__ == "__main__":
