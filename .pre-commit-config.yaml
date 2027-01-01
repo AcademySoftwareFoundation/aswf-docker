@@ -42,6 +42,14 @@ repos:
         types: [shell]
         # Vendored Conan recipes keep upstream's scripts as they are
         exclude: ^packages/conan/recipes/
+      - id: hadolint
+        name: Check Dockerfiles with hadolint
+        # Most Dockerfiles are generated from the Jinja2 templates in
+        # python/aswfdocker/data/, which hadolint can't read: dockergen --check
+        # keeps them in step, so checking them checks what the templates render
+        entry: uv run hadolint
+        language: system
+        types: [dockerfile]
       - id: check-merge-conflict
         name: Check for merge conflict markers
         # Always, not just during a git merge: aswfdocker conandiff --merge

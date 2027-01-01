@@ -10,7 +10,8 @@ The order is computed by running `conan graph build-order` via a
 `docker buildx bake` call against packages/common/Dockerfile's
 ci-conan-package-builder stage/ci-conan-graph-output stage -- the same
 Dockerfile, base image, bind-mounted recipes/profiles and persistent Conan
-cache mount (id=aswf-conan-cache) real `conan create` package builds use.
+cache mount of the year (id=aswf-conan-cache-<year>) real `conan create`
+package builds use.
 Nothing is actually built: recipes are exported (metadata only, no
 download/build) so Conan can see their requires() -- all in one Conan
 process via the `conan aswf-export` custom command -- then a single
@@ -283,7 +284,7 @@ def plan_build(
 
 
 def _recipe_folder(repo_root: str, name: str, version: str) -> str:
-    """Mirrors packages/common/Dockerfile's own resolution of a recipe's
+    """Mirrors packages/common/conan_package.sh's own resolution of a recipe's
     source folder: most recipes are single-version and live directly under
     packages/conan/recipes/<name>, but a few (qt, onetbb, ...) are
     multi-version and keep a config.yml mapping each version to its own

@@ -79,7 +79,7 @@ class MinizipNgConan(ConanFile):
             self.requires("openssl/[>=1.1 <4]")
         if self.settings.os != "Windows":
             if self.options.get_safe("with_iconv"):
-                self.requires("libiconv/1.17", transitive_libs=True)  # ASWF: clients need to link against libiconv
+                self.requires("libiconv/1.17")
 
     def build_requirements(self):
         self.tool_requires("cmake/[>=3.19]")

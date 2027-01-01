@@ -42,7 +42,10 @@ class PartioConan(ConanFile):
 
     def requirements(self):
         # Conan profile provides real versions
-        self.requires("cpython/[>=3.0.0]")
+        # For the Python bindings only, a module rather than a library to link: not visible,
+        # so that consumers of the partio library don't link libpython and cpython's own
+        # requirements (Tk, OpenSSL, ...)
+        self.requires("cpython/[>=3.0.0]", visible=False)
         self.requires("zlib/[>=1.2.11 <2]")
 
     def source(self):
@@ -65,7 +68,7 @@ class PartioConan(ConanFile):
         cmake.build()
 
     def package(self):
-        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
@@ -76,4 +79,4 @@ class PartioConan(ConanFile):
         self.cpp_info.set_property("cmake_target_name", "partio::partio")
         self.cpp_info.includedirs = ["include"]
         self.cpp_info.libs = collect_libs(self)
-        self.cpp_info.requires = ["zlib::zlib", "cpython::cpython"]
+        self.cpp_info.requires = ["zlib::zlib"]

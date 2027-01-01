@@ -1,0 +1,21 @@
+--- src/cmake/externalpackages.cmake
++++ src/cmake/externalpackages.cmake
+@@ -65,6 +65,18 @@
+                       )
+ endif ()
+ 
++# Conan's Boost package sets Boost_LIBRARIES to every Boost library (Boost.Python
++# and Python's own requirements included), whatever COMPONENTS are asked for:
++# only link the ones above
++if (NOT BOOST_CUSTOM)
++    set (Boost_LIBRARIES)
++    foreach (_component ${Boost_COMPONENTS})
++        if (TARGET Boost::${_component})
++            list (APPEND Boost_LIBRARIES Boost::${_component})
++        endif ()
++    endforeach ()
++endif ()
++
+ # On Linux, Boost 1.55 and higher seems to need to link against -lrt
+ if (CMAKE_SYSTEM_NAME MATCHES "Linux"
+       AND ${Boost_VERSION} VERSION_GREATER_EQUAL 105500)

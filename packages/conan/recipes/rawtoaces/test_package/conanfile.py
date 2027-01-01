@@ -6,6 +6,7 @@ import os
 from conan import ConanFile
 from conan.tools.build import can_run
 from conan.tools.cmake import CMake, cmake_layout
+from aswf_python_test import test_python_import
 
 
 class rawtoacesTestConan(ConanFile):
@@ -41,3 +42,5 @@ class rawtoacesTestConan(ConanFile):
         if can_run(self):
             cmd = os.path.join(self.build_folder, self.cpp.build.bindir, "test_package")
             self.run(cmd, env=["conanrun"])
+            # The Python bindings
+            test_python_import(self, "rawtoaces", "rawtoaces")

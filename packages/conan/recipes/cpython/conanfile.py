@@ -2,7 +2,6 @@
 # Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
-# From: https://github.com/conan-io/conan-center-index/blob/6aeda9d870a1253535297cb50b01bebfc8c62910/recipes/cpython/all/conanfile.py
 # With 3.13 patches from https://github.com/conan-io/conan-center-index/pull/25536
 
 import os
@@ -47,6 +46,7 @@ class CPythonConan(ConanFile):
         "with_curses": [True, False],
         "with_lzma": [True, False],
         "with_numpy": [True, False], # ASWF: bundle numpy
+        "numpy_version": [None, "ANY"], # ASWF: the numpy version to bundle, set by the profile
 
         # options that don't change package id
         "env_vars": [True, False],  # set environment variables
@@ -66,6 +66,7 @@ class CPythonConan(ConanFile):
         "with_curses": True,
         "with_lzma": True,
         "with_numpy": True, # ASWF: bundle numpy
+        "numpy_version": None, # ASWF: the numpy version to bundle, set by the profile
 
         # options that don't change package id
         "env_vars": True,
@@ -107,6 +108,9 @@ class CPythonConan(ConanFile):
             self.options.rm_safe("with_sqlite3")
             self.options.rm_safe("with_tkinter")
             self.options.rm_safe("with_lzma")
+        # ASWF: no numpy, no numpy version in the package_id
+        if not self.options.get_safe("with_numpy"):
+            self.options.rm_safe("numpy_version")
 
     def layout(self):
         basic_layout(self, src_folder="src")
@@ -162,6 +166,9 @@ class CPythonConan(ConanFile):
         del self.info.options.env_vars
 
     def validate(self):
+        # ASWF: numpy is pip installed, which needs a version to install
+        if self.options.get_safe("with_numpy") and not self.options.get_safe("numpy_version"):
+            raise ConanInvalidConfiguration("with_numpy needs a numpy_version, e.g. -o cpython/*:numpy_version=2.2.6")
         if self.options.shared:
             if is_msvc_static_runtime(self):
                 raise ConanInvalidConfiguration(
@@ -827,8 +834,7 @@ class CPythonConan(ConanFile):
         save(self, cmake_file, content)
 
     def package(self):
-        # ASWF: separate licenses from multiple package installs
-        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses", self.name))
+        copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         if is_msvc(self):
             if self.options.shared:
                 self._msvc_package_layout()
@@ -889,7 +895,7 @@ class CPythonConan(ConanFile):
             envvars.save_script("set_python_home")
             self.run(f"{py_exe} -m pip install nose coverage docutils epydoc", env=["set_python_home"])
             if self.options.get_safe("with_numpy"):
-                self.run(f"{py_exe} -m pip install numpy=={os.environ['ASWF_NUMPY_VERSION']}", env=["set_python_home"])
+                self.run(f"{py_exe} -m pip install numpy=={self.options.numpy_version}", env=["set_python_home"])
 
         fix_apple_shared_install_name(self)
 

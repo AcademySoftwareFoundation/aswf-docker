@@ -5,8 +5,8 @@
 # Software OpenGL test of the ci-vfxall images (issue #493, prototype for
 # the #431 release gate): runs software_gl/check_software_gl.sh in each image,
 # then prints a pass/fail table. The checks render with the distribution's
-# Mesa, through OSMesa and through GLX on a virtual X server (usdrecord,
-# Storm), and load OSL and OpenVDB AX, which link our LLVM, into the same
+# Mesa, through OSMesa, through GLX on a virtual X server (usdrecord, Storm)
+# and through an off-screen EGL context without an X server, and load OSL and OpenVDB AX, which link our LLVM, into the same
 # process as Mesa's llvmpipe and its LLVM, in both load orders. Images must
 # exist locally, unless PULL=1 pulls them first.
 #
@@ -75,8 +75,8 @@ done
 wait
 
 # One row per tag, a column per check, from the RESULT lines.
-CHECKS=(no-aswf-mesa build osmesa-present osmesa osl-ax-then-osmesa osmesa-first glx
-    usdrecord usdrecord-osl-ax)
+CHECKS=(no-aswf-mesa no-aswf-glvnd build osmesa-present osmesa osl-ax-then-osmesa
+    osmesa-first glx egl usdrecord usdrecord-osl-ax)
 RESULTS="$LOG_DIR/results.tsv"
 printf 'tag\tcheck\tresult\n' > "$RESULTS"
 {
@@ -85,7 +85,7 @@ printf 'tag\tcheck\tresult\n' > "$RESULTS"
     echo
     header="| tag |"
     rule="|---|"
-    for check in "${CHECKS[@]}" "OSMesa LLVM" "GLX renderer"; do
+    for check in "${CHECKS[@]}" "OSMesa LLVM" "GLX renderer" "EGL renderer"; do
         header+=" $check |"
         rule+="---|"
     done
@@ -102,6 +102,7 @@ printf 'tag\tcheck\tresult\n' > "$RESULTS"
         done
         row+=" $(sed -n 's/^INFO osmesa-llvm //p' "$log" | tail -1) |"
         row+=" $(sed -n 's/^INFO glx-renderer //p' "$log" | tail -1) |"
+        row+=" $(sed -n 's/^INFO egl-renderer //p' "$log" | tail -1) |"
         echo "$row"
     done
 } | tee "$LOG_DIR/results.md"

@@ -6,6 +6,8 @@ from conan import ConanFile
 from conan.tools.build import can_run
 from conan.tools.cmake import CMake, cmake_layout
 import os
+from conan.tools.scm import Version  # ASWF: Python bindings test
+from aswf_python_test import test_python_import  # ASWF: Python bindings test
 
 
 class TestPackageConan(ConanFile):
@@ -15,6 +17,8 @@ class TestPackageConan(ConanFile):
 
     def requirements(self):
         self.requires(self.tested_reference_str)
+        # ASWF: cpython (not visible from the tested package) for the Python bindings test
+        self.requires("cpython/[>=3.0.0]")
 
     def layout(self):
         cmake_layout(self)
@@ -28,3 +32,6 @@ class TestPackageConan(ConanFile):
         if can_run(self):
             bin_path = os.path.join(self.cpp.build.bindirs[0], "test_package")
             self.run(bin_path, env="conanrun")
+            # ASWF: the Python bindings (from 3.2)
+            if Version(self.dependencies["openexr"].ref.version) >= "3.2":
+                test_python_import(self, "openexr", "OpenEXR")

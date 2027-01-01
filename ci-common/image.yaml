@@ -9,7 +9,6 @@ packages:
 implicit_packages:
   - cuda
   - optix
-  - glvnd
   - ccache
   - dts
   - sonar
@@ -20,21 +19,22 @@ docker_package_version: $ASWF_VFXPLATFORM_VERSION
 docker_commands: |
   USER root
 
-  COPY ../scripts/common/install_cudadevel.sh /tmp/
+  COPY scripts/common/install_cudadevel.sh /tmp/
 
   RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
       /tmp/install_cudadevel.sh
+
+  # As in the nvidia/cuda devel images: lets builds link against the
+  # libcuda.so stub (-lcuda) on machines without an NVIDIA driver
+  ENV LIBRARY_PATH=/usr/local/cuda/lib64/stubs
 
   COPY scripts/common/install_yumpackages.sh /tmp/
 
   RUN --mount=type=cache,sharing=private,target=/var/cache/dnf \
       /tmp/install_yumpackages.sh
 
-  COPY scripts/common/install_opengl.sh /tmp/
-
   ARG ASWF_BASEOS_DISTRO
   ENV ASWF_BASEOS_DISTRO=${ASWF_BASEOS_DISTRO}
-  RUN /tmp/install_opengl.sh
 
   ENV NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
   ENV NVIDIA_DRIVER_CAPABILITIES=${NVIDIA_DRIVER_CAPABILITIES:+$NVIDIA_DRIVER_CAPABILITIES,}graphics
@@ -73,7 +73,7 @@ docker_commands: |
 
   ENV ASWF_CONAN_ROOT=/opt/conan
 
-  COPY ../scripts/common/install_conan.sh /tmp/
+  COPY scripts/common/install_conan.sh /tmp/
 
   RUN --mount=type=cache,id=aswf-downloads,sharing=private,target=/tmp/downloads \
       /tmp/install_conan.sh

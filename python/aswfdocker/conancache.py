@@ -4,11 +4,11 @@
 The state of each release's packages in the local Conan cache, so image
 builds reinstall their Conan packages when those changed.
 
-An image installs its Conan packages from the Conan cache mount
-(id=aswf-conan-cache), whose contents BuildKit never looks at: its layer
-cache keys that step on its command, ARGs and bind-mounted files only. So
-after packages were rebuilt locally, an image build would replay the cached
-install of the older packages. builder.py passes the state computed here as
+An image installs its Conan packages from the Conan cache mount of its
+year (id=aswf-conan-cache-<year>), whose contents BuildKit never looks at:
+its layer cache keys that step on its command, ARGs and bind-mounted files
+only. So after packages were rebuilt locally, an image build would replay
+the cached install of the older packages. builder.py passes the state computed here as
 the ASWF_CONAN_CACHE_STATE build ARG of that step (see
 ci-image-dockerfile.jinja2), so it reruns whenever the state changed.
 

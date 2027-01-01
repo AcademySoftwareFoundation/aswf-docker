@@ -16,11 +16,13 @@ class TestPackageConan(ConanFile):
     def requirements(self):
         self.requires(self.tested_reference_str)
         # ASWF: requirements() and build_requirements() ensure we find our own Python
-        self.requires(f"cpython/{os.environ['ASWF_CPYTHON_VERSION']}@{self.user}/{self.channel}")
+        # ASWF: same requirements as pybind11's, the profile's [replace_requires] and
+        # [replace_tool_requires] make them the release's cpython
+        self.requires("cpython/[>=3.0.0]")
 
     def build_requirements(self):
         # ASWF: "cpython/<host_version>" isn't working for us
-        self.tool_requires(f"cpython/{os.environ['ASWF_CPYTHON_VERSION']}@{self.user}/{self.channel}")
+        self.tool_requires("cpython/[>=3.0.0]")
 
     def generate(self):
         deps = CMakeDeps(self)

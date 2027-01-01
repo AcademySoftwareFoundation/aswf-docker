@@ -64,9 +64,12 @@ class OpenColorIOConan(ConanFile):
         self.requires("lcms/[>=2.16 <3]")
         # TODO: add GLUT (needed for ociodisplay tool)
 
-        # ASWF: needs cpython, pybind11 and glew
-        self.requires("cpython/3.13.3")
-        self.requires("pybind11/2.13.6")
+        # ASWF: needs cpython, pybind11 and glew. cpython and pybind11 only for the Python
+        # bindings, a module rather than a library to link: not visible, so that consumers
+        # of the OpenColorIO library don't link libpython and cpython's own requirements
+        # (Tk, OpenSSL, ...)
+        self.requires("cpython/3.13.3", visible=False)
+        self.requires("pybind11/2.13.6", visible=False)
         # ASWF: glew only used by executables, don't propagate as a dependency
         self.requires("glew/2.1.0", visible=False)
 
@@ -180,7 +183,8 @@ class OpenColorIOConan(ConanFile):
         if is_msvc(self) and not self.options.shared:
             self.cpp_info.defines.append("OpenColorIO_SKIP_IMPORTS")
 
-        # ASWF: declare what we link against
+        # ASWF: declare what we link against (cpython and pybind11 are not visible, see
+        # requirements())
         self.cpp_info.requires = [
             "expat::expat",
             "openexr::openexr",
@@ -188,7 +192,5 @@ class OpenColorIOConan(ConanFile):
             "yaml-cpp::yaml-cpp",
             "minizip-ng::minizip-ng",
             "lcms::lcms",
-            "cpython::cpython",
-            "pybind11::pybind11",
             "pystring::pystring",
         ]

@@ -8,6 +8,10 @@ import re
 
 class SystemGnuTLSConan(ConanFile):
     name = "gnutls"
+    # Not "shared-library" (which the "shared" option would make it): Conan passes the
+    # system_libs of a shared library on to every package downstream, even those that
+    # don't link it. Only the packages requiring gnutls link GnuTLS.
+    package_type = "unknown"
 
     settings = "os", "arch", "compiler", "build_type"
     options = {

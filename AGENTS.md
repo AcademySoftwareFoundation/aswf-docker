@@ -91,6 +91,9 @@ uv run jactionlint
 # Shell script check (shellcheck on every shell script except vendored Conan recipes)
 uv run pre-commit run shellcheck --all-files
 
+# Dockerfile check (hadolint, with shellcheck on RUN instructions; rules ignored in .hadolint.yaml)
+uv run pre-commit run hadolint --all-files
+
 # GitHub Actions lockfile check (.github/workflows/actions.lock; regenerate with `gh actions-lock`)
 gh actions-lock --verify
 
@@ -181,7 +184,7 @@ uv run aswfdocker dockergen --check
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `python.yml` | Push/PR | Pre-commit hooks: ruff format, ruff check, pytest, mypy, zizmor, jactionlint, shellcheck, merge conflict markers; dockergen --check; GitHub Actions lockfile verification |
+| `python.yml` | Push/PR | Pre-commit hooks: ruff format, ruff check, pytest, mypy, zizmor, jactionlint, shellcheck, hadolint, merge conflict markers; dockergen --check; GitHub Actions lockfile verification |
 | `docker-builds.yml` | Push/PR | Quick (~15 min) build check for 2027 and 2026: the ci-baseos-gl-conan image, then CMake, libtiff and OpenJPH with their dependencies, from source with the local Conan cache only |
 | `python-sonar.yml` | Push to main | Code quality analysis with SonarCloud |
 | `release-packages.yml` | `workflow_dispatch` from `aswfdocker release -t PACKAGE`, or `release-all.yml` | Build Conan packages from a commit + upload to Artifactory (one job per version) |

@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Runs inside a ci-vfxall image (as root), from test_software_gl.sh: checks
-# software OpenGL rendering with the distribution's Mesa, through OSMesa and
-# GLX, and that the image's LLVM users (OSL, OpenVDB AX) and Mesa's llvmpipe,
+# software OpenGL rendering with the distribution's Mesa, through OSMesa, GLX
+# and EGL, and that the image's LLVM users (OSL, OpenVDB AX) and Mesa's llvmpipe,
 # with LLVM of its own, work in one process (issue #493). Prints a
 # "RESULT <check> PASS|FAIL|SKIP" line per check, "INFO <name> <value>"
 # lines for the summary, and exits 1 if a check failed.
@@ -39,6 +39,20 @@ glx_renderer() {
 }
 
 # shellcheck disable=SC2329 # called through result()
+egl_renderer() {
+    # The OpenGL renderer of an off-screen EGL context, without an X server
+    # (as OpenColorIO's GPU tests use); fails if EGL doesn't work or isn't
+    # llvmpipe.
+    local output renderer
+    gcc -O1 "$HERE/egl_renderer.c" -o "$WORK/egl_renderer" -lEGL -lOpenGL || return 1
+    output=$("$WORK/egl_renderer" 2>&1)
+    echo "$output"
+    renderer=$(sed -n 's/^OpenGL renderer: //p' <<< "$output")
+    echo "INFO egl-renderer ${renderer:-none}"
+    [[ $renderer == llvmpipe* ]]
+}
+
+# shellcheck disable=SC2329 # called through result()
 render_cube() {
     # render_cube <image> [<LD_PRELOAD>]: renders cube.usda (a red cube on a
     # light background) with usdrecord and Storm, and checks the image is red
@@ -68,6 +82,23 @@ no_aswf_mesa() {
     [[ $found -eq 0 ]]
 }
 result no-aswf-mesa no_aswf_mesa
+
+# Images before 2023.9, 2024.13, 2025.12, 2026.10 and 2027.5 also shipped a
+# libglvnd build of their own in /usr/local/lib, forced into every process by
+# /etc/ld.so.preload, ahead of the distribution's (issue #540).
+# shellcheck disable=SC2329 # called through result()
+no_aswf_glvnd() {
+    local path found=0
+    for path in /etc/ld.so.preload /usr/local/lib/libGL.so* /usr/local/lib/libEGL.so* \
+        /usr/local/lib/libGLdispatch.so*; do
+        if [[ -e $path ]]; then
+            echo "found $path"
+            found=1
+        fi
+    done
+    [[ $found -eq 0 ]]
+}
+result no-aswf-glvnd no_aswf_glvnd
 
 # The OpenUSD Python modules: in site-packages from 2027, in
 # /usr/local/lib/python before.
@@ -104,6 +135,7 @@ fi
 
 result glx glx_renderer
 echo "INFO glx-renderer $(xvfb-run -a glxinfo -B 2>&1 | sed -n 's/^OpenGL renderer string: //p')"
+result egl egl_renderer
 result usdrecord render_cube cube.png
 # Our LLVM loaded first into usdrecord, then the GLX driver's.
 result usdrecord-osl-ax render_cube cube-osl.png "/usr/local/lib/liboslexec.so$AX_PRELOAD"

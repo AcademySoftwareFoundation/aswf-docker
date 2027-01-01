@@ -12,75 +12,50 @@ sources:
   "1.39.3":
     url: "https://github.com/AcademySoftwareFoundation/MaterialX/releases/download/v1.39.3/MaterialX-1.39.3.tar.gz"
     sha256: "a72ac8470dea1148c0258d63b5b34605cbac580e4a3f2c624c5bdf4df7204363"
-  "1.39.2":
-    url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.39.2.tar.gz"
-    sha256: "2816ca27398f8199106606368c07b379e4751cda0c63a99c8a735a05f62f98bd"
   "1.39.1":
+    # ASWF: not the release's MaterialX-1.39.1.tar.gz: it has CRLF line endings
+    # (breaking the shebang of the installed Python scripts) and the ImGui submodule
     url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.39.1.tar.gz"
     sha256: "a392fd0aa372bbea7a6f27d20160829ec9380a801976ff467949a90e6555258d"
-  "1.39.0":
-    url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.39.0.tar.gz"
-    sha256: "cc470da839cdc0e31e4b46ee46ff434d858c38c803b1d4a1012ed12546ace541"
-  "1.38.10":
-    url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.38.10.tar.gz"
-    sha256: "706f44100188bc283a135ad24b348e55b405ac9e70cb64b7457c381383cc2887"
-  "1.38.9":
-    url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.38.9.tar.gz"
-    sha256: "8eb707bd9bc63ced7a8d64c2e3b2e1e39df71e2a8650daa178f564bec0c79291"
   "1.38.7":
+    # ASWF: not the release's MaterialX-1.38.7.tar.gz: it has CRLF line endings
+    # (breaking the shebang of the installed Python scripts) and the ImGui submodule
     url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.38.7.tar.gz"
     sha256: "54ea1193c77a8a3a5c80b5c00b1911d82985453f4d4d072737cf44b34325f6df"
-  "1.38.5":
-    url: "https://github.com/AcademySoftwareFoundation/MaterialX/archive/v1.38.5.tar.gz"
-    sha256: "af1e1ddb7980b299171803c0410d2a189653eb8624beb49541fd15978b784f1d"
 patches:
   "1.39.5":
     - patch_file: "patches/pybind11-cmake.patch"
       patch_description: "CMake: Must call find_package() on Python3 before pybind11"
       patch_type: "conan"
     - patch_file: "patches/1.39.5-cmake-libraries.patch"
-      patch_descriptions: "MaterialX support files in share/MaterialX https://github.com/AcademySoftwareFoundation/MaterialX/issues/2874"
+      patch_descriptions: "MaterialX support files in share/MaterialX, Python package contents in MATERIALX_PYTHON_FOLDER_NAME https://github.com/AcademySoftwareFoundation/MaterialX/issues/2874"
       patch_type: "conan"
   "1.39.4":
     - patch_file: "patches/pybind11-cmake.patch"
       patch_description: "CMake: Must call find_package() on Python3 before pybind11"
       patch_type: "conan"
     - patch_file: "patches/1.39.4-cmake-libraries.patch"
-      patch_descriptions: "MaterialX support files in share/MaterialX https://github.com/AcademySoftwareFoundation/MaterialX/issues/2874"
+      patch_descriptions: "MaterialX support files in share/MaterialX, Python package contents in MATERIALX_PYTHON_FOLDER_NAME https://github.com/AcademySoftwareFoundation/MaterialX/issues/2874"
       patch_type: "conan"
   "1.39.3":
     - patch_file: "patches/pybind11-cmake.patch"
       patch_description: "CMake: Must call find_package() on Python3 before pybind11"
       patch_type: "conan"
     - patch_file: "patches/1.39.3-cmake-libraries.patch"
-      patch_descriptions: "MaterialX support files in share/MaterialX"
+      patch_descriptions: "MaterialX support files in share/MaterialX, Python package contents in MATERIALX_PYTHON_FOLDER_NAME"
       patch_type: "conan"
     - patch_file: "patches/1.38.7-cmake-oiio-config.patch"
       patch_description: "Add find_dependency(OpenImageIO) to MaterialXConfig.cmake.in when built with OIIO"
-      patch_type: "conan"
-  "1.39.2":
-    - patch_file: "patches/pybind11-cmake.patch"
-      patch_description: "CMake: Must call find_package() on Python3 before pybind11"
-      patch_type: "conan"
-    - patch_file: "patches/1.39.3-cmake-libraries.patch"
-      patch_descriptions: "MaterialX support files in share/MaterialX"
       patch_type: "conan"
   "1.39.1":
     - patch_file: "patches/pybind11-cmake.patch"
       patch_description: "CMake: Must call find_package() on Python3 before pybind11"
       patch_type: "conan"
     - patch_file: "patches/1.39.1-cmake-libraries.patch"
-      patch_descriptions: "MaterialX support files in share/MaterialX"
+      patch_descriptions: "MaterialX support files in share/MaterialX, Python package contents in MATERIALX_PYTHON_FOLDER_NAME"
       patch_type: "conan"
     - patch_file: "patches/1.38.7-cmake-oiio-config.patch"
       patch_description: "Add find_dependency(OpenImageIO) to MaterialXConfig.cmake.in when built with OIIO"
-      patch_type: "conan"
-  "1.38.10":
-    - patch_file: "patches/1.38-7-pybind11-cmake.patch"
-      patch_description: "CMake: Must call find_package() on Python3 before pybind11"
-      patch_type: "conan"
-    - patch_file: "patches/1.39.3-cmake-libraries.patch"
-      patch_descriptions: "MaterialX support files in share/MaterialX"
       patch_type: "conan"
   "1.38.7":
     - patch_file: "patches/1.38.7-pybind11-cmake.patch"

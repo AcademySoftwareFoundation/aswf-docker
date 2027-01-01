@@ -1,0 +1,16 @@
+# Copyright (c) Contributors to the aswf-docker Project. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# hadolint configuration: rules not applying to CI images.
+ignored:
+  # CI images run as root, so that builds can install packages
+  - DL3002 # Last USER should not be root
+  - DL3066 # Non-numeric user-id (USER root)
+  # Consecutive RUNs are kept apart on purpose: one layer per step, and the
+  # generated Dockerfiles join RUNs coming from different parts of image.yaml
+  - DL3059 # Multiple consecutive RUN instructions
+  # dnf runs with a cache mount on /var/cache/dnf, which isn't in the image
+  - DL3040 # dnf clean all missing after dnf command
+  # Distro packages come unpinned from the image's EL release (to be listed in
+  # the images' OS SBOMs)
+  - DL3041 # Specify version with dnf install -y <package>-<version>

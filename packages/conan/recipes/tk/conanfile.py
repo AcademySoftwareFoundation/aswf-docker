@@ -11,6 +11,10 @@ from conan import ConanFile
 class SystemTkConan(ConanFile):
     name = "tk"
     version = "system"
+    # Not a library type (which the "shared" option would make it): Conan passes the
+    # system_libs of a library on to every package downstream, even those that don't link
+    # it (Tk, Tcl and X11 everywhere). Only the packages requiring tk link Tk.
+    package_type = "unknown"
     
     settings = "os", "arch", "compiler", "build_type"
     options = {

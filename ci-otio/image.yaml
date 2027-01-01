@@ -14,4 +14,6 @@ implicit_packages:
 docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
 docker_package_version: $ASWF_VFXPLATFORM_VERSION
 docker_post_commands: |
-  RUN pip3 install flake8 tox urllib3
+  # Unpinned until the images' Python environment is better managed
+  # hadolint ignore=DL3013
+  RUN pip3 install --no-cache-dir flake8 tox urllib3

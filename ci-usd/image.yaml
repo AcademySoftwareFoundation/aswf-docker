@@ -14,4 +14,6 @@ docker_args:
 docker_from: ${ASWF_ORG}/ci-common:${ASWF_VFXPLATFORM_VERSION}-clang${ASWF_OSL_CLANG_MAJOR_VERSION}.${ASWF_VFXPLATFORM_MINOR_VERSION}
 docker_package_version: $ASWF_VFXPLATFORM_VERSION
 docker_post_commands: |
-  RUN pip3 install jinja2 PyOpenGL
+  # Unpinned until the images' Python environment is better managed
+  # hadolint ignore=DL3013
+  RUN pip3 install --no-cache-dir jinja2 PyOpenGL
